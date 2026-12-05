@@ -3,7 +3,9 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "concurrently \"npm run dev:astro\" \"npm run dev:cms-proxy\"",
+    "dev:astro": "astro dev",
+    "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
@@ -19,6 +21,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "netlify-cms-proxy-server": "^1.3.24",
     "playwright": "^1.65.2"
   }
 }

@@ -1,12 +1,12 @@
 # Backend configuration
-# For local development, we use the local_backend
-# For production on Netlify, this will use git-gateway
+# For local development, we use the local_backend with the proxy server
+# For production on Netlify, this will use git-gateway with Netlify Identity
 backend:
   name: git-gateway
   branch: main
 
 # Enable local backend for development
-# Run: npx @sveltia/cms-proxy-server
+# The proxy server runs automatically when you use: npm run dev
 local_backend: true
 
 media_folder: public/images
