@@ -129,6 +129,16 @@ if (faqHeading) {
             <p class="guide-excerpt muted">{guia.data.excerpt}</p>
             
             <div class="author-info">
+              <div class="author-photo">
+                <img 
+                  src="/images/victor-photo.jpg" 
+                  alt="Victor Villa"
+                  width="48"
+                  height="48"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
               <div class="author-details">
                 <strong>Victor Villa</strong>
                 <a 
@@ -137,16 +147,9 @@ if (faqHeading) {
                   rel="noopener noreferrer"
                   class="author-link"
                 >
-                  @victorxvilla
+                  Follow @victorxvilla
                 </a>
               </div>
-              <time datetime={guia.data.published.toISOString()} class="muted">
-                {guia.data.published.toLocaleDateString('es-ES', { 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
-                })}
-              </time>
             </div>
           </header>
           
@@ -311,35 +314,49 @@ if (faqHeading) {
     
     .author-info {
       display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      align-items: center;
+      gap: 1rem;
       padding-top: 1rem;
       border-top: 1px solid var(--hairline);
       font-size: 0.875rem;
     }
     
-    @media (min-width: 640px) {
-      .author-info {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 0.9375rem;
-      }
+    .author-photo {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    
+    .author-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     
     .author-details {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.9375rem;
+    }
+    
+    .author-details strong {
+      font-weight: 600;
+      color: var(--ink);
     }
     
     .author-link {
-      color: var(--blue);
+      color: var(--muted);
       text-decoration: none;
+      font-weight: 400;
     }
     
     .author-link:hover {
-      text-decoration: underline;
+      color: var(--blue);
     }
     
     .toc-mobile {
