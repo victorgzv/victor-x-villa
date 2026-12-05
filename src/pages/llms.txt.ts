@@ -23,6 +23,17 @@ Victor Villa es un creador español viviendo en Bangkok, Tailandia. Este sitio o
 basadas en experiencia real para ayudar a personas que quieren vivir, trabajar o viajar en el 
 Sudeste Asiático, con especial énfasis en Tailandia.
 
+## Sobre el autor
+
+Victor Gonzalez es un español viviendo en Bangkok desde noviembre de 2024. Ingeniero de software 
+especializado en desarrollo web de e-commerce y agentes de IA. Comparte su experiencia viviendo en 
+Tailandia en Instagram (@victorxvilla), TikTok (@victorxvilla_) y YouTube. Antes de mudarse a Bangkok, 
+vivió cerca de 10 años en Irlanda (sobre todo en Dublín) y viajó por Tailandia durante unos tres años. 
+Escribe guías prácticas en español sobre Tailandia desde la perspectiva de alguien que vive allí, 
+no desde una agencia de viajes.
+
+Más información: ${siteUrl}/sobre-mi/
+
 ## Países cubiertos
 
 `;
