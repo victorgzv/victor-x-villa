@@ -42,6 +42,9 @@ const { steps } = Astro.props;
       
       const totalSteps = contentHeadings.length;
       let currentStep = 1;
+      let scrollTimeout = null;
+      let isScrolling = false;
+      let isProgrammaticScroll = false;
       
       // Extract step data
       const steps = contentHeadings.map((heading) => {
@@ -56,6 +59,18 @@ const { steps } = Astro.props;
       
       // Show footer from the start
       progressContainer.classList.add('visible');
+      
+      function hideWhileScrolling() {
+        if (!isProgrammaticScroll) {
+          progressContainer.classList.add('scrolling');
+        }
+        isScrolling = true;
+      }
+      
+      function showAfterScrollStop() {
+        progressContainer.classList.remove('scrolling');
+        isScrolling = false;
+      }
       
       function updateProgress() {
         const scrollPos = window.scrollY + window.innerHeight / 3;
@@ -106,15 +121,35 @@ const { steps } = Astro.props;
         }
       }
       
+      function handleScroll() {
+        // Hide while scrolling
+        hideWhileScrolling();
+        
+        // Update progress
+        updateProgress();
+        
+        // Clear existing timeout
+        if (scrollTimeout) {
+          clearTimeout(scrollTimeout);
+        }
+        
+        // Show after scroll stops (300ms debounce)
+        scrollTimeout = setTimeout(() => {
+          showAfterScrollStop();
+          isProgrammaticScroll = false;
+        }, 300);
+      }
+      
       // Next button click handler
       nextBtn.addEventListener('click', () => {
         if (currentStep < totalSteps) {
+          isProgrammaticScroll = true;
           const nextStep = steps[currentStep];
           nextStep.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
       
-      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('scroll', handleScroll, { passive: true });
       updateProgress();
     }, 100);
   }
@@ -146,7 +181,7 @@ const { steps } = Astro.props;
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       opacity: 0;
       transform: translateY(100%);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
     }
     
@@ -154,6 +189,12 @@ const { steps } = Astro.props;
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
+    }
+    
+    .mobile-step-progress.visible.scrolling {
+      opacity: 0;
+      transform: translateY(100%);
+      pointer-events: none;
     }
   }
   
