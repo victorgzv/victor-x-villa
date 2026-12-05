@@ -89,7 +89,7 @@ const breadcrumbs = [
 
   <style>
     .pais-header {
-      padding: 2rem 0;
+      padding: 1.5rem 0;
       text-align: center;
     }
     
@@ -101,11 +101,19 @@ const breadcrumbs = [
     
     .breadcrumb {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      font-size: 0.875rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.8125rem;
+    }
+    
+    @media (min-width: 768px) {
+      .breadcrumb {
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+      }
     }
     
     .breadcrumb-link {
@@ -123,7 +131,13 @@ const breadcrumbs = [
     }
     
     .guides-content {
-      padding: 2rem 0 4rem;
+      padding: 1.5rem 0 3rem;
+    }
+    
+    @media (min-width: 768px) {
+      .guides-content {
+        padding: 2rem 0 4rem;
+      }
     }
     
     .guide-card {

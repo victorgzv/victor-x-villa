@@ -147,7 +147,7 @@ const sortedCategorias = categorias.sort((a, b) =>
 
   <style>
     .guides-header {
-      padding: 3rem 0 2rem;
+      padding: 2rem 0 1.5rem;
       text-align: center;
     }
     
@@ -158,22 +158,47 @@ const sortedCategorias = categorias.sort((a, b) =>
     }
     
     .guides-content {
-      padding: 2rem 0 4rem;
+      padding: 1.5rem 0 3rem;
+    }
+    
+    @media (min-width: 768px) {
+      .guides-content {
+        padding: 2rem 0 4rem;
+      }
     }
     
     .filters {
-      margin-bottom: 3rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (min-width: 768px) {
+      .filters {
+        margin-bottom: 3rem;
+      }
     }
     
     .filter-group {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    
+    @media (min-width: 768px) {
+      .filter-group {
+        margin-bottom: 1.5rem;
+      }
     }
     
     .filter-label {
       display: block;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       font-weight: 600;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.625rem;
+    }
+    
+    @media (min-width: 768px) {
+      .filter-label {
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+      }
     }
     
     .guide-card {

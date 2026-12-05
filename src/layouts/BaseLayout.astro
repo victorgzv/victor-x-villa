@@ -182,16 +182,29 @@ const ogImage = new URL(image, siteUrl).toString();
         align-items: center;
         justify-content: space-between;
         padding: 1.25rem 0;
-        gap: 2rem;
+        gap: 1rem;
+      }
+      
+      @media (min-width: 768px) {
+        .nav-content {
+          gap: 2rem;
+        }
       }
       
       .logo {
-        font-size: 1.5rem;
+        font-size: 1.25rem;
         font-weight: 700;
         color: var(--blue);
         text-decoration: none;
         letter-spacing: 0.05em;
         white-space: nowrap;
+        flex-shrink: 0;
+      }
+      
+      @media (min-width: 768px) {
+        .logo {
+          font-size: 1.5rem;
+        }
       }
       
       /* Mobile: pill container for nav links */
@@ -202,6 +215,8 @@ const ogImage = new URL(image, siteUrl).toString();
         border: 1px solid var(--hairline);
         border-radius: 100px;
         padding: 0.25rem;
+        flex-shrink: 1;
+        min-width: 0;
       }
       
       /* Desktop: remove pill container, show plain links */
@@ -211,18 +226,30 @@ const ogImage = new URL(image, siteUrl).toString();
           border: none;
           padding: 0;
           gap: 2rem;
+          flex-shrink: 0;
         }
       }
       
       .nav-link {
-        padding: 0.5rem 1rem;
+        padding: 0.5rem 0.875rem;
         border-radius: 100px;
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
         font-weight: 500;
         color: var(--text);
         text-decoration: none;
         transition: all 0.2s;
         white-space: nowrap;
+        touch-action: manipulation;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      
+      @media (min-width: 480px) {
+        .nav-link {
+          padding: 0.5rem 1rem;
+          font-size: 0.875rem;
+        }
       }
       
       @media (min-width: 768px) {
