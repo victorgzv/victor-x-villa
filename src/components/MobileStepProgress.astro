@@ -28,11 +28,12 @@ const { steps } = Astro.props;
 
 <script>
   function initStepProgress() {
+    const progressBar = document.getElementById('mobile-progress');
     const stepItems = document.querySelectorAll<HTMLAnchorElement>('.step-item');
     const stepCircles = document.querySelectorAll<HTMLElement>('.step-circle');
     const stepLines = document.querySelectorAll<HTMLElement>('.step-line');
     
-    if (stepItems.length === 0) return;
+    if (!progressBar || stepItems.length === 0) return;
     
     // Find all H2 headings in the content that match our steps
     const contentHeadings = Array.from(document.querySelectorAll<HTMLElement>('.content h2')).filter(h => {
@@ -42,8 +43,61 @@ const { steps } = Astro.props;
     
     if (contentHeadings.length === 0) return;
     
+    // Get the first step position
+    const firstStepHeading = contentHeadings[0];
+    
+    // Timeout for hiding after scroll stops
+    let hideTimeout: number | null = null;
+    const HIDE_DELAY = 2000; // 2 seconds after scroll stops
+    
+    // Track if we're currently visible
+    let isVisible = false;
+    
+    function showProgressBar() {
+      if (!isVisible) {
+        progressBar?.classList.add('visible');
+        isVisible = true;
+      }
+    }
+    
+    function hideProgressBar() {
+      if (isVisible) {
+        progressBar?.classList.remove('visible');
+        isVisible = false;
+      }
+    }
+    
     function updateProgress() {
       const scrollPos = window.scrollY + window.innerHeight / 2;
+      
+      // Check if we've reached the first step
+      const firstStepRect = firstStepHeading.getBoundingClientRect();
+      const firstStepTop = firstStepRect.top + window.scrollY;
+      const hasReachedFirstStep = scrollPos >= firstStepTop;
+      
+      // Show/hide based on whether we've reached the first step
+      if (hasReachedFirstStep) {
+        showProgressBar();
+        
+        // Clear any existing timeout
+        if (hideTimeout !== null) {
+          clearTimeout(hideTimeout);
+        }
+        
+        // Set new timeout to hide after scroll stops
+        hideTimeout = window.setTimeout(() => {
+          hideProgressBar();
+        }, HIDE_DELAY);
+      } else {
+        // Before first step - ensure it's hidden
+        hideProgressBar();
+        if (hideTimeout !== null) {
+          clearTimeout(hideTimeout);
+          hideTimeout = null;
+        }
+      }
+      
+      // Update step progress indicators
       let currentStepIndex = -1;
       
       contentHeadings.forEach((heading, index) => {
@@ -109,6 +163,16 @@ const { steps } = Astro.props;
       padding: 1rem;
       z-index: 50;
       box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+      opacity: 0;
+      transform: translateY(100%);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .mobile-step-progress.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
   }
   
@@ -234,6 +298,7 @@ const { steps } = Astro.props;
   }
   
   @media (prefers-reduced-motion: reduce) {
+    .mobile-step-progress,
     .step-circle,
     .step-line,
     .step-item {
