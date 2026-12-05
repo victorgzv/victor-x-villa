@@ -17,12 +17,28 @@ const sortedPaises = paises.sort((a, b) => a.data.order - b.data.order);
 const sortedCategorias = categorias.sort((a, b) => 
   a.data.title.localeCompare(b.data.title)
 );
+
+// Pagination
+const guidesPerPage = 12;
+const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
+const currentPage = 1;
+const startIndex = 0;
+const endIndex = guidesPerPage;
+const paginatedGuias = sortedGuias.slice(startIndex, endIndex);
+
+const pageTitle = 'Guías completas para vivir en el Sudeste Asiático - Victor Villa';
+const canonicalURL = Astro.url.origin + '/guias/';
 ---
 
 <BaseLayout
-  title="Guías completas para vivir en el Sudeste Asiático - Victor Villa"
+  title={pageTitle}
   description="Todas las guías sobre visados, dinero, transporte, vivienda y más. Información práctica para vivir en Tailandia y otros países."
 >
+  <link slot="head" rel="canonical" href={canonicalURL} />
+  {totalPages > 1 && (
+    <link slot="head" rel="next" href={`${Astro.url.origin}/guias/pagina/2/`} />
+  )}
+
   <section class="guides-header">
     <div class="container">
       <span class="caps" style="color: var(--blue);">GUÍAS</span>
@@ -35,7 +51,9 @@ const sortedCategorias = categorias.sort((a, b) =>
 
   <section class="guides-content">
     <div class="container">
-      <div class="filters">
+      <div id="search-container" class="search-container"></div>
+      
+      <div class="filters" id="filters">
         <div class="filter-group">
           <span class="filter-label muted">País:</span>
           <div class="filter-chips" id="pais-filters">
@@ -65,8 +83,10 @@ const sortedCategorias = categorias.sort((a, b) =>
         </div>
       </div>
 
+      <div id="search-results" style="display: none;"></div>
+
       <div class="grid-2" id="guides-grid">
-        {sortedGuias.map((guia: any) => {
+        {paginatedGuias.map((guia: any) => {
           const categoria = categorias.find((c: any) => c.id === guia.data.categoria.id);
           const pais = paises.find((p: any) => p.id === guia.data.pais.id);
           
@@ -89,15 +109,61 @@ const sortedCategorias = categorias.sort((a, b) =>
           );
         })}
       </div>
+
+      {totalPages > 1 && (
+        <nav class="pagination" id="pagination" aria-label="Paginación de guías">
+          <div class="pagination-controls">
+            
+            <div class="pagination-numbers">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                if (pageNum === 1) {
+                  return (
+                    <a
+                      href="/guias/"
+                      class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
+                      aria-label={`Página ${pageNum}`}
+                      aria-current={pageNum === currentPage ? 'page' : undefined}
+                    >
+                      {pageNum}
+                    </a>
+                  );
+                } else {
+                  return (
+                    <a
+                      href={`/guias/pagina/${pageNum}/`}
+                      class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
+                      aria-label={`Página ${pageNum}`}
+                      aria-current={pageNum === currentPage ? 'page' : undefined}
+                    >
+                      {pageNum}
+                    </a>
+                  );
+                }
+              })}
+            </div>
+
+            {currentPage < totalPages && (
+              <a 
+                href={`/guias/pagina/${currentPage + 1}/`}
+                class="pagination-btn pagination-next"
+                rel="next"
+              >
+                Siguiente →
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
     </div>
   </section>
 
-  <script>
+  <script is:inline>
     let activePais = 'all';
     let activeCategoria = 'all';
+    let pagefindLoaded = false;
 
     function filterGuides() {
-      const cards = document.querySelectorAll<HTMLElement>('.guide-card');
+      const cards = document.querySelectorAll('.guide-card');
       
       cards.forEach((card) => {
         const cardPais = card.dataset.pais;
@@ -115,7 +181,7 @@ const sortedCategorias = categorias.sort((a, b) =>
     }
 
     function setupFilters() {
-      const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+      const chips = document.querySelectorAll('.chip');
       
       chips.forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -142,7 +208,83 @@ const sortedCategorias = categorias.sort((a, b) =>
       });
     }
 
+    async function initSearch() {
+      const searchContainer = document.getElementById('search-container');
+      if (!searchContainer) return;
+
+      // Lazy load Pagefind
+      if (!pagefindLoaded) {
+        const PagefindUI = await import('/_pagefind/pagefind-ui.js');
+        pagefindLoaded = true;
+
+        new PagefindUI.PagefindUI({
+          element: searchContainer,
+          showSubResults: false,
+          showImages: false,
+          excerptLength: 15,
+          translations: {
+            placeholder: 'Busca una guía: Ayutthaya, visado, Koh Lanta…',
+            clear_search: 'Limpiar',
+            load_more: 'Cargar más resultados',
+            search_label: 'Buscar en este sitio',
+            filters_label: 'Filtros',
+            zero_results: 'No se encontraron resultados para [SEARCH_TERM]',
+            many_results: '[COUNT] resultados para [SEARCH_TERM]',
+            one_result: '[COUNT] resultado para [SEARCH_TERM]',
+            alt_search: 'No se encontraron resultados para [SEARCH_TERM]. Mostrando resultados para [DIFFERENT_TERM] en su lugar',
+            search_suggestion: 'No se encontraron resultados para [SEARCH_TERM]. Intenta una de las siguientes búsquedas:',
+            searching: 'Buscando [SEARCH_TERM]...',
+          },
+        });
+
+        // Monitor search input
+        const checkSearchInput = setInterval(() => {
+          const searchInput = searchContainer.querySelector('input');
+          if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+              const query = e.target.value.trim();
+              const guidesGrid = document.getElementById('guides-grid');
+              const pagination = document.getElementById('pagination');
+              const filters = document.getElementById('filters');
+              const searchResults = document.getElementById('search-results');
+
+              if (query.length > 0) {
+                // Hide grid, pagination, and filters when searching
+                if (guidesGrid) guidesGrid.style.display = 'none';
+                if (pagination) pagination.style.display = 'none';
+                if (filters) filters.style.display = 'none';
+                if (searchResults) searchResults.style.display = 'block';
+              } else {
+                // Show grid, pagination, and filters when not searching
+                if (guidesGrid) guidesGrid.style.display = 'grid';
+                if (pagination) pagination.style.display = 'block';
+                if (filters) filters.style.display = 'block';
+                if (searchResults) searchResults.style.display = 'none';
+              }
+            });
+            clearInterval(checkSearchInput);
+          }
+        }, 100);
+      }
+    }
+
     setupFilters();
+    
+    // Initialize search on user interaction (lazy load)
+    const searchContainer = document.getElementById('search-container');
+    if (searchContainer) {
+      const initOnInteraction = () => {
+        initSearch();
+        searchContainer?.removeEventListener('mouseenter', initOnInteraction);
+        searchContainer?.removeEventListener('focus', initOnInteraction, true);
+      };
+      
+      searchContainer.addEventListener('mouseenter', initOnInteraction, { once: true });
+      searchContainer.addEventListener('focus', initOnInteraction, { once: true, capture: true });
+      
+      // Also init after a short delay if user hasn't interacted
+      setTimeout(initSearch, 2000);
+    }
   </script>
 
   <style>
@@ -164,6 +306,16 @@ const sortedCategorias = categorias.sort((a, b) =>
     @media (min-width: 768px) {
       .guides-content {
         padding: 2rem 0 4rem;
+      }
+    }
+
+    .search-container {
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .search-container {
+        margin-bottom: 2.5rem;
       }
     }
     
@@ -220,6 +372,159 @@ const sortedCategorias = categorias.sort((a, b) =>
     .guide-card:focus-visible {
       outline: 2px solid var(--blue);
       outline-offset: 2px;
+    }
+
+    .pagination {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    @media (min-width: 768px) {
+      .pagination {
+        margin-top: 4rem;
+        padding-top: 3rem;
+      }
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 768px) {
+      .pagination-controls {
+        gap: 0.75rem;
+      }
+    }
+
+    .pagination-btn {
+      padding: 0.625rem 1.25rem;
+      background: var(--white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: all 0.2s var(--transition-ease);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pagination-btn:hover {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+
+    .pagination-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .pagination-numbers {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pagination-number {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.625rem 0.75rem;
+      background: var(--white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s var(--transition-ease);
+    }
+
+    .pagination-number:hover {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+
+    .pagination-number.active {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+      pointer-events: none;
+    }
+
+    .pagination-number:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Pagefind UI custom styles */
+    :global(.pagefind-ui) {
+      --pagefind-ui-scale: 1;
+      --pagefind-ui-primary: #1726f0;
+      --pagefind-ui-text: #1a1919;
+      --pagefind-ui-background: #ffffff;
+      --pagefind-ui-border: #e5e4df;
+      --pagefind-ui-border-width: 1px;
+      --pagefind-ui-border-radius: 8px;
+      --pagefind-ui-font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    :global(.pagefind-ui__search-input) {
+      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
+      font-size: 1rem !important;
+      padding: 0.875rem 1rem !important;
+      border-radius: 8px !important;
+      border: 1px solid var(--hairline) !important;
+    }
+
+    :global(.pagefind-ui__search-input:focus) {
+      border-color: #1726f0 !important;
+      outline: 2px solid #1726f0 !important;
+      outline-offset: 2px !important;
+    }
+
+    :global(.pagefind-ui__result) {
+      border: 1px solid var(--hairline) !important;
+      border-radius: 8px !important;
+      padding: 1rem !important;
+      margin-bottom: 1rem !important;
+    }
+
+    :global(.pagefind-ui__result:hover) {
+      border-color: #1726f0 !important;
+    }
+
+    :global(.pagefind-ui__result-link) {
+      color: var(--ink) !important;
+      text-decoration: none !important;
+    }
+
+    :global(.pagefind-ui__result-title) {
+      font-weight: 600 !important;
+      color: #1726f0 !important;
+      margin-bottom: 0.5rem !important;
+    }
+
+    :global(.pagefind-ui__result-excerpt) {
+      color: var(--muted) !important;
+      font-size: 0.9375rem !important;
+    }
+
+    :global(.pagefind-ui__message) {
+      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
+      color: var(--muted) !important;
     }
   </style>
 </BaseLayout>
