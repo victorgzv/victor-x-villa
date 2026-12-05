@@ -1,59 +1,109 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = 'https://victorxvilla.netlify.app';
+const pageUrl = `${siteUrl}/sobre-mi/`;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Victor Gonzalez',
+  alternateName: 'Victor Villa',
+  jobTitle: 'Ingeniero de software y creador de contenido',
+  description: 'Español viviendo en Bangkok, Tailandia. Comparto historias reales y guías prácticas sobre vivir en Tailandia y Asia.',
+  url: pageUrl,
+  homeLocation: {
+    '@type': 'Place',
+    name: 'Bangkok, Tailandia'
+  },
+  nationality: {
+    '@type': 'Country',
+    name: 'España'
+  },
+  sameAs: [
+    'https://www.instagram.com/victorxvilla/',
+    'https://www.tiktok.com/@victorxvilla_'
+  ],
+  knowsAbout: [
+    'Tailandia',
+    'Vivir en Bangkok',
+    'Visados para Tailandia',
+    'Viajar por Asia',
+    'Desarrollo web',
+    'Ingeniería de software'
+  ]
+};
+
+const aboutPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  mainEntityOfPage: pageUrl,
+  name: 'Sobre mí | Victor, español en Bangkok',
+  description: 'Español viviendo en Bangkok desde 2024. Comparto mi experiencia y guías prácticas sobre Tailandia para hispanohablantes.',
+  url: pageUrl,
+  author: personSchema
+};
 ---
 
 <BaseLayout
-  title="Sobre mí - Victor Villa"
-  description="Creador español viviendo en Bangkok, Tailandia. Comparto guías prácticas para vivir en el Sudeste Asiático."
+  title="Sobre mí | Victor, español en Bangkok"
+  description="Español viviendo en Bangkok desde 2024. Comparto mi experiencia y guías prácticas sobre Tailandia para hispanohablantes."
 >
   <section class="about-page">
     <div class="container">
       <div class="about-content">
         <span class="caps" style="color: var(--blue);">SOBRE MÍ</span>
-        <h1 class="display">Victor Villa</h1>
+        <h1 class="display">Hola, soy Victor</h1>
         
         <div class="prose">
-          <p class="lead">
-            <strong>⚠️ CONTENIDO PLACEHOLDER - Victor debe personalizar esta página con su propia historia.</strong>
+          <p class="intro">
+            Español viviendo en Bangkok. Desarrollo webs de e-commerce y agentes de IA, y comparto mi vida en Tailandia en redes sociales.
+          </p>
+          
+          <h2>De España a Dublín y de Dublín a Bangkok</h2>
+          <p>
+            Con 18 años me mudé a Irlanda, donde viví cerca de 10 años, sobre todo en Dublín. Antes de instalarme en Bangkok, viajé por Tailandia durante unos tres años. 
           </p>
           
           <p>
-            Hola, soy Victor Villa, creador español viviendo en Bangkok, Tailandia.
+            En noviembre de 2024 me mudé a Bangkok con mi mujer (que se crió en Irlanda) para trabajar como ingeniero de software en una empresa tecnológica de Tailandia. En noviembre de 2026 cumplimos dos años viviendo aquí.
           </p>
           
-          <h2>Mi historia</h2>
+          <h2>Qué vas a encontrar aquí</h2>
           <p>
-            [Victor: Aquí puedes contar cómo y por qué te mudaste a Tailandia, qué te motivó 
-            a crear estas guías, y qué experiencias has tenido viviendo en el Sudeste Asiático.]
-          </p>
-          
-          <h2>Por qué estas guías</h2>
-          <p>
-            [Victor: Explica qué te llevó a crear estas guías, qué problemas quieres resolver 
-            para tu audiencia, y qué hace únicas tus guías comparadas con otra información disponible.]
-          </p>
-          
-          <h2>Mi experiencia</h2>
-          <p>
-            [Victor: Comparte detalles sobre tu experiencia viviendo en Tailandia - años viviendo 
-            allí, ciudades donde has estado, visados que has gestionado, etc. Esto genera confianza 
-            y muestra tu autoridad en el tema.]
-          </p>
-          
-          <h2>Conecta conmigo</h2>
-          <p>
-            Sígueme en <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">
-            Instagram @victorxvilla</a> para contenido diario sobre la vida en Tailandia.
+            Mi audiencia es sobre todo de España. Me preguntan a menudo por recomendaciones de guías, tours y cómo moverse por Tailandia, y por eso nació esta web.
           </p>
           
           <p>
-            [Victor: Añade otros enlaces a tus redes sociales, canal de YouTube, newsletter, o 
-            cualquier otra forma en que tu audiencia pueda seguirte o contactarte.]
+            Aquí encontrarás <a href="/guias/">guías prácticas de Tailandia en español</a>: itinerarios, transporte, visados, y todo lo que necesitas para viajar o vivir en Tailandia. Guías escritas desde la experiencia de alguien que vive en Bangkok, no desde una agencia de viajes ni un blog genérico de turismo.
           </p>
+          
+          <h2>Sígueme</h2>
+          <p>
+            Comparto mi vida en Tailandia en:
+          </p>
+          <ul>
+            <li><a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">Instagram @Victorxvilla</a> — Historias reales en Tailandia y Asia</li>
+            <li><a href="https://www.tiktok.com/@victorxvilla_" target="_blank" rel="noopener noreferrer">TikTok @Victorxvilla_</a> — Viajes y consejos para vivir en Tailandia</li>
+            <li>YouTube — Guías prácticas en vídeo</li>
+          </ul>
+          
+          <div class="affiliate-note">
+            <p>
+              <strong>Transparencia:</strong> Algunos enlaces de las guías son de afiliado. Si reservas a través de ellos me llevo una pequeña comisión sin coste extra para ti.
+            </p>
+          </div>
+          
+          <div class="cta">
+            <a href="/guias/" class="btn btn-primary">Ver las guías →</a>
+          </div>
         </div>
       </div>
     </div>
   </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(aboutPageSchema)} />
 
   <style>
     .about-page {
@@ -81,19 +131,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
     }
     
-    .lead {
-      font-size: 1rem;
-      background: #fff3cd;
-      border-left: 4px solid #ffc107;
-      padding: 1rem;
-      border-radius: 4px;
-      margin-bottom: 1.5rem;
+    .intro {
+      font-size: 1.0625rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
     }
     
     @media (min-width: 768px) {
-      .lead {
+      .intro {
         font-size: 1.125rem;
-        margin-bottom: 2rem;
+        margin-bottom: 2.5rem;
+      }
+    }
+    
+    .affiliate-note {
+      background: var(--blue-soft);
+      border-left: 4px solid var(--blue);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin: 2rem 0;
+    }
+    
+    .affiliate-note p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--ink);
+    }
+    
+    .cta {
+      margin-top: 2.5rem;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .cta {
+        margin-top: 3rem;
       }
     }
   </style>
