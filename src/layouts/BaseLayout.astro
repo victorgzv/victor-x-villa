@@ -89,14 +89,19 @@ const ogImage = new URL(image, siteUrl).toString();
     <nav class="nav">
       <div class="container">
         <div class="nav-content">
-          <a href="/" class="logo">
-            <span class="logo-text">Victor Villa</span>
-          </a>
+          <a href="/" class="logo">VICTOR VILLA</a>
           <div class="nav-links">
             <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
             <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Guías</a>
             <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre mí</a>
           </div>
+          <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer" class="newsletter-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m2 7 8.586 5.586a2 2 0 0 0 2.828 0L22 7"/>
+            </svg>
+            <span>INSTAGRAM</span>
+          </a>
         </div>
       </div>
     </nav>
@@ -183,17 +188,20 @@ const ogImage = new URL(image, siteUrl).toString();
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1rem 0;
+        padding: 1.25rem 0;
+        gap: 2rem;
       }
       
       .logo {
-        font-size: 1.25rem;
+        font-size: 1.5rem;
         font-weight: 700;
         color: var(--blue);
         text-decoration: none;
-        letter-spacing: -0.025em;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
       }
       
+      /* Mobile: pill container for nav links */
       .nav-links {
         display: flex;
         gap: 0.5rem;
@@ -203,10 +211,13 @@ const ogImage = new URL(image, siteUrl).toString();
         padding: 0.25rem;
       }
       
+      /* Desktop: remove pill container, show plain links */
       @media (min-width: 768px) {
         .nav-links {
-          gap: 0.75rem;
-          padding: 0.375rem;
+          background: transparent;
+          border: none;
+          padding: 0;
+          gap: 2rem;
         }
       }
       
@@ -215,22 +226,73 @@ const ogImage = new URL(image, siteUrl).toString();
         border-radius: 100px;
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--muted);
+        color: var(--text);
         text-decoration: none;
         transition: all 0.2s;
+        white-space: nowrap;
       }
       
       @media (min-width: 768px) {
         .nav-link {
-          padding: 0.625rem 1.25rem;
-          font-size: 0.9375rem;
+          padding: 0.625rem 0;
+          font-size: 1rem;
+          border-radius: 0;
+          background: transparent;
         }
       }
       
-      .nav-link:hover,
+      /* Mobile active state: light purple background */
       .nav-link.active {
-        background: var(--blue-soft);
+        background: #e8e7ff;
         color: var(--blue);
+      }
+      
+      /* Desktop hover and active states */
+      @media (min-width: 768px) {
+        .nav-link:hover {
+          color: var(--blue);
+        }
+        
+        .nav-link.active {
+          background: transparent;
+          color: var(--blue);
+        }
+      }
+      
+      .newsletter-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--blue);
+        color: white;
+        border-radius: 100px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        letter-spacing: 0.025em;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      
+      .newsletter-btn:hover {
+        background: #0052cc;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 102, 255, 0.2);
+      }
+      
+      .newsletter-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      
+      @media (max-width: 767px) {
+        .newsletter-btn span {
+          display: none;
+        }
+        .newsletter-btn {
+          padding: 0.75rem;
+        }
       }
       
       .footer {
