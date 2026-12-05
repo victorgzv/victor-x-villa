@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Step Progress Test</title>
+  <style>
+    :root {
+      --white: #ffffff;
+      --bg: #f5f5f5;
+      --muted: #666666;
+      --blue: #0066ff;
+      --blue-soft: #e6f0ff;
+      --hairline: #e0e0e0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      background: var(--bg);
+      padding: 2rem 1rem 6rem;
+    }
+    
+    .container {
+      max-width: 48rem;
+      margin: 0 auto;
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 8px;
+    }
+    
+    h1 {
+      margin-bottom: 1rem;
+    }
+    
+    h2 {
+      margin-top: 3rem;
+      margin-bottom: 1rem;
+      padding-top: 2rem;
+    }
+    
+    p {
+      margin-bottom: 1rem;
+    }
+    
+    /* Mobile Step Progress Styles */
+    .mobile-step-progress {
+      display: none;
+    }
+    
+    @media (max-width: 1023px) {
+      .mobile-step-progress {
+        display: block;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--white);
+        border-top: 1px solid var(--hairline);
+        padding: 1rem;
+        z-index: 50;
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+      }
+    }
+    
+    .steps-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 0 0.5rem;
+    }
+    
+    .steps-container::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .step-item {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    
+    .step-indicator {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    
+    .step-circle {
+      position: relative;
+      z-index: 2;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    
+    .step-number {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    
+    .step-line {
+      position: absolute;
+      left: 2rem;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--hairline);
+      transform: translateY(-50%);
+      z-index: 1;
+      transition: background 0.3s;
+    }
+    
+    .step-label {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      max-width: 100%;
+    }
+    
+    .step-item.active .step-circle {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    
+    .step-item.active .step-number {
+      color: var(--white);
+    }
+    
+    .step-item.active {
+      color: var(--blue);
+    }
+    
+    .step-item.completed .step-circle {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    
+    .step-item.completed .step-number {
+      color: var(--white);
+    }
+    
+    .step-line.completed {
+      background: var(--blue);
+    }
+    
+    @media (max-width: 374px) {
+      .step-label {
+        display: none;
+      }
+      
+      .step-indicator {
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container content">
+    <h1>Test: Mobile Step Progress</h1>
+    <p>Scroll down on mobile (or narrow browser) to see the bottom step progress bar update as you go through each numbered section.</p>
+    
+    <h2 id="step-1">1. First Step: Setup</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    
+    <h2 id="step-2">2. Second Step: Configuration</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    
+    <h2 id="step-3">3. Third Step: Testing</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    
+    <h2 id="step-4">4. Fourth Step: Deployment</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    
+    <h2 id="step-5">5. Fifth Step: Maintenance</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+  </div>
+
+  <div class="mobile-step-progress">
+    <div class="steps-container">
+      <a href="#step-1" class="step-item" data-step="1">
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">1</span>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <span class="step-label">Setup</span>
+      </a>
+      <a href="#step-2" class="step-item" data-step="2">
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">2</span>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <span class="step-label">Configuration</span>
+      </a>
+      <a href="#step-3" class="step-item" data-step="3">
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">3</span>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <span class="step-label">Testing</span>
+      </a>
+      <a href="#step-4" class="step-item" data-step="4">
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">4</span>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <span class="step-label">Deployment</span>
+      </a>
+      <a href="#step-5" class="step-item" data-step="5">
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">5</span>
+          </div>
+        </div>
+        <span class="step-label">Maintenance</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function initStepProgress() {
+      const stepItems = document.querySelectorAll('.step-item');
+      const stepCircles = document.querySelectorAll('.step-circle');
+      const stepLines = document.querySelectorAll('.step-line');
+      
+      const contentHeadings = Array.from(document.querySelectorAll('.content h2')).filter(h => {
+        const match = h.textContent?.match(/^(?:Paso\s+)?(\d+)[.:]\s*/i);
+        return match !== null;
+      });
+      
+      if (contentHeadings.length === 0) return;
+      
+      function updateProgress() {
+        const scrollPos = window.scrollY + window.innerHeight / 2;
+        let currentStepIndex = -1;
+        
+        contentHeadings.forEach((heading, index) => {
+          const rect = heading.getBoundingClientRect();
+          const headingTop = rect.top + window.scrollY;
+          
+          if (scrollPos >= headingTop) {
+            currentStepIndex = index;
+          }
+        });
+        
+        stepItems.forEach((item, index) => {
+          const circle = stepCircles[index];
+          const line = stepLines[index];
+          
+          if (index < currentStepIndex) {
+            item.classList.add('completed');
+            item.classList.remove('active');
+            circle.classList.add('completed');
+            if (line) line.classList.add('completed');
+          } else if (index === currentStepIndex) {
+            item.classList.add('active');
+            item.classList.remove('completed');
+            circle.classList.add('active');
+            circle.classList.remove('completed');
+            if (line) line.classList.remove('completed');
+          } else {
+            item.classList.remove('active', 'completed');
+            circle.classList.remove('active', 'completed');
+            if (line) line.classList.remove('completed');
+          }
+        });
+      }
+      
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initStepProgress);
+    } else {
+      initStepProgress();
+    }
+  </script>
+</body>
+</html>

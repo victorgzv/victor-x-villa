@@ -11,14 +11,16 @@ const { steps } = Astro.props;
 ---
 
 <div class="mobile-step-progress" id="mobile-progress">
-  <div class="progress-bar">
-    <div class="progress-fill" id="progress-fill"></div>
-  </div>
-  <div class="step-buttons">
-    {steps.map((step) => (
-      <a href={`#${step.id}`} class="step-btn" data-step={step.number}>
-        <span class="step-btn-number">{step.number}</span>
-        <span class="step-btn-label">{step.title}</span>
+  <div class="steps-container">
+    {steps.map((step, index) => (
+      <a href={`#${step.id}`} class="step-item" data-step={step.number}>
+        <div class="step-indicator">
+          <div class="step-circle">
+            <span class="step-number">{step.number}</span>
+          </div>
+          {index < steps.length - 1 && <div class="step-line"></div>}
+        </div>
+        <span class="step-label">{step.title}</span>
       </a>
     ))}
   </div>
@@ -26,38 +28,57 @@ const { steps } = Astro.props;
 
 <script>
   function initStepProgress() {
-    const steps = document.querySelectorAll<HTMLElement>('[id^="paso-"]');
-    const stepButtons = document.querySelectorAll<HTMLAnchorElement>('.step-btn');
-    const progressFill = document.getElementById('progress-fill');
+    const stepItems = document.querySelectorAll<HTMLAnchorElement>('.step-item');
+    const stepCircles = document.querySelectorAll<HTMLElement>('.step-circle');
+    const stepLines = document.querySelectorAll<HTMLElement>('.step-line');
     
-    if (steps.length === 0 || !progressFill) return;
+    if (stepItems.length === 0) return;
+    
+    // Find all H2 headings in the content that match our steps
+    const contentHeadings = Array.from(document.querySelectorAll<HTMLElement>('.content h2')).filter(h => {
+      const match = h.textContent?.match(/^(?:Paso\s+)?(\d+)[.:]\s*/i);
+      return match !== null;
+    });
+    
+    if (contentHeadings.length === 0) return;
     
     function updateProgress() {
       const scrollPos = window.scrollY + window.innerHeight / 2;
-      let currentStep = 0;
+      let currentStepIndex = -1;
       
-      steps.forEach((step, index) => {
-        const rect = step.getBoundingClientRect();
-        const stepTop = rect.top + window.scrollY;
+      contentHeadings.forEach((heading, index) => {
+        const rect = heading.getBoundingClientRect();
+        const headingTop = rect.top + window.scrollY;
         
-        if (scrollPos >= stepTop) {
-          currentStep = index + 1;
+        if (scrollPos >= headingTop) {
+          currentStepIndex = index;
         }
       });
       
-      stepButtons.forEach((btn) => {
-        const stepNum = parseInt(btn.dataset.step || '0');
-        if (stepNum === currentStep) {
-          btn.classList.add('active');
+      stepItems.forEach((item, index) => {
+        const circle = stepCircles[index];
+        const line = stepLines[index];
+        
+        if (index < currentStepIndex) {
+          // Completed step
+          item.classList.add('completed');
+          item.classList.remove('active');
+          circle.classList.add('completed');
+          if (line) line.classList.add('completed');
+        } else if (index === currentStepIndex) {
+          // Current active step
+          item.classList.add('active');
+          item.classList.remove('completed');
+          circle.classList.add('active');
+          circle.classList.remove('completed');
+          if (line) line.classList.remove('completed');
         } else {
-          btn.classList.remove('active');
+          // Future step
+          item.classList.remove('active', 'completed');
+          circle.classList.remove('active', 'completed');
+          if (line) line.classList.remove('completed');
         }
       });
-      
-      const progress = (currentStep / steps.length) * 100;
-      if (progressFill) {
-        progressFill.style.width = `${progress}%`;
-      }
     }
     
     window.addEventListener('scroll', updateProgress, { passive: true });
@@ -85,81 +106,137 @@ const { steps } = Astro.props;
       right: 0;
       background: var(--white);
       border-top: 1px solid var(--hairline);
-      padding: 0.75rem 1rem;
+      padding: 1rem;
       z-index: 50;
       box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
     }
   }
   
-  .progress-bar {
-    height: 3px;
-    background: var(--hairline);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 0.75rem;
-  }
-  
-  .progress-fill {
-    height: 100%;
-    background: var(--blue);
-    transition: width 0.3s ease;
-    width: 0%;
-  }
-  
-  .step-buttons {
+  .steps-container {
     display: flex;
-    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    padding: 0 0.5rem;
   }
   
-  .step-buttons::-webkit-scrollbar {
+  .steps-container::-webkit-scrollbar {
     display: none;
   }
   
-  .step-btn {
-    flex-shrink: 0;
+  .step-item {
+    flex: 1;
+    min-width: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    border-radius: 100px;
     text-decoration: none;
     color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: all 0.2s;
+    transition: color 0.2s;
   }
   
-  .step-btn-number {
+  .step-indicator {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  .step-circle {
+    position: relative;
+    z-index: 2;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--white);
+    border: 2px solid var(--hairline);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    background: var(--white);
-    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  
+  .step-number {
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    transition: color 0.2s;
   }
   
-  .step-btn.active {
-    background: var(--blue-soft);
-    border-color: var(--blue);
-    color: var(--blue);
+  .step-line {
+    position: absolute;
+    left: 2rem;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--hairline);
+    transform: translateY(-50%);
+    z-index: 1;
+    transition: background 0.3s;
   }
   
-  .step-btn.active .step-btn-number {
+  .step-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    max-width: 100%;
+  }
+  
+  /* Active state */
+  .step-item.active .step-circle {
     background: var(--blue);
+    border-color: var(--blue);
+  }
+  
+  .step-item.active .step-number {
     color: var(--white);
   }
   
+  .step-item.active {
+    color: var(--blue);
+  }
+  
+  /* Completed state */
+  .step-item.completed .step-circle {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  
+  .step-item.completed .step-number {
+    color: var(--white);
+  }
+  
+  .step-item.completed + .step-item .step-line,
+  .step-line.completed {
+    background: var(--blue);
+  }
+  
+  /* Very small screens - hide labels */
+  @media (max-width: 374px) {
+    .step-label {
+      display: none;
+    }
+    
+    .step-indicator {
+      margin-bottom: 0;
+    }
+  }
+  
   @media (prefers-reduced-motion: reduce) {
-    .progress-fill,
-    .step-btn {
+    .step-circle,
+    .step-line,
+    .step-item {
       transition: none;
     }
   }
