@@ -177,6 +177,18 @@ const showReelsJson = showReels ? 'true' : 'false';
     box-shadow: 0 0 0 3px var(--blue-soft);
   }
 
+  .guias-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  .guias-search-input::-ms-clear {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   .guias-search-clear {
     position: absolute;
     right: 0.5rem;
@@ -242,47 +254,73 @@ const showReelsJson = showReels ? 'true' : 'false';
     margin-top: 0;
   }
 
-  .guias-search-card {
-    text-decoration: none;
+  /* Injected via client JS — must be :global to escape Astro scope */
+  .guias-search :global(a.guias-search-card) {
     color: inherit;
+    text-decoration: none;
     height: 100%;
     display: flex;
     flex-direction: column;
   }
 
-  .guias-search-card h3 {
+  .guias-search :global(a.guias-search-card:link),
+  .guias-search :global(a.guias-search-card:visited),
+  .guias-search :global(a.guias-search-card:hover),
+  .guias-search :global(a.guias-search-card:active) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .guias-search :global(a.guias-search-card *),
+  .guias-search :global(a.guias-search-card h3),
+  .guias-search :global(a.guias-search-card p),
+  .guias-search :global(a.guias-search-card span) {
+    text-decoration: none;
+  }
+
+  .guias-search :global(a.guias-search-card h3) {
     margin: 0 0 0.75rem;
     font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
+    color: #111;
     transition: color 0.2s var(--transition-ease);
   }
 
-  .guias-search-card:hover h3 {
+  .guias-search :global(a.guias-search-card:hover h3),
+  .guias-search :global(a.guias-search-card:focus-visible h3) {
     color: var(--blue);
   }
 
-  .guias-search-cat {
+  .guias-search :global(a.guias-search-card:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .guias-search :global(a.guias-search-card .guias-search-cat) {
     color: var(--blue);
     display: block;
     margin-bottom: 0.5rem;
+    text-decoration: none;
   }
 
-  .guias-search-excerpt {
+  .guias-search :global(a.guias-search-card .guias-search-excerpt) {
     font-size: 0.9375rem;
     margin: 0;
+    color: #555;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    text-decoration: none;
   }
 
-  :global(mark.guias-search-mark),
-  :global(.guias-search-excerpt mark) {
+  .guias-search :global(a.guias-search-card mark),
+  .guias-search :global(a.guias-search-card .guias-search-excerpt mark),
+  .guias-search :global(mark.guias-search-mark) {
     background: var(--blue-soft);
     color: inherit;
     padding: 0 0.1em;
     border-radius: 2px;
+    text-decoration: none;
   }
 
   .reels-results {
@@ -302,7 +340,7 @@ const showReelsJson = showReels ? 'true' : 'false';
     }
   }
 
-  .reel-card {
+  .guias-search :global(a.reel-card) {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -311,11 +349,11 @@ const showReelsJson = showReels ? 'true' : 'false';
     transition: transform 0.2s var(--transition-ease);
   }
 
-  .reel-card:hover {
+  .guias-search :global(a.reel-card:hover) {
     transform: translateY(-4px);
   }
 
-  .reel-thumbnail {
+  .guias-search :global(.reel-thumbnail) {
     position: relative;
     width: 100%;
     aspect-ratio: 9 / 16;
@@ -324,13 +362,13 @@ const showReelsJson = showReels ? 'true' : 'false';
     background: var(--hairline);
   }
 
-  .reel-thumbnail img {
+  .guias-search :global(.reel-thumbnail img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .reel-play-icon {
+  .guias-search :global(.reel-play-icon) {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -347,7 +385,7 @@ const showReelsJson = showReels ? 'true' : 'false';
     backdrop-filter: blur(4px);
   }
 
-  .reel-caption {
+  .guias-search :global(.reel-caption) {
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--ink);
@@ -355,5 +393,6 @@ const showReelsJson = showReels ? 'true' : 'false';
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    text-decoration: none;
   }
 </style>

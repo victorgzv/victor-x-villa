@@ -8,7 +8,7 @@ const outDir = process.env.OUT_DIR || '/opt/cursor/artifacts';
 async function screenshot(page, name) {
   await page.screenshot({
     path: `${outDir}/${name}`,
-    fullPage: true,
+    fullPage: false,
   });
   console.log(`✅ ${name}`);
 }
