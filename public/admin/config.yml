@@ -1,8 +1,10 @@
 # Backend configuration
-# For local development, we use the local_backend with the proxy server
-# For production on Netlify, this will use git-gateway with Netlify Identity
+# Using GitHub backend for Sveltia CMS
+# For local development, local_backend enables the proxy server
+# For production on Netlify, this connects directly to GitHub
 backend:
-  name: git-gateway
+  name: github
+  repo: victor-gonzalez-dev/tmp-9e05ff721037caf8
   branch: main
 
 # Enable local backend for development
