@@ -117,20 +117,39 @@ const ogImage = new URL(image, siteUrl).toString();
     </footer>
     
     <script>
-      // Sticky nav with shrink effect
+      // Hide on scroll down, show on scroll up (like Sam's site)
       let lastScroll = 0;
+      let ticking = false;
       const nav = document.querySelector('.nav');
+      const scrollThreshold = 100;
       
       function handleScroll() {
         const currentScroll = window.pageYOffset;
         
-        if (currentScroll > 100) {
-          nav?.classList.add('scrolled');
-        } else {
-          nav?.classList.remove('scrolled');
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            // Add backdrop blur effect after scrolling past threshold
+            if (currentScroll > scrollThreshold) {
+              nav?.classList.add('scrolled');
+            } else {
+              nav?.classList.remove('scrolled');
+            }
+            
+            // Hide on scroll down, show on scroll up
+            if (currentScroll > lastScroll && currentScroll > scrollThreshold) {
+              // Scrolling down - hide nav
+              nav?.classList.add('hidden');
+            } else if (currentScroll < lastScroll) {
+              // Scrolling up - show nav
+              nav?.classList.remove('hidden');
+            }
+            
+            lastScroll = currentScroll;
+            ticking = false;
+          });
+          
+          ticking = true;
         }
-        
-        lastScroll = currentScroll;
       }
       
       window.addEventListener('scroll', handleScroll, { passive: true });
@@ -141,16 +160,23 @@ const ogImage = new URL(image, siteUrl).toString();
         position: sticky;
         top: 0;
         z-index: 100;
-        background: rgba(242, 242, 237, 0.9);
+        background: rgba(242, 242, 237, 0.8);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--hairline);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateY(0);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                    background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .nav.hidden {
+        transform: translateY(-100%);
       }
       
       .nav.scrolled {
-        padding: 0.5rem 0;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        background: rgba(242, 242, 237, 0.95);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       }
       
       .nav-content {
@@ -158,11 +184,6 @@ const ogImage = new URL(image, siteUrl).toString();
         align-items: center;
         justify-content: space-between;
         padding: 1rem 0;
-        transition: padding 0.3s;
-      }
-      
-      .nav.scrolled .nav-content {
-        padding: 0.5rem 0;
       }
       
       .logo {
