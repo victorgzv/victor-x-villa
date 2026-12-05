@@ -43,8 +43,23 @@ function normalize(text: string): string {
     .replace(/[^\p{L}\p{N}\s-]/gu, ' ');
 }
 
+function expandQueryTypo(query: string): string {
+  let q = query.trim();
+  const rules: Array<[RegExp, string]> = [
+    [/ayutaya/gi, 'ayutthaya'],
+    [/ayuthaya/gi, 'ayutthaya'],
+    [/chiangmai/gi, 'chiang mai'],
+    [/kolanta/gi, 'koh lanta'],
+    [/kohlanta/gi, 'koh lanta'],
+  ];
+  for (const [pattern, replacement] of rules) {
+    q = q.replace(pattern, replacement);
+  }
+  return q;
+}
+
 function queryTerms(query: string): string[] {
-  return normalize(query)
+  return normalize(expandQueryTypo(query))
     .split(/[\s-]+/)
     .filter((t) => t.length >= 2);
 }
@@ -119,22 +134,27 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   let pagefindModule: PagefindModule | null = null;
   let pagefindLoading: Promise<void> | null = null;
-  let fuse: Fuse<GuideIndexEntry> | null = null;
+  let fuse: Fuse<GuideIndexEntry & { compactTitle?: string }> | null = null;
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 
   const indexByUrl = new Map(options.guidesIndex.map((g) => [g.url.replace(/\/$/, ''), g]));
 
-  function ensureFuse(): Fuse<GuideIndexEntry> {
+  function ensureFuse(): Fuse<GuideIndexEntry & { compactTitle?: string }> {
     if (!fuse) {
-      fuse = new Fuse(options.guidesIndex, {
+      const fuseIndex = options.guidesIndex.map((g) => ({
+        ...g,
+        compactTitle: normalize(g.title).replace(/\s+/g, ''),
+      }));
+      fuse = new Fuse(fuseIndex, {
         keys: [
-          { name: 'title', weight: 0.7 },
-          { name: 'description', weight: 0.3 },
+          { name: 'title', weight: 0.65 },
+          { name: 'compactTitle', weight: 0.2 },
+          { name: 'description', weight: 0.15 },
         ],
         threshold: 0.42,
         ignoreLocation: true,
         minMatchCharLength: 2,
-      });
+      }) as Fuse<GuideIndexEntry & { compactTitle?: string }>;
     }
     return fuse;
   }
@@ -220,8 +240,9 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   }
 
   function mergeWithFuzzy(pagefindResults: MergedResult[], query: string): MergedResult[] {
+    const searchQuery = expandQueryTypo(query);
     const fuzzy = ensureFuse()
-      .search(query, { limit: 10 })
+      .search(searchQuery, { limit: 10 })
       .map((hit) => hit.item);
 
     const seen = new Set<string>();
@@ -298,11 +319,12 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     const matchingReels = searchReels(query);
     renderReels(matchingReels);
 
-    let pagefindResults = await fetchPagefindResults(query);
+    const expandedQuery = expandQueryTypo(query);
+    let pagefindResults = await fetchPagefindResults(expandedQuery);
     let results = pagefindResults;
 
-    if (needsFuzzyFallback(pagefindResults, query)) {
-      results = mergeWithFuzzy(pagefindResults, query);
+    if (needsFuzzyFallback(pagefindResults, expandedQuery)) {
+      results = mergeWithFuzzy(pagefindResults, expandedQuery);
     }
 
     renderGuideResults(results, query);
