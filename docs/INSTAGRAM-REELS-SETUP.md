@@ -36,7 +36,7 @@ Tu cuenta de Instagram debe ser una **Cuenta de Creador** o **Cuenta de Empresa*
 
 ## Paso 3: Añadirte como usuario de prueba
 
-1. En el panel lateral, ve a **Funciones de la app** → **Inicio de sesión en Instagram**
+1. En el panel lateral, ve a **Instagram** → **API setup with Instagram login**
 2. Ve a la sección **Usuarios de Instagram**
 3. Haz clic en **Añadir usuario de Instagram**
 4. Introduce tu nombre de usuario de Instagram (`@Victorxvilla`)
@@ -46,15 +46,27 @@ Tu cuenta de Instagram debe ser una **Cuenta de Creador** o **Cuenta de Empresa*
 
 ## Paso 4: Generar el token de acceso de larga duración
 
+**IMPORTANTE**: A partir de enero 2025, Instagram usa nuevos nombres de permisos que empiezan con `instagram_business_`.
+
+### Opción A: Token desde el Panel de la App (Recomendado)
+
+1. En el panel de tu app, ve a **Instagram** → **API setup with Instagram login**
+2. En la sección **3. Set up Instagram business login**, haz clic en **Generate token** junto a tu cuenta
+3. Inicia sesión con Instagram si te lo pide
+4. Copia el token (empieza por `IGQ...`)
+5. Este token ya es de **larga duración (60 días)**
+
+### Opción B: Token mediante Graph API Explorer
+
 1. Ve a **Herramientas** → **Graph API Explorer**
 2. Selecciona tu app en el menú desplegable
 3. En **Permisos**, añade estos permisos:
-   - `instagram_basic`
-   - `instagram_content_publish`
+   - `instagram_business_basic` (obligatorio)
+   - `instagram_business_content_publish` (si quieres publicar contenido)
 4. Haz clic en **Generar token de acceso**
 5. Inicia sesión con Instagram si te lo pide
 6. Copia el token (empieza por `IGQ...`)
-7. **IMPORTANTE**: Este es un token de corta duración. Necesitas convertirlo en uno de larga duración:
+7. **IMPORTANTE**: Este es un token de corta duración (1 hora). Necesitas convertirlo en uno de larga duración:
 
 ### Convertir a token de larga duración
 
