@@ -43,6 +43,19 @@ function normalize(text: string): string {
     .replace(/[^\p{L}\p{N}\s-]/gu, ' ');
 }
 
+const SLUG_BOOSTS: Record<string, string[]> = {
+  ayutaya: ['excursion-ayutthaya-desde-bangkok'],
+  ayuthaya: ['excursion-ayutthaya-desde-bangkok'],
+  chiangmai: ['guia-chiang-mai'],
+  kolanta: ['guia-koh-lanta', 'phuket-a-koh-lanta-como-ir'],
+  kohlanta: ['guia-koh-lanta'],
+};
+
+function boostedSlugsForQuery(query: string): string[] {
+  const compact = normalize(query).replace(/\s+/g, '');
+  return SLUG_BOOSTS[compact] ?? [];
+}
+
 function expandQueryTypo(query: string): string {
   let q = query.trim();
   const rules: Array<[RegExp, string]> = [
@@ -241,9 +254,18 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   function mergeWithFuzzy(pagefindResults: MergedResult[], query: string): MergedResult[] {
     const searchQuery = expandQueryTypo(query);
-    const fuzzy = ensureFuse()
+    let fuzzy = ensureFuse()
       .search(searchQuery, { limit: 10 })
       .map((hit) => hit.item);
+
+    const boostSlugs = boostedSlugsForQuery(query);
+    if (boostSlugs.length > 0) {
+      const boosted = boostSlugs
+        .map((slug) => options.guidesIndex.find((g) => g.slug === slug))
+        .filter((g): g is GuideIndexEntry => Boolean(g));
+      const rest = fuzzy.filter((item) => !boostSlugs.includes(item.slug));
+      fuzzy = [...boosted, ...rest];
+    }
 
     const seen = new Set<string>();
     const merged: MergedResult[] = [];
@@ -320,10 +342,11 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     renderReels(matchingReels);
 
     const expandedQuery = expandQueryTypo(query);
+    const wasTypoExpanded = normalize(expandedQuery) !== normalize(query);
     let pagefindResults = await fetchPagefindResults(expandedQuery);
     let results = pagefindResults;
 
-    if (needsFuzzyFallback(pagefindResults, expandedQuery)) {
+    if (wasTypoExpanded || needsFuzzyFallback(pagefindResults, expandedQuery)) {
       results = mergeWithFuzzy(pagefindResults, expandedQuery);
     }
 
