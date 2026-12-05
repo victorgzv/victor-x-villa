@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada - Victor Villa"
+  description="La página que buscas no existe."
+>
+  <section class="error-page">
+    <div class="container">
+      <div class="error-content">
+        <span class="error-code">404</span>
+        <h1 class="display">Página no encontrada</h1>
+        <p class="muted" style="font-size: 1.125rem; margin-bottom: 2rem;">
+          Lo sentimos, la página que buscas no existe o ha sido movida.
+        </p>
+        <div class="error-actions">
+          <a href="/" class="btn btn-primary">Volver al inicio</a>
+          <a href="/guias" class="btn">Ver guías</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .error-page {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 0;
+      text-align: center;
+    }
+    
+    .error-content {
+      max-width: 36rem;
+      margin: 0 auto;
+    }
+    
+    .error-code {
+      display: block;
+      font-size: 4rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+    }
+    
+    .error-content h1 {
+      margin-bottom: 1rem;
+    }
+    
+    .error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+  </style>
+</BaseLayout>

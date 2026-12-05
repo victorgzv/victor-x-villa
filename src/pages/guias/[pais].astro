@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SEO from '../../components/SEO.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const paises = await getCollection('paises');
+  
+  return paises.map((pais) => ({
+    params: { pais: pais.data.slug },
+    props: { pais },
+  }));
+}
+
+const { pais } = Astro.props;
+
+const allGuias = await getCollection('guias', ({ data }) => {
+  const isMatchingPais = data.pais.id === pais.id;
+  return import.meta.env.PROD 
+    ? !data.draft && isMatchingPais
+    : isMatchingPais;
+});
+
+const sortedGuias = allGuias.sort((a, b) => 
+  b.data.published.getTime() - a.data.published.getTime()
+);
+
+const categorias = await getCollection('categorias');
+
+const breadcrumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Guías', url: '/guias' },
+  { name: pais.data.title, url: `/guias/${pais.data.slug}` },
+];
+---
+
+<BaseLayout
+  title={`Guías para vivir en ${pais.data.title} - Victor Villa`}
+  description={pais.data.intro}
+>
+  <SEO breadcrumbs={breadcrumbs} />
+  
+  <section class="pais-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        {breadcrumbs.map((crumb, i) => (
+          <>
+            <a href={crumb.url} class="breadcrumb-link">
+              {crumb.name}
+            </a>
+            {i < breadcrumbs.length - 1 && <span class="breadcrumb-sep">/</span>}
+          </>
+        ))}
+      </nav>
+      
+      <span class="caps" style="color: var(--blue);">GUÍAS</span>
+      <h1 class="display">{pais.data.title}</h1>
+      <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
+        {pais.data.intro}
+      </p>
+    </div>
+  </section>
+
+  <section class="guides-content">
+    <div class="container">
+      <div class="grid-2">
+        {sortedGuias.map((guia: any) => {
+          const categoria = categorias.find((c: any) => c.id === guia.data.categoria.id);
+          
+          return (
+            <a 
+              href={`/guias/${pais.data.slug}/${guia.id}`} 
+              class="card guide-card"
+            >
+              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                {categoria?.data.title}
+              </span>
+              <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
+              <p class="muted" style="font-size: 0.9375rem; margin-bottom: 1rem;">
+                {guia.data.excerpt}
+              </p>
+              <span class="btn" style="display: inline-flex;">LEER →</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .pais-header {
+      padding: 2rem 0;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .pais-header {
+        padding: 3rem 0 2rem;
+      }
+    }
+    
+    .breadcrumb {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .breadcrumb-link {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .breadcrumb-link:hover {
+      color: var(--blue);
+    }
+    
+    .breadcrumb-sep {
+      color: var(--hairline);
+    }
+    
+    .guides-content {
+      padding: 2rem 0 4rem;
+    }
+    
+    .guide-card {
+      text-decoration: none;
+      color: inherit;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .guide-card h3 {
+      transition: color 0.2s;
+    }
+    
+    .guide-card:hover h3 {
+      color: var(--blue);
+    }
+  </style>
+</BaseLayout>

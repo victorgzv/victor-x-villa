@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allGuias = await getCollection('guias', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+const sortedGuias = allGuias.sort((a, b) => 
+  b.data.published.getTime() - a.data.published.getTime()
+);
+
+const paises = await getCollection('paises');
+const categorias = await getCollection('categorias');
+
+const sortedPaises = paises.sort((a, b) => a.data.order - b.data.order);
+const sortedCategorias = categorias.sort((a, b) => 
+  a.data.title.localeCompare(b.data.title)
+);
+---
+
+<BaseLayout
+  title="Guías completas para vivir en el Sudeste Asiático - Victor Villa"
+  description="Todas las guías sobre visados, dinero, transporte, vivienda y más. Información práctica para vivir en Tailandia y otros países."
+>
+  <section class="guides-header">
+    <div class="container">
+      <span class="caps" style="color: var(--blue);">GUÍAS</span>
+      <h1 class="display">Todo lo que necesitas saber</h1>
+      <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
+        Guías prácticas basadas en experiencia real viviendo en el Sudeste Asiático.
+      </p>
+    </div>
+  </section>
+
+  <section class="guides-content">
+    <div class="container">
+      <div class="filters">
+        <div class="filter-group">
+          <span class="filter-label muted">País:</span>
+          <div class="filter-chips" id="pais-filters">
+            <button class="chip active" data-filter="all" data-type="pais">
+              Todos
+            </button>
+            {sortedPaises.map((pais) => (
+              <button class="chip" data-filter={pais.id} data-type="pais">
+                {pais.data.title}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        <div class="filter-group">
+          <span class="filter-label muted">Categoría:</span>
+          <div class="filter-chips" id="categoria-filters">
+            <button class="chip active" data-filter="all" data-type="categoria">
+              Todas
+            </button>
+            {sortedCategorias.map((categoria) => (
+              <button class="chip" data-filter={categoria.id} data-type="categoria">
+                {categoria.data.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" id="guides-grid">
+        {sortedGuias.map((guia: any) => {
+          const categoria = categorias.find((c: any) => c.id === guia.data.categoria.id);
+          const pais = paises.find((p: any) => p.id === guia.data.pais.id);
+          
+          return (
+            <a 
+              href={`/guias/${pais?.data.slug}/${guia.id}`} 
+              class="card guide-card"
+              data-pais={pais?.id}
+              data-categoria={categoria?.id}
+            >
+              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                {categoria?.data.title}
+              </span>
+              <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
+              <p class="muted" style="font-size: 0.9375rem; margin-bottom: 1rem;">
+                {guia.data.excerpt}
+              </p>
+              <span class="btn" style="display: inline-flex;">LEER →</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let activePais = 'all';
+    let activeCategoria = 'all';
+
+    function filterGuides() {
+      const cards = document.querySelectorAll<HTMLElement>('.guide-card');
+      
+      cards.forEach((card) => {
+        const cardPais = card.dataset.pais;
+        const cardCategoria = card.dataset.categoria;
+        
+        const matchPais = activePais === 'all' || cardPais === activePais;
+        const matchCategoria = activeCategoria === 'all' || cardCategoria === activeCategoria;
+        
+        if (matchPais && matchCategoria) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function setupFilters() {
+      const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+      
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const type = chip.dataset.type;
+          const filter = chip.dataset.filter;
+          
+          if (!type || !filter) return;
+          
+          const container = type === 'pais' 
+            ? document.getElementById('pais-filters')
+            : document.getElementById('categoria-filters');
+          
+          container?.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          
+          if (type === 'pais') {
+            activePais = filter;
+          } else {
+            activeCategoria = filter;
+          }
+          
+          filterGuides();
+        });
+      });
+    }
+
+    setupFilters();
+  </script>
+
+  <style>
+    .guides-header {
+      padding: 3rem 0 2rem;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .guides-header {
+        padding: 4rem 0 3rem;
+      }
+    }
+    
+    .guides-content {
+      padding: 2rem 0 4rem;
+    }
+    
+    .filters {
+      margin-bottom: 3rem;
+    }
+    
+    .filter-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .filter-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    
+    .guide-card {
+      text-decoration: none;
+      color: inherit;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .guide-card h3 {
+      transition: color 0.2s;
+    }
+    
+    .guide-card:hover h3 {
+      color: var(--blue);
+    }
+  </style>
+</BaseLayout>

@@ -1,0 +1,398 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SEO from '../../../components/SEO.astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const guias = await getCollection('guias');
+  const paises = await getCollection('paises');
+  
+  return guias.map((guia) => {
+    const pais = paises.find((p: any) => p.id === guia.data.pais.id);
+    return {
+      params: { pais: pais?.data.slug, slug: guia.id },
+      props: { guia, pais },
+    };
+  });
+}
+
+interface Props {
+  guia: CollectionEntry<'guias'>;
+  pais: CollectionEntry<'paises'>;
+}
+
+const { guia, pais } = Astro.props;
+const { Content, headings } = await render(guia);
+
+const categorias = await getCollection('categorias');
+const categoria = categorias.find((c: any) => c.id === guia.data.categoria.id);
+
+const paises = await getCollection('paises');
+
+const allGuias = await getCollection('guias', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+const relatedGuias = allGuias
+  .filter((g: any) => 
+    g.id !== guia.id && 
+    (g.data.categoria.id === guia.data.categoria.id || g.data.pais.id === guia.data.pais.id)
+  )
+  .sort((a: any, b: any) => b.data.published.getTime() - a.data.published.getTime())
+  .slice(0, 3);
+
+const breadcrumbs = [
+  { name: 'Inicio', url: '/' },
+  { name: 'Guías', url: '/guias' },
+  { name: pais.data.title, url: `/guias/${pais.data.slug}` },
+  { name: guia.data.title, url: `/guias/${pais.data.slug}/${guia.id}` },
+];
+
+const h2Headings = headings.filter((h: any) => h.depth === 2);
+
+const faqHeading = headings.find((h: any) => 
+  h.text.toLowerCase().includes('pregunta') && h.text.toLowerCase().includes('frecuente')
+);
+
+let faqItems: Array<{ question: string; answer: string }> = [];
+if (faqHeading) {
+  const h3Questions = headings.filter((h: any) => 
+    h.depth === 3 && h.text.startsWith('¿')
+  );
+  faqItems = h3Questions.map((q: any) => ({
+    question: q.text,
+    answer: `Consulta la guía completa para más detalles sobre: ${q.text}`,
+  }));
+}
+---
+
+<BaseLayout
+  title={`${guia.data.title} - Victor Villa`}
+  description={guia.data.metaDescription || guia.data.excerpt}
+  image={guia.data.cover}
+  type="article"
+  published={guia.data.published}
+  updated={guia.data.updated}
+>
+  <SEO
+    breadcrumbs={breadcrumbs}
+    faq={faqItems.length > 0 ? faqItems : undefined}
+    article={{
+      title: guia.data.title,
+      description: guia.data.excerpt,
+      published: guia.data.published,
+      updated: guia.data.updated,
+      author: 'Victor Villa',
+      image: guia.data.cover,
+    }}
+  />
+  
+  <article class="guide-article">
+    <div class="container">
+      <div class="guide-layout">
+        <div class="guide-main">
+          <nav class="breadcrumb">
+            {breadcrumbs.map((crumb, i) => (
+              <>
+                <a href={crumb.url} class="breadcrumb-link">
+                  {crumb.name}
+                </a>
+                {i < breadcrumbs.length - 1 && <span class="breadcrumb-sep">/</span>}
+              </>
+            ))}
+          </nav>
+          
+          <header class="guide-header">
+            <span class="caps" style="color: var(--blue);">
+              {categoria?.data.title}
+            </span>
+            <h1>{guia.data.title}</h1>
+            <p class="guide-excerpt muted">{guia.data.excerpt}</p>
+            
+            <div class="author-info">
+              <div class="author-details">
+                <strong>Victor Villa</strong>
+                <a 
+                  href="https://www.instagram.com/victorxvilla/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="author-link"
+                >
+                  @victorxvilla
+                </a>
+              </div>
+              <time datetime={guia.data.published.toISOString()} class="muted">
+                {guia.data.published.toLocaleDateString('es-ES', { 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric' 
+                })}
+              </time>
+            </div>
+          </header>
+          
+          {h2Headings.length > 0 && (
+            <details class="toc-mobile" open>
+              <summary class="toc-summary">En esta página</summary>
+              <nav class="toc-nav">
+                <ul>
+                  {h2Headings.map((heading: any) => (
+                    <li>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
+          )}
+          
+          <div class="prose content">
+            <Content />
+          </div>
+          
+          {relatedGuias.length > 0 && (
+            <section class="related-guides">
+              <h2>Sigue leyendo</h2>
+              <div class="related-grid">
+                {relatedGuias.map((related: any) => {
+                  const relCat = categorias.find((c: any) => c.id === related.data.categoria.id);
+                  const relPais = paises.find((p: any) => p.id === related.data.pais.id);
+                  
+                  return (
+                    <a href={`/guias/${relPais?.data.slug}/${related.id}`} class="card">
+                      <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                        {relCat?.data.title}
+                      </span>
+                      <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">
+                        {related.data.title}
+                      </h3>
+                      <p class="muted" style="font-size: 0.875rem;">
+                        {related.data.excerpt}
+                      </p>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+        
+        {h2Headings.length > 0 && (
+          <aside class="toc-sidebar">
+            <div class="toc-sticky">
+              <h3 class="toc-title">En esta página</h3>
+              <nav class="toc-nav">
+                <ul>
+                  {h2Headings.map((heading: any) => (
+                    <li>
+                      <a href={`#${heading.slug}`} class="toc-link">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <style>
+    .guide-article {
+      padding: 2rem 0 4rem;
+    }
+    
+    .guide-layout {
+      display: grid;
+      gap: 3rem;
+    }
+    
+    @media (min-width: 1024px) {
+      .guide-layout {
+        grid-template-columns: 1fr 240px;
+      }
+    }
+    
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .breadcrumb-link {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .breadcrumb-link:hover {
+      color: var(--blue);
+    }
+    
+    .breadcrumb-sep {
+      color: var(--hairline);
+    }
+    
+    .guide-header {
+      max-width: 48rem;
+      margin-bottom: 3rem;
+    }
+    
+    .guide-header h1 {
+      margin: 0.75rem 0 1rem;
+    }
+    
+    .guide-excerpt {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    
+    .author-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.9375rem;
+    }
+    
+    @media (min-width: 640px) {
+      .author-info {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+    
+    .author-details {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .author-link {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    
+    .author-link:hover {
+      text-decoration: underline;
+    }
+    
+    .toc-mobile {
+      display: block;
+      background: var(--white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (min-width: 1024px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+    
+    .toc-summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    
+    .toc-summary::-webkit-details-marker {
+      display: none;
+    }
+    
+    .toc-nav {
+      margin-top: 1rem;
+    }
+    
+    .toc-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .toc-nav li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .toc-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      transition: color 0.2s;
+      display: block;
+    }
+    
+    .toc-nav a:hover {
+      color: var(--blue);
+    }
+    
+    .toc-sidebar {
+      display: none;
+    }
+    
+    @media (min-width: 1024px) {
+      .toc-sidebar {
+        display: block;
+      }
+    }
+    
+    .toc-sticky {
+      position: sticky;
+      top: 6rem;
+      background: var(--white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    
+    .toc-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin: 0 0 1rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    
+    .content {
+      max-width: 48rem;
+    }
+    
+    .related-guides {
+      max-width: 48rem;
+      margin-top: 4rem;
+      padding-top: 3rem;
+      border-top: 2px solid var(--hairline);
+    }
+    
+    .related-guides h2 {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+    }
+    
+    .related-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    .related-grid .card {
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .related-grid .card:hover h3 {
+      color: var(--blue);
+    }
+  </style>
+</BaseLayout>

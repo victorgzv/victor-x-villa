@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Sobre mí - Victor Villa"
+  description="Creador español viviendo en Bangkok, Tailandia. Comparto guías prácticas para vivir en el Sudeste Asiático."
+>
+  <section class="about-page">
+    <div class="container">
+      <div class="about-content">
+        <span class="caps" style="color: var(--blue);">SOBRE MÍ</span>
+        <h1 class="display">Victor Villa</h1>
+        
+        <div class="prose">
+          <p class="lead">
+            <strong>⚠️ CONTENIDO PLACEHOLDER - Victor debe personalizar esta página con su propia historia.</strong>
+          </p>
+          
+          <p>
+            Hola, soy Victor Villa, creador español viviendo en Bangkok, Tailandia.
+          </p>
+          
+          <h2>Mi historia</h2>
+          <p>
+            [Victor: Aquí puedes contar cómo y por qué te mudaste a Tailandia, qué te motivó 
+            a crear estas guías, y qué experiencias has tenido viviendo en el Sudeste Asiático.]
+          </p>
+          
+          <h2>Por qué estas guías</h2>
+          <p>
+            [Victor: Explica qué te llevó a crear estas guías, qué problemas quieres resolver 
+            para tu audiencia, y qué hace únicas tus guías comparadas con otra información disponible.]
+          </p>
+          
+          <h2>Mi experiencia</h2>
+          <p>
+            [Victor: Comparte detalles sobre tu experiencia viviendo en Tailandia - años viviendo 
+            allí, ciudades donde has estado, visados que has gestionado, etc. Esto genera confianza 
+            y muestra tu autoridad en el tema.]
+          </p>
+          
+          <h2>Conecta conmigo</h2>
+          <p>
+            Sígueme en <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">
+            Instagram @victorxvilla</a> para contenido diario sobre la vida en Tailandia.
+          </p>
+          
+          <p>
+            [Victor: Añade otros enlaces a tus redes sociales, canal de YouTube, newsletter, o 
+            cualquier otra forma en que tu audiencia pueda seguirte o contactarte.]
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .about-page {
+      padding: 3rem 0 4rem;
+    }
+    
+    @media (min-width: 768px) {
+      .about-page {
+        padding: 4rem 0 6rem;
+      }
+    }
+    
+    .about-content {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    
+    .about-content h1 {
+      margin: 0.75rem 0 2rem;
+    }
+    
+    .lead {
+      font-size: 1.125rem;
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-bottom: 2rem;
+    }
+  </style>
+</BaseLayout>

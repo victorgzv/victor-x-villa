@@ -1,0 +1,77 @@
+---
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  breadcrumbs?: BreadcrumbItem[];
+  faq?: FAQItem[];
+  article?: {
+    title: string;
+    description: string;
+    published: Date;
+    updated?: Date;
+    author: string;
+    image?: string;
+  };
+}
+
+const { breadcrumbs, faq, article } = Astro.props;
+const siteUrl = Astro.site?.toString() || 'https://victorvilla.com';
+---
+
+{breadcrumbs && breadcrumbs.length > 0 && (
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.url, siteUrl).toString(),
+    })),
+  })} />
+)}
+
+{faq && faq.length > 0 && (
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  })} />
+)}
+
+{article && (
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.description,
+    image: article.image ? new URL(article.image, siteUrl).toString() : undefined,
+    datePublished: article.published.toISOString(),
+    dateModified: (article.updated || article.published).toISOString(),
+    author: {
+      '@type': 'Person',
+      name: article.author,
+      url: 'https://www.instagram.com/victorxvilla/',
+    },
+    publisher: {
+      '@type': 'Person',
+      name: 'Victor Villa',
+      url: siteUrl,
+    },
+  })} />
+)}
