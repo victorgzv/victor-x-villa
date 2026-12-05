@@ -1,0 +1,164 @@
+---
+interface Props {
+  steps: Array<{
+    number: number;
+    title: string;
+    id: string;
+  }>;
+}
+
+const { steps } = Astro.props;
+---
+
+<div class="mobile-step-progress" id="mobile-progress">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <div class="step-buttons">
+    {steps.map((step) => (
+      <a href={`#${step.id}`} class="step-btn" data-step={step.number}>
+        <span class="step-btn-number">{step.number}</span>
+        <span class="step-btn-label">{step.title}</span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  function initStepProgress() {
+    const steps = document.querySelectorAll<HTMLElement>('[id^="paso-"]');
+    const stepButtons = document.querySelectorAll<HTMLAnchorElement>('.step-btn');
+    const progressFill = document.getElementById('progress-fill');
+    
+    if (steps.length === 0 || !progressFill) return;
+    
+    function updateProgress() {
+      const scrollPos = window.scrollY + window.innerHeight / 2;
+      let currentStep = 0;
+      
+      steps.forEach((step, index) => {
+        const rect = step.getBoundingClientRect();
+        const stepTop = rect.top + window.scrollY;
+        
+        if (scrollPos >= stepTop) {
+          currentStep = index + 1;
+        }
+      });
+      
+      stepButtons.forEach((btn) => {
+        const stepNum = parseInt(btn.dataset.step || '0');
+        if (stepNum === currentStep) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      
+      const progress = (currentStep / steps.length) * 100;
+      progressFill.style.width = `${progress}%`;
+    }
+    
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStepProgress);
+  } else {
+    initStepProgress();
+  }
+</script>
+
+<style>
+  .mobile-step-progress {
+    display: none;
+  }
+  
+  @media (max-width: 1023px) {
+    .mobile-step-progress {
+      display: block;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--hairline);
+      padding: 0.75rem 1rem;
+      z-index: 50;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+    }
+  }
+  
+  .progress-bar {
+    height: 3px;
+    background: var(--hairline);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  
+  .step-buttons {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  
+  .step-buttons::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .step-btn {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 100px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  
+  .step-btn-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--white);
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+  
+  .step-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  
+  .step-btn.active .step-btn-number {
+    background: var(--blue);
+    color: var(--white);
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill,
+    .step-btn {
+      transition: none;
+    }
+  }
+</style>

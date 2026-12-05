@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SEO from '../../../components/SEO.astro';
+import FollowBox from '../../../components/FollowBox.astro';
+import MobileStepProgress from '../../../components/MobileStepProgress.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -50,6 +52,22 @@ const breadcrumbs = [
 ];
 
 const h2Headings = headings.filter((h: any) => h.depth === 2);
+
+// Extract steps for mobile progress
+const steps = h2Headings
+  .map((h: any, index: number) => {
+    // Check if heading starts with number pattern (1., Paso 1, Step 1, etc.)
+    const match = h.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+    if (match) {
+      return {
+        number: parseInt(match[1]),
+        title: match[2].trim(),
+        id: h.slug,
+      };
+    }
+    return null;
+  })
+  .filter((s: any) => s !== null);
 
 const faqHeading = headings.find((h: any) => 
   h.text.toLowerCase().includes('pregunta') && h.text.toLowerCase().includes('frecuente')
@@ -133,7 +151,7 @@ if (faqHeading) {
           </header>
           
           {h2Headings.length > 0 && (
-            <details class="toc-mobile" open>
+            <details class="toc-mobile">
               <summary class="toc-summary">En esta página</summary>
               <nav class="toc-nav">
                 <ul>
