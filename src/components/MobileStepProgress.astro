@@ -29,12 +29,27 @@ const { steps } = Astro.props;
 </div>
 
 <div class="debug-footer-overlay" id="debug-footer-overlay" style="display: none;">
-  <div style="font-size: 11px; line-height: 1.3; font-family: monospace; color: #fff; background: rgba(0,0,0,0.8); padding: 8px; border-radius: 4px;">
+  <div style="font-size: 13px; line-height: 1.4; font-family: monospace; color: #fff; background: rgba(0,0,0,0.9); padding: 10px; border-radius: 6px; max-width: 90vw;">
+    <div style="margin-bottom: 8px; font-weight: bold; border-bottom: 1px solid #fff; padding-bottom: 4px;">📐 Viewport Debug</div>
     <div>innerHeight: <span id="debug-inner-height">-</span></div>
-    <div>visualViewport.height: <span id="debug-vv-height">-</span></div>
-    <div>visualViewport.offsetTop: <span id="debug-vv-offset">-</span></div>
-    <div>footer.top: <span id="debug-footer-top">-</span></div>
-    <div>footer.bottom: <span id="debug-footer-bottom">-</span></div>
+    <div>outerHeight: <span id="debug-outer-height">-</span></div>
+    <div>clientHeight: <span id="debug-client-height">-</span></div>
+    <div>screen.height: <span id="debug-screen-height">-</span></div>
+    <div style="margin-top: 6px; font-weight: bold;">VisualViewport:</div>
+    <div>  height: <span id="debug-vv-height">-</span></div>
+    <div>  offsetTop: <span id="debug-vv-offset">-</span></div>
+    <div>  pageTop: <span id="debug-vv-pagetop">-</span></div>
+    <div style="margin-top: 6px; font-weight: bold;">Measured heights:</div>
+    <div>  100vh: <span id="debug-100vh">-</span></div>
+    <div>  100svh: <span id="debug-100svh">-</span></div>
+    <div>  100dvh: <span id="debug-100dvh">-</span></div>
+    <div>  100lvh: <span id="debug-100lvh">-</span></div>
+    <div style="margin-top: 6px; font-weight: bold;">Safe area:</div>
+    <div>  inset-bottom: <span id="debug-safe-area">-</span>px</div>
+    <div style="margin-top: 6px; font-weight: bold;">Footer:</div>
+    <div>  top: <span id="debug-footer-top">-</span></div>
+    <div>  bottom: <span id="debug-footer-bottom">-</span></div>
+    <div>  height: <span id="debug-footer-height">-</span></div>
   </div>
 </div>
 
@@ -52,37 +67,64 @@ const { steps } = Astro.props;
     // Check for debug mode
     const isDebugMode = window.location.search.includes('debugfooter=1');
     const debugOverlay = document.getElementById('debug-footer-overlay');
+    
     if (isDebugMode && debugOverlay) {
       debugOverlay.style.display = 'block';
-    }
-    
-    // Position wrapper using visualViewport API for iOS Safari toolbar handling
-    function positionWrapper() {
-      if (window.visualViewport) {
-        const vv = window.visualViewport;
-        const offsetY = vv.offsetTop + vv.height - progressWrapper.offsetHeight;
-        progressWrapper.style.transform = `translateY(${offsetY}px)`;
+      
+      // Create probe divs to measure viewport units
+      const probes = {
+        vh: document.createElement('div'),
+        svh: document.createElement('div'),
+        dvh: document.createElement('div'),
+        lvh: document.createElement('div'),
+        safeArea: document.createElement('div')
+      };
+      
+      probes.vh.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none;';
+      probes.svh.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none;';
+      probes.dvh.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100dvh;visibility:hidden;pointer-events:none;';
+      probes.lvh.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none;';
+      probes.safeArea.style.cssText = 'position:fixed;bottom:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none;';
+      
+      Object.values(probes).forEach(probe => document.body.appendChild(probe));
+      
+      // Update debug info
+      function updateDebugInfo() {
+        document.getElementById('debug-inner-height').textContent = window.innerHeight;
+        document.getElementById('debug-outer-height').textContent = window.outerHeight;
+        document.getElementById('debug-client-height').textContent = document.documentElement.clientHeight;
+        document.getElementById('debug-screen-height').textContent = screen.height;
         
-        // Update debug overlay
-        if (isDebugMode && debugOverlay) {
-          document.getElementById('debug-inner-height').textContent = window.innerHeight;
+        if (window.visualViewport) {
+          const vv = window.visualViewport;
           document.getElementById('debug-vv-height').textContent = Math.round(vv.height);
           document.getElementById('debug-vv-offset').textContent = Math.round(vv.offsetTop);
-          const wrapperRect = progressWrapper.getBoundingClientRect();
-          document.getElementById('debug-footer-top').textContent = Math.round(wrapperRect.top);
-          document.getElementById('debug-footer-bottom').textContent = Math.round(wrapperRect.bottom);
+          document.getElementById('debug-vv-pagetop').textContent = Math.round(vv.pageTop);
         }
+        
+        document.getElementById('debug-100vh').textContent = Math.round(probes.vh.offsetHeight);
+        document.getElementById('debug-100svh').textContent = Math.round(probes.svh.offsetHeight);
+        document.getElementById('debug-100dvh').textContent = Math.round(probes.dvh.offsetHeight);
+        document.getElementById('debug-100lvh').textContent = Math.round(probes.lvh.offsetHeight);
+        document.getElementById('debug-safe-area').textContent = Math.round(probes.safeArea.offsetHeight);
+        
+        const wrapperRect = progressWrapper.getBoundingClientRect();
+        document.getElementById('debug-footer-top').textContent = Math.round(wrapperRect.top);
+        document.getElementById('debug-footer-bottom').textContent = Math.round(wrapperRect.bottom);
+        document.getElementById('debug-footer-height').textContent = Math.round(wrapperRect.height);
       }
+      
+      // Update on scroll and viewport changes
+      window.addEventListener('scroll', updateDebugInfo, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateDebugInfo);
+        window.visualViewport.addEventListener('scroll', updateDebugInfo);
+      }
+      
+      // Initial update
+      setTimeout(updateDebugInfo, 100);
+      setInterval(updateDebugInfo, 1000); // Keep refreshing
     }
-    
-    // Listen to visualViewport changes (iOS toolbar collapse/expand)
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', positionWrapper);
-      window.visualViewport.addEventListener('scroll', positionWrapper);
-    }
-    
-    // Initial positioning
-    positionWrapper();
     
     // Wait for the step numbering script to run first
     setTimeout(() => {
@@ -130,7 +172,6 @@ const { steps } = Astro.props;
       
       function showAfterScrollStop() {
         progressContainer.classList.remove('scrolling');
-        positionWrapper();
       }
       
       function updateProgress() {
@@ -259,42 +300,22 @@ const { steps } = Astro.props;
   }
   
   @media (max-width: 1023px) {
-    /* Outer wrapper: handles iOS Safari positioning only */
+    /* Outer wrapper: simple container for inner content */
     .mobile-step-progress-wrapper {
       display: block;
       position: fixed;
-      top: 0;
+      bottom: 0;
       left: 0;
       right: 0;
       z-index: 9999;
-      will-change: transform;
     }
     
-    /* Extend white background below wrapper to fill any gap during Safari toolbar animation */
-    .mobile-step-progress-wrapper::after {
-      content: '';
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      height: 300px;
-      background: var(--white);
-      z-index: -1;
-      opacity: 1;
-      transition: opacity 0.2s ease;
-    }
-    
-    /* Hide the white extension when footer is hidden */
-    .mobile-step-progress-wrapper.hidden::after {
-      opacity: 0;
-    }
-    
-    /* Inner content: handles visibility/hiding */
+    /* Inner content: handles visibility and appearance */
     .mobile-step-progress {
       display: block;
       background: var(--white);
       border-top: 1px solid var(--hairline);
-      padding-bottom: env(safe-area-inset-bottom, 12px);
+      padding-bottom: max(env(safe-area-inset-bottom), 12px);
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       opacity: 0;
       visibility: hidden;
@@ -384,9 +405,10 @@ const { steps } = Astro.props;
   
   .debug-footer-overlay {
     position: fixed;
-    top: 10px;
-    right: 10px;
+    top: 60px;
+    left: 10px;
     z-index: 10000;
+    max-width: calc(100vw - 20px);
   }
   
   @media (prefers-reduced-motion: reduce) {
