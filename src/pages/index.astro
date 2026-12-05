@@ -83,14 +83,17 @@ const categorias = await getCollection('categorias');
     
     .hero-dek {
       font-size: 1rem;
-      line-height: 1.6;
+      line-height: 1.65;
       margin: 1rem 0 1.5rem;
+      max-width: 42rem;
+      margin-left: auto;
+      margin-right: auto;
     }
     
     @media (min-width: 768px) {
       .hero-dek {
         font-size: 1.125rem;
-        margin: 1.5rem 0 2rem;
+        margin: 1.5rem auto 2rem;
       }
     }
     
@@ -148,11 +151,16 @@ const categorias = await getCollection('categorias');
     }
     
     .guide-card h3 {
-      transition: color 0.2s;
+      transition: color 0.2s var(--transition-ease);
     }
     
     .guide-card:hover h3 {
       color: var(--blue);
+    }
+    
+    .guide-card:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
   </style>
 </BaseLayout>

@@ -267,11 +267,17 @@ if (faqHeading) {
     .breadcrumb-link {
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s;
+      transition: color 0.2s var(--transition-ease);
     }
     
     .breadcrumb-link:hover {
       color: var(--blue);
+    }
+    
+    .breadcrumb-link:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
     
     .breadcrumb-sep {
@@ -353,10 +359,17 @@ if (faqHeading) {
       color: var(--muted);
       text-decoration: none;
       font-weight: 400;
+      transition: color 0.2s var(--transition-ease);
     }
     
     .author-link:hover {
       color: var(--blue);
+    }
+    
+    .author-link:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
     
     .toc-mobile {
@@ -424,12 +437,19 @@ if (faqHeading) {
       color: var(--muted);
       text-decoration: none;
       font-size: 0.9375rem;
-      transition: color 0.2s;
+      transition: color 0.2s var(--transition-ease);
       display: block;
+      border-radius: 4px;
+      padding: 0.25rem 0;
     }
     
     .toc-nav a:hover {
       color: var(--blue);
+    }
+    
+    .toc-nav a:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
     
     .toc-sidebar {
@@ -499,8 +519,17 @@ if (faqHeading) {
       color: inherit;
     }
     
+    .related-grid .card h3 {
+      transition: color 0.2s var(--transition-ease);
+    }
+    
     .related-grid .card:hover h3 {
       color: var(--blue);
+    }
+    
+    .related-grid .card:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
   </style>
 

@@ -165,14 +165,14 @@ const ogImage = new URL(image, siteUrl).toString();
         position: sticky;
         top: 0;
         z-index: 100;
-        background: rgba(242, 242, 237, 0.8);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: rgba(242, 242, 237, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border-bottom: 1px solid var(--hairline);
         transform: translateY(0);
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
-                    background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.3s var(--transition-ease), 
+                    background 0.3s var(--transition-ease),
+                    box-shadow 0.3s var(--transition-ease);
       }
       
       .nav.hidden {
@@ -181,7 +181,7 @@ const ogImage = new URL(image, siteUrl).toString();
       
       .nav.scrolled {
         background: rgba(242, 242, 237, 0.95);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        box-shadow: var(--shadow-sm);
       }
       
       .nav-content {
@@ -206,6 +206,11 @@ const ogImage = new URL(image, siteUrl).toString();
         letter-spacing: 0.05em;
         white-space: nowrap;
         flex-shrink: 0;
+        transition: color 0.2s var(--transition-ease);
+      }
+      
+      .logo:hover {
+        color: var(--blue-dark);
       }
       
       @media (min-width: 768px) {
@@ -242,9 +247,9 @@ const ogImage = new URL(image, siteUrl).toString();
         border-radius: 100px;
         font-size: 0.8125rem;
         font-weight: 500;
-        color: var(--text);
+        color: var(--ink);
         text-decoration: none;
-        transition: all 0.2s;
+        transition: all 0.2s var(--transition-ease);
         white-space: nowrap;
         touch-action: manipulation;
         min-height: 44px;
@@ -317,11 +322,17 @@ const ogImage = new URL(image, siteUrl).toString();
         color: var(--muted);
         text-decoration: none;
         font-size: 0.9375rem;
-        transition: color 0.2s;
+        transition: color 0.2s var(--transition-ease);
       }
       
       .footer-links a:hover {
         color: var(--blue);
+      }
+      
+      .footer-links a:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+        border-radius: 2px;
       }
     </style>
   </body>

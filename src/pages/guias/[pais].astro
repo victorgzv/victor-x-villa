@@ -119,11 +119,17 @@ const breadcrumbs = [
     .breadcrumb-link {
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s;
+      transition: color 0.2s var(--transition-ease);
     }
     
     .breadcrumb-link:hover {
       color: var(--blue);
+    }
+    
+    .breadcrumb-link:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
     
     .breadcrumb-sep {
@@ -149,11 +155,16 @@ const breadcrumbs = [
     }
     
     .guide-card h3 {
-      transition: color 0.2s;
+      transition: color 0.2s var(--transition-ease);
     }
     
     .guide-card:hover h3 {
       color: var(--blue);
+    }
+    
+    .guide-card:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
   </style>
 </BaseLayout>
