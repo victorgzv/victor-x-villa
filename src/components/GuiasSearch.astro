@@ -1,0 +1,359 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  showReels?: boolean;
+  hideSelectors?: string[];
+}
+
+const { showReels = false, hideSelectors = ['#guides-grid', '#pagination', '#filters'] } = Astro.props;
+
+const paises = await getCollection('paises');
+const categorias = await getCollection('categorias');
+
+const allGuias = await getCollection('guias', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+const guidesIndex = allGuias.map((guia) => {
+  const pais = paises.find((p) => p.id === guia.data.pais.id);
+  const categoria = categorias.find((c) => c.id === guia.data.categoria.id);
+  return {
+    title: guia.data.title,
+    description: guia.data.excerpt,
+    slug: guia.id,
+    url: `/guias/${pais?.data.slug}/${guia.id}/`,
+    categoria: categoria?.data.title ?? '',
+  };
+});
+
+let reelsData: Array<{
+  caption: string;
+  transcript: string;
+  permalink: string;
+  thumbnailPath: string;
+}> = [];
+
+if (showReels) {
+  const reels = await getCollection('reels').catch(() => []);
+  reelsData = reels
+    .sort((a, b) => new Date(b.data.timestamp).getTime() - new Date(a.data.timestamp).getTime())
+    .map((r) => r.data);
+}
+
+const hideSelectorsJson = JSON.stringify(hideSelectors);
+const guidesIndexJson = JSON.stringify(guidesIndex);
+const reelsDataJson = JSON.stringify(reelsData);
+const showReelsJson = showReels ? 'true' : 'false';
+---
+
+<div
+  class="guias-search"
+  data-guias-search
+  data-hide-selectors={hideSelectorsJson}
+  data-guides-index={guidesIndexJson}
+  data-reels={reelsDataJson}
+  data-show-reels={showReelsJson}
+>
+  <div class="guias-search-field">
+    <span class="guias-search-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
+          stroke="currentColor"
+          stroke-width="2"
+        ></path>
+        <path d="M16 16l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </span>
+    <input
+      type="search"
+      class="guias-search-input"
+      placeholder="Busca una guía: Ayutthaya, visado, Koh Lanta…"
+      aria-label="Buscar guías"
+      autocomplete="off"
+      enterkeyhint="search"
+    />
+    <button type="button" class="guias-search-clear" aria-label="Limpiar búsqueda" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="guias-search-panel" hidden>
+    {showReels && (
+      <div class="reels-results" data-reels-section hidden>
+        <h2 class="guias-search-section-title">Reels</h2>
+        <div class="reels-grid" data-reels-grid></div>
+      </div>
+    )}
+
+    <div class="guides-search-results" data-guides-section>
+      <h2 class="guias-search-section-title">Guías</h2>
+      <p class="guias-search-meta muted" data-results-count></p>
+      <div class="grid-2 guias-search-results-grid" data-results-list></div>
+      <p class="guias-search-empty muted" data-empty-state hidden></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountGuiasSearch } from '../scripts/guias-search.ts';
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>('[data-guias-search]').forEach((root) => {
+      if (root.dataset.mounted === 'true') return;
+      root.dataset.mounted = 'true';
+
+      const hideSelectors = JSON.parse(root.dataset.hideSelectors || '[]') as string[];
+      const guidesIndex = JSON.parse(root.dataset.guidesIndex || '[]');
+      const reelsData = JSON.parse(root.dataset.reels || '[]');
+      const showReels = root.dataset.showReels === 'true';
+
+      mountGuiasSearch(root, { hideSelectors, guidesIndex, reelsData, showReels });
+    });
+  }
+
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>
+
+<style>
+  .guias-search {
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .guias-search {
+      margin-bottom: 2.5rem;
+    }
+  }
+
+  .guias-search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .guias-search-icon {
+    position: absolute;
+    left: 1.125rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .guias-search-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 3rem 0.75rem 3rem;
+    font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(26, 25, 25, 0.04);
+    transition: border-color 0.2s var(--transition-ease), box-shadow 0.2s var(--transition-ease);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .guias-search-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .guias-search-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-soft);
+  }
+
+  .guias-search-clear {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.2s var(--transition-ease), color 0.2s var(--transition-ease);
+  }
+
+  .guias-search-clear:hover {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .guias-search-clear:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .guias-search-panel {
+    margin-top: 2rem;
+  }
+
+  .guias-search-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+    color: var(--ink);
+  }
+
+  @media (min-width: 768px) {
+    .guias-search-section-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+  }
+
+  .guias-search-meta {
+    margin: 0 0 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .guias-search-empty {
+    margin: 1rem 0 0;
+    font-size: 1rem;
+    text-align: center;
+    padding: 2rem 1rem;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+  }
+
+  .guias-search-results-grid {
+    margin-top: 0;
+  }
+
+  .guias-search-card {
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guias-search-card h3 {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s var(--transition-ease);
+  }
+
+  .guias-search-card:hover h3 {
+    color: var(--blue);
+  }
+
+  .guias-search-cat {
+    color: var(--blue);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .guias-search-excerpt {
+    font-size: 0.9375rem;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(mark.guias-search-mark),
+  :global(.guias-search-excerpt mark) {
+    background: var(--blue-soft);
+    color: inherit;
+    padding: 0 0.1em;
+    border-radius: 2px;
+  }
+
+  .reels-results {
+    margin-bottom: 2.5rem;
+  }
+
+  .reels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .reels-grid {
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .reel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s var(--transition-ease);
+  }
+
+  .reel-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .reel-thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--hairline);
+  }
+
+  .reel-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .reel-play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .reel-caption {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--ink);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+</style>

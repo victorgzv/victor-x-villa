@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GuiasSearch from '../../../components/GuiasSearch.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -67,8 +68,8 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
 
   <section class="guides-content">
     <div class="container">
-      <div id="search-container" class="search-container"></div>
-      
+      <GuiasSearch hideSelectors={['#guides-grid', '#pagination', '#filters']} />
+
       <div class="filters" id="filters">
         <div class="filter-group">
           <span class="filter-label muted">País:</span>
@@ -98,8 +99,6 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
           </div>
         </div>
       </div>
-
-      <div id="search-results" style="display: none;"></div>
 
       <div class="grid-2" id="guides-grid">
         {guias.map((guia: any) => {
@@ -185,7 +184,6 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
   <script is:inline>
     let activePais = 'all';
     let activeCategoria = 'all';
-    let pagefindLoaded = false;
 
     function filterGuides() {
       const cards = document.querySelectorAll('.guide-card');
@@ -233,83 +231,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
       });
     }
 
-    async function initSearch() {
-      const searchContainer = document.getElementById('search-container');
-      if (!searchContainer) return;
-
-      // Lazy load Pagefind
-      if (!pagefindLoaded) {
-        const PagefindUI = await import('/_pagefind/pagefind-ui.js');
-        pagefindLoaded = true;
-
-        new PagefindUI.PagefindUI({
-          element: searchContainer,
-          showSubResults: false,
-          showImages: false,
-          excerptLength: 15,
-          translations: {
-            placeholder: 'Busca una guía: Ayutthaya, visado, Koh Lanta…',
-            clear_search: 'Limpiar',
-            load_more: 'Cargar más resultados',
-            search_label: 'Buscar en este sitio',
-            filters_label: 'Filtros',
-            zero_results: 'No se encontraron resultados para [SEARCH_TERM]',
-            many_results: '[COUNT] resultados para [SEARCH_TERM]',
-            one_result: '[COUNT] resultado para [SEARCH_TERM]',
-            alt_search: 'No se encontraron resultados para [SEARCH_TERM]. Mostrando resultados para [DIFFERENT_TERM] en su lugar',
-            search_suggestion: 'No se encontraron resultados para [SEARCH_TERM]. Intenta una de las siguientes búsquedas:',
-            searching: 'Buscando [SEARCH_TERM]...',
-          },
-        });
-
-        // Monitor search input
-        const checkSearchInput = setInterval(() => {
-          const searchInput = searchContainer.querySelector('input');
-          if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-              const query = e.target.value.trim();
-              const guidesGrid = document.getElementById('guides-grid');
-              const pagination = document.getElementById('pagination');
-              const filters = document.getElementById('filters');
-              const searchResults = document.getElementById('search-results');
-
-              if (query.length > 0) {
-                // Hide grid, pagination, and filters when searching
-                if (guidesGrid) guidesGrid.style.display = 'none';
-                if (pagination) pagination.style.display = 'none';
-                if (filters) filters.style.display = 'none';
-                if (searchResults) searchResults.style.display = 'block';
-              } else {
-                // Show grid, pagination, and filters when not searching
-                if (guidesGrid) guidesGrid.style.display = 'grid';
-                if (pagination) pagination.style.display = 'block';
-                if (filters) filters.style.display = 'block';
-                if (searchResults) searchResults.style.display = 'none';
-              }
-            });
-            clearInterval(checkSearchInput);
-          }
-        }, 100);
-      }
-    }
-
     setupFilters();
-    
-    // Initialize search on user interaction (lazy load)
-    const searchContainer = document.getElementById('search-container');
-    if (searchContainer) {
-      const initOnInteraction = () => {
-        initSearch();
-        searchContainer?.removeEventListener('mouseenter', initOnInteraction);
-        searchContainer?.removeEventListener('focus', initOnInteraction, true);
-      };
-      
-      searchContainer.addEventListener('mouseenter', initOnInteraction, { once: true });
-      searchContainer.addEventListener('focus', initOnInteraction, { once: true, capture: true });
-      
-      // Also init after a short delay if user hasn't interacted
-      setTimeout(initSearch, 2000);
-    }
   </script>
 
   <style>
@@ -334,16 +256,6 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
       }
     }
 
-    .search-container {
-      margin-bottom: 2rem;
-    }
-
-    @media (min-width: 768px) {
-      .search-container {
-        margin-bottom: 2.5rem;
-      }
-    }
-    
     .filters {
       margin-bottom: 2rem;
     }
@@ -494,62 +406,5 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
       outline-offset: 2px;
     }
 
-    /* Pagefind UI custom styles */
-    :global(.pagefind-ui) {
-      --pagefind-ui-scale: 1;
-      --pagefind-ui-primary: #1726f0;
-      --pagefind-ui-text: #1a1919;
-      --pagefind-ui-background: #ffffff;
-      --pagefind-ui-border: #e5e4df;
-      --pagefind-ui-border-width: 1px;
-      --pagefind-ui-border-radius: 8px;
-      --pagefind-ui-font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    }
-
-    :global(.pagefind-ui__search-input) {
-      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
-      font-size: 1rem !important;
-      padding: 0.875rem 1rem !important;
-      border-radius: 8px !important;
-      border: 1px solid var(--hairline) !important;
-    }
-
-    :global(.pagefind-ui__search-input:focus) {
-      border-color: #1726f0 !important;
-      outline: 2px solid #1726f0 !important;
-      outline-offset: 2px !important;
-    }
-
-    :global(.pagefind-ui__result) {
-      border: 1px solid var(--hairline) !important;
-      border-radius: 8px !important;
-      padding: 1rem !important;
-      margin-bottom: 1rem !important;
-    }
-
-    :global(.pagefind-ui__result:hover) {
-      border-color: #1726f0 !important;
-    }
-
-    :global(.pagefind-ui__result-link) {
-      color: var(--ink) !important;
-      text-decoration: none !important;
-    }
-
-    :global(.pagefind-ui__result-title) {
-      font-weight: 600 !important;
-      color: #1726f0 !important;
-      margin-bottom: 0.5rem !important;
-    }
-
-    :global(.pagefind-ui__result-excerpt) {
-      color: var(--muted) !important;
-      font-size: 0.9375rem !important;
-    }
-
-    :global(.pagefind-ui__message) {
-      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
-      color: var(--muted) !important;
-    }
   </style>
 </BaseLayout>
