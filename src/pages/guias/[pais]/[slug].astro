@@ -56,21 +56,32 @@ const breadcrumbs = [
 
 const h2Headings = headings.filter((h: any) => h.depth === 2);
 
-// Extract steps for mobile progress
-const steps = h2Headings
-  .map((h: any) => {
-    // Check if heading starts with number pattern (1., Paso 1, Step 1, etc.)
-    const match = h.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
-    if (match) {
-      return {
-        number: parseInt(match[1]),
-        title: match[2].trim(),
-        id: h.slug,
-      };
-    }
-    return null;
-  })
-  .filter((s): s is { number: number; title: string; id: string } => s !== null);
+// Excluded section patterns that should NOT be numbered as steps
+const excludedPatterns = [
+  /^preguntas?\s+frecuentes?$/i,
+  /^faq$/i,
+  /^guías?\s+relacionadas?$/i,
+  /^sigue\s+leyendo$/i,
+  /^respuesta\s+rápida/i,
+];
+
+// Filter headings to get only those that should be numbered as steps
+const stepHeadings = h2Headings.filter((h: any) => {
+  return !excludedPatterns.some(pattern => pattern.test(h.text));
+});
+
+// Extract steps for mobile progress - now ALL H2s become numbered steps (except excluded ones)
+const steps = stepHeadings.map((h: any, index: number) => {
+  // Check if heading already has "Paso N:" prefix
+  const match = h.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+  
+  return {
+    number: index + 1,
+    title: match ? match[2].trim() : h.text,
+    id: h.slug,
+    originalText: h.text,
+  };
+});
 
 const schemaFaq = guia.data.faq?.map((item) => ({
   question: item.q,
@@ -170,11 +181,24 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
               <summary class="toc-summary">En esta página</summary>
               <nav class="toc-nav">
                 <ul>
-                  {h2Headings.map((heading: any) => (
-                    <li>
-                      <a href={`#${heading.slug}`}>{heading.text}</a>
-                    </li>
-                  ))}
+                  {h2Headings.map((heading: any) => {
+                    const stepIndex = stepHeadings.findIndex((s: any) => s.slug === heading.slug);
+                    const isStep = stepIndex !== -1;
+                    const stepNumber = isStep ? stepIndex + 1 : null;
+                    
+                    // Strip "Paso N:" prefix if present
+                    const match = heading.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+                    const displayText = match ? match[2].trim() : heading.text;
+                    
+                    return (
+                      <li>
+                        <a href={`#${heading.slug}`} class={isStep ? 'toc-step' : ''}>
+                          {isStep && <span class="toc-step-number">{stepNumber}</span>}
+                          {displayText}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
             </details>
@@ -227,13 +251,24 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
               <h3 class="toc-title">En esta página</h3>
               <nav class="toc-nav">
                 <ul>
-                  {h2Headings.map((heading: any) => (
-                    <li>
-                      <a href={`#${heading.slug}`} class="toc-link">
-                        {heading.text}
-                      </a>
-                    </li>
-                  ))}
+                  {h2Headings.map((heading: any) => {
+                    const stepIndex = stepHeadings.findIndex((s: any) => s.slug === heading.slug);
+                    const isStep = stepIndex !== -1;
+                    const stepNumber = isStep ? stepIndex + 1 : null;
+                    
+                    // Strip "Paso N:" prefix if present
+                    const match = heading.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+                    const displayText = match ? match[2].trim() : heading.text;
+                    
+                    return (
+                      <li>
+                        <a href={`#${heading.slug}`} class={isStep ? 'toc-link toc-step' : 'toc-link'}>
+                          {isStep && <span class="toc-step-number">{stepNumber}</span>}
+                          {displayText}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
             </div>
@@ -463,6 +498,27 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
       padding: 0.25rem 0;
     }
     
+    .toc-nav a.toc-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    
+    .toc-step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      background: var(--blue);
+      color: var(--white);
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.125rem;
+    }
+    
     .toc-nav a:hover {
       color: var(--blue);
     }
@@ -558,19 +614,35 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
     function initNumberedHeadings() {
       const contentHeadings = document.querySelectorAll<HTMLHeadingElement>('.content h2');
       
+      // Excluded section patterns that should NOT be numbered
+      const excludedPatterns = [
+        /^preguntas?\s+frecuentes?$/i,
+        /^faq$/i,
+        /^guías?\s+relacionadas?$/i,
+        /^sigue\s+leyendo$/i,
+        /^respuesta\s+rápida/i,
+      ];
+      
+      let stepNumber = 0;
+      
       contentHeadings.forEach((heading) => {
         const text = heading.textContent || '';
-        const match = text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
         
-        if (match) {
-          const number = match[1];
-          const title = match[2].trim();
+        // Check if this heading should be excluded from numbering
+        const isExcluded = excludedPatterns.some(pattern => pattern.test(text));
+        
+        if (!isExcluded) {
+          stepNumber++;
           
-          // Update heading text to remove number prefix
-          heading.textContent = title;
+          // Check if heading already has "Paso N:" prefix to strip it
+          const match = text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+          const displayText = match ? match[2].trim() : text;
+          
+          // Update heading text
+          heading.textContent = displayText;
           
           // Add data attribute for CSS ::before pseudo-element
-          heading.setAttribute('data-step', number);
+          heading.setAttribute('data-step', stepNumber.toString());
         }
       });
     }

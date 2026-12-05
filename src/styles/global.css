@@ -92,16 +92,8 @@ h2 {
 }
 
 /* Numbered headings with blue circle (like Sam Despo) */
-.prose h2[id^="paso-"],
-.prose h2[id^="1-"],
-.prose h2[id^="2-"],
-.prose h2[id^="3-"],
-.prose h2[id^="4-"],
-.prose h2[id^="5-"],
-.prose h2[id^="6-"],
-.prose h2[id^="7-"],
-.prose h2[id^="8-"],
-.prose h2[id^="9-"] {
+/* Numbered step headings - applies to any H2 with data-step attribute */
+.prose h2[data-step] {
   display: flex;
   align-items: center;
   gap: 1.25rem;
@@ -109,16 +101,7 @@ h2 {
   margin-bottom: 1.5rem;
 }
 
-.prose h2[id^="paso-"]::before,
-.prose h2[id^="1-"]::before,
-.prose h2[id^="2-"]::before,
-.prose h2[id^="3-"]::before,
-.prose h2[id^="4-"]::before,
-.prose h2[id^="5-"]::before,
-.prose h2[id^="6-"]::before,
-.prose h2[id^="7-"]::before,
-.prose h2[id^="8-"]::before,
-.prose h2[id^="9-"]::before {
+.prose h2[data-step]::before {
   content: attr(data-step);
   display: flex;
   align-items: center;
@@ -133,6 +116,18 @@ h2 {
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 2px 8px rgba(23, 38, 240, 0.2);
+}
+
+@media (max-width: 767px) {
+  .prose h2[data-step] {
+    gap: 1rem;
+  }
+  
+  .prose h2[data-step]::before {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.125rem;
+  }
 }
 
 h3 {
