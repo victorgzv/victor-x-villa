@@ -1,8 +1,13 @@
+# Backend configuration
+# For local development, we use the local_backend
+# For production on Netlify, this will use git-gateway
 backend:
-  name: github
-  repo: YOUR-USERNAME/victor-villa  # TODO: Replace with your GitHub username/repo
+  name: git-gateway
   branch: main
-  base_url: https://your-oauth-helper.workers.dev  # TODO: Replace with your OAuth helper URL
+
+# Enable local backend for development
+# Run: npx @sveltia/cms-proxy-server
+local_backend: true
 
 media_folder: public/images
 public_folder: /images
