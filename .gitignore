@@ -1,10 +1,12 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build output
 dist/
 .astro/
+
+# Netlify CLI link state (do not commit)
+.netlify/
 
 # Environment
 .env
