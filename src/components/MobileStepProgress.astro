@@ -70,19 +70,21 @@ const { steps } = Astro.props;
       function showAfterScrollStop() {
         progressContainer.classList.remove('scrolling');
         isScrolling = false;
+        // Update step when footer reappears
+        updateProgress();
       }
       
       function updateProgress() {
-        const scrollPos = window.scrollY + window.innerHeight / 3;
+        // Active step = H2 that crosses ~40% from top of viewport
+        const triggerPoint = window.innerHeight * 0.4;
         
-        // Find current step
+        // Find current step based on position relative to trigger point
         let newCurrentStep = 1;
         
         steps.forEach((step, index) => {
           const rect = step.element.getBoundingClientRect();
-          const headingTop = rect.top + window.scrollY;
-          
-          if (scrollPos >= headingTop) {
+          // Step becomes active when it crosses the 40% threshold
+          if (rect.top <= triggerPoint) {
             newCurrentStep = index + 1;
           }
         });
@@ -90,7 +92,7 @@ const { steps } = Astro.props;
         // Check if we've passed all steps (hide only after FAQ section)
         const lastStepRect = steps[totalSteps - 1].element.getBoundingClientRect();
         const lastStepBottom = lastStepRect.bottom + window.scrollY;
-        const hasPassedAllSteps = scrollPos > lastStepBottom + 500;
+        const hasPassedAllSteps = window.scrollY > lastStepBottom + 500;
         
         if (hasPassedAllSteps) {
           progressContainer.classList.remove('visible');
@@ -125,15 +127,12 @@ const { steps } = Astro.props;
         // Hide while scrolling
         hideWhileScrolling();
         
-        // Update progress
-        updateProgress();
-        
         // Clear existing timeout
         if (scrollTimeout) {
           clearTimeout(scrollTimeout);
         }
         
-        // Show after scroll stops (300ms debounce)
+        // Show and update after scroll stops (300ms debounce)
         scrollTimeout = setTimeout(() => {
           showAfterScrollStop();
           isProgrammaticScroll = false;
@@ -173,21 +172,22 @@ const { steps } = Astro.props;
       bottom: 0;
       left: 0;
       right: 0;
+      height: auto;
       background: var(--white);
       border-top: 1px solid var(--hairline);
-      padding: 1.25rem 1rem;
-      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+      padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom, 12px));
       z-index: 9999;
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       opacity: 0;
       transform: translateY(100%);
       transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
+      will-change: transform, opacity;
     }
     
     .mobile-step-progress.visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
       pointer-events: auto;
     }
     
@@ -202,11 +202,11 @@ const { steps } = Astro.props;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
   
   .step-counter {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--ink);
     white-space: nowrap;
@@ -219,7 +219,7 @@ const { steps } = Astro.props;
   }
   
   .step-title {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -228,11 +228,11 @@ const { steps } = Astro.props;
   
   .progress-bar-container {
     width: 100%;
-    height: 4px;
+    height: 3px;
     background: var(--hairline);
     border-radius: 2px;
     overflow: hidden;
-    margin-bottom: 0.875rem;
+    margin-bottom: 0.625rem;
   }
   
   .progress-bar {
@@ -245,28 +245,25 @@ const { steps } = Astro.props;
   
   .next-step-btn {
     width: 100%;
-    padding: 0.75rem 1rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
     background: var(--ink);
     color: var(--white);
     border: none;
     border-radius: 8px;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-  }
-  
-  .next-step-btn:hover {
-    background: var(--blue);
-    transform: translateY(-1px);
+    -webkit-tap-highlight-color: transparent;
   }
   
   .next-step-btn:active {
-    transform: translateY(0);
+    background: var(--blue);
   }
   
   @media (prefers-reduced-motion: reduce) {
@@ -274,10 +271,6 @@ const { steps } = Astro.props;
     .progress-bar,
     .next-step-btn {
       transition: none;
-    }
-    
-    .next-step-btn:hover {
-      transform: none;
     }
   }
 </style>
