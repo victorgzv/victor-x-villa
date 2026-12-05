@@ -222,7 +222,7 @@ El sitio incluye optimizaciones para buscadores tradicionales y AI:
 Establece la variable `PUBLIC_SITE_URL` en Netlify o en un archivo `.env`:
 
 ```
-PUBLIC_SITE_URL=https://victorvilla.com
+PUBLIC_SITE_URL=https://victorxvilla.netlify.app
 ```
 
 Esto se usa para:

@@ -28,4 +28,4 @@ User-agent: Omgilibot
 Allow: /
 
 # Sitemap
-Sitemap: https://victorvilla.com/sitemap-index.xml
+Sitemap: https://victorxvilla.netlify.app/sitemap-index.xml

@@ -4,7 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import { rehypeGyg } from './src/lib/rehype-gyg.ts';
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || 'https://victorvilla.com',
+  site: process.env.PUBLIC_SITE_URL || 'https://victorxvilla.netlify.app',
   integrations: [sitemap()],
   output: 'static',
   markdown: {

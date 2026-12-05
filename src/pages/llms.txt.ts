@@ -9,7 +9,7 @@ export async function GET() {
     b.data.published.getTime() - a.data.published.getTime()
   );
   
-  const siteUrl = (import.meta.env.SITE || 'https://victor-x-villa.netlify.app').replace(/\/$/, '');
+  const siteUrl = (import.meta.env.SITE || 'https://victorxvilla.netlify.app').replace(/\/$/, '');
   
   let content = `# Victor Villa - Guías para vivir en Tailandia
 
