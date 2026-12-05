@@ -13,12 +13,8 @@ export default defineConfig({
   vite: {
     build: {
       cssCodeSplit: true,
-      minify: 'terser',
-      terserOptions: {
-        compress: {
-          drop_console: true,
-        },
-      },
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: 1000,
     },
     ssr: {
       noExternal: ['@fontsource-variable/inter'],
