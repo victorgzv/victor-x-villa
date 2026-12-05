@@ -18,6 +18,12 @@ const sortedCategorias = categorias.sort((a, b) =>
   a.data.title.localeCompare(b.data.title)
 );
 
+// Load reels for search
+const reels = await getCollection('reels').catch(() => []);
+const sortedReels = reels.sort((a, b) => 
+  new Date(b.data.timestamp).getTime() - new Date(a.data.timestamp).getTime()
+);
+
 // Pagination
 const guidesPerPage = 12;
 const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
@@ -53,6 +59,17 @@ const canonicalURL = Astro.url.origin + '/guias/';
     <div class="container">
       <div id="search-container" class="search-container"></div>
       
+      <div id="custom-search-results" style="display: none;">
+        <div id="reels-results" class="reels-results" style="display: none;">
+          <h2 class="search-section-title">Reels</h2>
+          <div class="reels-grid" id="reels-grid"></div>
+        </div>
+        <div id="guides-search-results" class="guides-search-results">
+          <h2 class="search-section-title">Guías</h2>
+          <div id="pagefind-results-container"></div>
+        </div>
+      </div>
+      
       <div class="filters" id="filters">
         <div class="filter-group">
           <span class="filter-label muted">País:</span>
@@ -82,8 +99,6 @@ const canonicalURL = Astro.url.origin + '/guias/';
           </div>
         </div>
       </div>
-
-      <div id="search-results" style="display: none;"></div>
 
       <div class="grid-2" id="guides-grid">
         {paginatedGuias.map((guia: any) => {
@@ -157,10 +172,11 @@ const canonicalURL = Astro.url.origin + '/guias/';
     </div>
   </section>
 
-  <script is:inline>
+  <script is:inline define:vars={{ reelsData: sortedReels.map(r => r.data) }}>
     let activePais = 'all';
     let activeCategoria = 'all';
     let pagefindLoaded = false;
+    let pagefindInstance = null;
 
     function filterGuides() {
       const cards = document.querySelectorAll('.guide-card');
@@ -208,6 +224,99 @@ const canonicalURL = Astro.url.origin + '/guias/';
       });
     }
 
+    function searchReels(query) {
+      if (!query || query.length < 2) return [];
+      
+      const lowerQuery = query.toLowerCase();
+      
+      return reelsData.filter(reel => {
+        const caption = (reel.caption || '').toLowerCase();
+        const transcript = (reel.transcript || '').toLowerCase();
+        return caption.includes(lowerQuery) || transcript.includes(lowerQuery);
+      }).slice(0, 12);
+    }
+
+    function renderReels(reels) {
+      const reelsResults = document.getElementById('reels-results');
+      const reelsGrid = document.getElementById('reels-grid');
+      
+      if (!reelsResults || !reelsGrid) return;
+      
+      if (reels.length === 0) {
+        reelsResults.style.display = 'none';
+        return;
+      }
+      
+      reelsResults.style.display = 'block';
+      reelsGrid.innerHTML = reels.map(reel => {
+        const caption = reel.caption || 'Reel de Instagram';
+        const shortCaption = caption.length > 60 
+          ? caption.slice(0, 60) + '…' 
+          : caption;
+        
+        return `
+          <a href="${reel.permalink}" target="_blank" rel="noopener noreferrer" class="reel-card">
+            <div class="reel-thumbnail">
+              <img src="${reel.thumbnailPath}" alt="${shortCaption}" loading="lazy" />
+              <div class="reel-play-icon">▶</div>
+            </div>
+            <div class="reel-caption">${shortCaption}</div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    async function performSearch(query) {
+      if (!query || query.length === 0) {
+        // Show default view
+        document.getElementById('custom-search-results').style.display = 'none';
+        document.getElementById('guides-grid').style.display = 'grid';
+        document.getElementById('pagination').style.display = 'block';
+        document.getElementById('filters').style.display = 'block';
+        return;
+      }
+      
+      // Hide default view
+      document.getElementById('guides-grid').style.display = 'none';
+      document.getElementById('pagination').style.display = 'none';
+      document.getElementById('filters').style.display = 'none';
+      document.getElementById('custom-search-results').style.display = 'block';
+      
+      // Search reels
+      const matchingReels = searchReels(query);
+      renderReels(matchingReels);
+      
+      // Search guides with Pagefind
+      if (pagefindInstance) {
+        const results = await pagefindInstance.search(query);
+        renderPagefindResults(results);
+      }
+    }
+
+    async function renderPagefindResults(results) {
+      const container = document.getElementById('pagefind-results-container');
+      if (!container) return;
+      
+      if (!results || results.results.length === 0) {
+        container.innerHTML = '<p class="muted">No se encontraron guías.</p>';
+        return;
+      }
+      
+      const resultsHtml = await Promise.all(
+        results.results.slice(0, 10).map(async (result) => {
+          const data = await result.data();
+          return `
+            <a href="${data.url}" class="search-result-card">
+              <h3>${data.meta.title}</h3>
+              <p class="muted">${data.excerpt}</p>
+            </a>
+          `;
+        })
+      );
+      
+      container.innerHTML = resultsHtml.join('');
+    }
+
     async function initSearch() {
       const searchContainer = document.getElementById('search-container');
       if (!searchContainer) return;
@@ -215,56 +324,32 @@ const canonicalURL = Astro.url.origin + '/guias/';
       // Lazy load Pagefind
       if (!pagefindLoaded) {
         const PagefindUI = await import('/_pagefind/pagefind-ui.js');
+        const pagefind = await import('/_pagefind/pagefind.js');
         pagefindLoaded = true;
+        pagefindInstance = pagefind;
 
-        new PagefindUI.PagefindUI({
-          element: searchContainer,
-          showSubResults: false,
-          showImages: false,
-          excerptLength: 15,
-          translations: {
-            placeholder: 'Busca una guía: Ayutthaya, visado, Koh Lanta…',
-            clear_search: 'Limpiar',
-            load_more: 'Cargar más resultados',
-            search_label: 'Buscar en este sitio',
-            filters_label: 'Filtros',
-            zero_results: 'No se encontraron resultados para [SEARCH_TERM]',
-            many_results: '[COUNT] resultados para [SEARCH_TERM]',
-            one_result: '[COUNT] resultado para [SEARCH_TERM]',
-            alt_search: 'No se encontraron resultados para [SEARCH_TERM]. Mostrando resultados para [DIFFERENT_TERM] en su lugar',
-            search_suggestion: 'No se encontraron resultados para [SEARCH_TERM]. Intenta una de las siguientes búsquedas:',
-            searching: 'Buscando [SEARCH_TERM]...',
-          },
+        // Create custom search input
+        searchContainer.innerHTML = `
+          <div class="custom-search-wrapper">
+            <input 
+              type="search" 
+              id="custom-search-input"
+              class="custom-search-input"
+              placeholder="Busca reels y guías: Bangkok, visado, Koh Lanta…"
+              aria-label="Buscar en este sitio"
+            />
+          </div>
+        `;
+
+        const searchInput = document.getElementById('custom-search-input');
+        
+        let searchTimeout;
+        searchInput.addEventListener('input', (e) => {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            performSearch(e.target.value.trim());
+          }, 300);
         });
-
-        // Monitor search input
-        const checkSearchInput = setInterval(() => {
-          const searchInput = searchContainer.querySelector('input');
-          if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-              const query = e.target.value.trim();
-              const guidesGrid = document.getElementById('guides-grid');
-              const pagination = document.getElementById('pagination');
-              const filters = document.getElementById('filters');
-              const searchResults = document.getElementById('search-results');
-
-              if (query.length > 0) {
-                // Hide grid, pagination, and filters when searching
-                if (guidesGrid) guidesGrid.style.display = 'none';
-                if (pagination) pagination.style.display = 'none';
-                if (filters) filters.style.display = 'none';
-                if (searchResults) searchResults.style.display = 'block';
-              } else {
-                // Show grid, pagination, and filters when not searching
-                if (guidesGrid) guidesGrid.style.display = 'grid';
-                if (pagination) pagination.style.display = 'block';
-                if (filters) filters.style.display = 'block';
-                if (searchResults) searchResults.style.display = 'none';
-              }
-            });
-            clearInterval(checkSearchInput);
-          }
-        }, 100);
       }
     }
 
@@ -525,6 +610,174 @@ const canonicalURL = Astro.url.origin + '/guias/';
     :global(.pagefind-ui__message) {
       font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
       color: var(--muted) !important;
+    }
+
+    /* Custom search input */
+    .custom-search-wrapper {
+      width: 100%;
+    }
+
+    .custom-search-input {
+      width: 100%;
+      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 1rem;
+      padding: 0.875rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--white);
+      color: var(--ink);
+      transition: all 0.2s var(--transition-ease);
+    }
+
+    .custom-search-input:focus {
+      border-color: #1726f0;
+      outline: 2px solid #1726f0;
+      outline-offset: 2px;
+    }
+
+    /* Search results sections */
+    #custom-search-results {
+      margin-top: 2rem;
+    }
+
+    .search-section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--ink);
+    }
+
+    @media (min-width: 768px) {
+      .search-section-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    .reels-results {
+      margin-bottom: 3rem;
+    }
+
+    /* Reels grid */
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .reels-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1.5rem;
+      }
+    }
+
+    .reel-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s var(--transition-ease);
+    }
+
+    .reel-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .reel-card:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .reel-thumbnail {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--hairline);
+    }
+
+    .reel-thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .reel-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.25rem;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s var(--transition-ease);
+    }
+
+    .reel-card:hover .reel-play-icon {
+      background: rgba(23, 38, 240, 0.9);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .reel-caption {
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      color: var(--ink);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    @media (min-width: 768px) {
+      .reel-caption {
+        font-size: 0.875rem;
+      }
+    }
+
+    /* Search result cards */
+    .search-result-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.25rem;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 1rem;
+      transition: all 0.2s var(--transition-ease);
+    }
+
+    .search-result-card:hover {
+      border-color: var(--blue);
+    }
+
+    .search-result-card:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .search-result-card h3 {
+      margin: 0;
+      color: var(--blue);
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .search-result-card p {
+      margin: 0;
+      font-size: 0.9375rem;
     }
   </style>
 </BaseLayout>

@@ -7,7 +7,7 @@
     "dev:astro": "astro dev",
     "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist --output-subdir _pagefind",
+    "build": "astro check && astro build && pagefind --site dist --output-subdir _pagefind && node scripts/index-reels.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

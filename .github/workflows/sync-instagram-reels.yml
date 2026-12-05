@@ -1,0 +1,80 @@
+name: Sync Instagram Reels
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-reels:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Cache Whisper model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/whisper
+          key: whisper-model-small
+      
+      - name: Install dependencies
+        run: |
+          pip install faster-whisper requests pillow
+          npm install -g sharp-cli
+      
+      - name: Check Instagram token
+        id: check_token
+        run: |
+          if [ -z "${{ secrets.INSTAGRAM_ACCESS_TOKEN }}" ]; then
+            echo "::notice::Instagram token not configured. Skipping workflow."
+            echo "skip=true" >> $GITHUB_OUTPUT
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Fetch and process reels
+        if: steps.check_token.outputs.skip == 'false'
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python scripts/sync-reels.py
+      
+      - name: Refresh Instagram token
+        if: steps.check_token.outputs.skip == 'false'
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.INSTAGRAM_TOKEN_REFRESH_PAT }}
+        run: |
+          python scripts/refresh-instagram-token.py
+      
+      - name: Commit and push if changes
+        if: steps.check_token.outputs.skip == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          if [ -n "$(git status --porcelain)" ]; then
+            git add src/content/reels/ public/reels/
+            git commit -m "🎬 Sync Instagram reels - $(date -u +%Y-%m-%d)"
+            git push
+            echo "✅ New reels synced and pushed"
+          else
+            echo "✅ No new reels to sync"
+          fi
