@@ -339,14 +339,14 @@ if (faqHeading) {
       content: '▼';
       position: absolute;
       left: 0;
-      top: 0;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
       font-size: 0.75rem;
       transition: transform 0.2s;
-      transform: rotate(-90deg);
     }
     
     details[open] .toc-summary::before {
-      transform: rotate(0deg);
+      transform: translateY(-50%) rotate(0deg);
     }
     
     .toc-nav {
