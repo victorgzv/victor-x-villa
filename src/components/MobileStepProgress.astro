@@ -58,11 +58,11 @@ const { steps } = Astro.props;
     });
     
     function showProgressBar() {
-      progressContainer.classList.add('visible');
+      progressContainer?.classList.add('visible');
     }
     
     function hideProgressBar() {
-      progressContainer.classList.remove('visible');
+      progressContainer?.classList.remove('visible');
     }
     
     function updateProgress() {
@@ -95,19 +95,21 @@ const { steps } = Astro.props;
         
         // Update UI
         const stepData = steps[currentStep - 1];
-        stepCounter.textContent = `Paso ${currentStep} de ${totalSteps}`;
-        stepTitle.textContent = stepData.title;
+        if (stepCounter) stepCounter.textContent = `Paso ${currentStep} de ${totalSteps}`;
+        if (stepTitle) stepTitle.textContent = stepData.title;
         
         // Update progress bar
         const progress = (currentStep / totalSteps) * 100;
-        progressBar.style.width = `${progress}%`;
+        if (progressBar) progressBar.style.width = `${progress}%`;
         
         // Update next button
-        if (currentStep < totalSteps) {
-          nextBtn.textContent = 'Siguiente paso →';
-          nextBtn.style.display = 'block';
-        } else {
-          nextBtn.style.display = 'none';
+        if (nextBtn) {
+          if (currentStep < totalSteps) {
+            nextBtn.textContent = 'Siguiente paso →';
+            nextBtn.style.display = 'block';
+          } else {
+            nextBtn.style.display = 'none';
+          }
         }
         
         showProgressBar();
