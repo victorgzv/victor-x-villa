@@ -1,5 +1,15 @@
 @import '@fontsource-variable/inter';
 
+/* Optimize font rendering */
+@supports (font-variation-settings: normal) {
+  :root {
+    font-feature-settings: 'liga' 1, 'calt' 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
 :root {
   --bg: #f2f2ed;
   --ink: #111;
@@ -175,6 +185,7 @@ h3 {
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

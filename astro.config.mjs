@@ -6,6 +6,22 @@ export default defineConfig({
   integrations: [sitemap()],
   output: 'static',
   build: {
-    inlineStylesheets: 'auto',
+    inlineStylesheets: 'always',
+    assets: '_astro',
+  },
+  compressHTML: true,
+  vite: {
+    build: {
+      cssCodeSplit: true,
+      minify: 'terser',
+      terserOptions: {
+        compress: {
+          drop_console: true,
+        },
+      },
+    },
+    ssr: {
+      noExternal: ['@fontsource-variable/inter'],
+    },
   },
 });
