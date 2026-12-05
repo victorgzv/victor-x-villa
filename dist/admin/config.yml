@@ -1,8 +1,15 @@
+# Backend configuration
+# Using GitHub backend for Sveltia CMS
+# For local development, local_backend enables the proxy server
+# For production on Netlify, this connects directly to GitHub
 backend:
   name: github
-  repo: YOUR-USERNAME/victor-villa  # TODO: Replace with your GitHub username/repo
+  repo: victorgzv/victor-x-villa
   branch: main
-  base_url: https://your-oauth-helper.workers.dev  # TODO: Replace with your OAuth helper URL
+
+# Enable local backend for development
+# The proxy server runs automatically when you use: npm run dev
+local_backend: true
 
 media_folder: public/images
 public_folder: /images
