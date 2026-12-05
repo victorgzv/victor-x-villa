@@ -4,7 +4,7 @@
 # For production on Netlify, this connects directly to GitHub
 backend:
   name: github
-  repo: victor-gonzalez-dev/tmp-9e05ff721037caf8
+  repo: victorgzv/victor-x-villa
   branch: main
 
 # Enable local backend for development
