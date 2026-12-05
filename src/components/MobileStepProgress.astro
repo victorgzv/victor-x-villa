@@ -220,6 +220,18 @@ const { steps } = Astro.props;
       will-change: transform, opacity;
     }
     
+    /* Extend white background below footer to fill any gap during Safari toolbar animation */
+    .mobile-step-progress::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 300px;
+      background: var(--white);
+      z-index: -1;
+    }
+    
     .mobile-step-progress.visible {
       opacity: 1;
       pointer-events: auto;
