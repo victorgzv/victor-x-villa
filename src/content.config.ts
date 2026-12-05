@@ -55,8 +55,21 @@ const guiasCollection = defineCollection({
   }),
 });
 
+const reelsCollection = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/reels' }),
+  schema: z.object({
+    id: z.string(),
+    permalink: z.string(),
+    caption: z.string(),
+    transcript: z.string(),
+    timestamp: z.string(),
+    thumbnailPath: z.string(),
+  }),
+});
+
 export const collections = {
   paises: paisesCollection,
   categorias: categoriasCollection,
   guias: guiasCollection,
+  reels: reelsCollection,
 };
