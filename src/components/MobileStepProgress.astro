@@ -11,29 +11,27 @@ const { steps } = Astro.props;
 ---
 
 <div class="mobile-step-progress" id="mobile-progress">
-  <div class="steps-container">
-    {steps.map((step, index) => (
-      <a href={`#${step.id}`} class="step-item" data-step={step.number}>
-        <div class="step-indicator">
-          <div class="step-circle">
-            <span class="step-number">{step.number}</span>
-          </div>
-          {index < steps.length - 1 && <div class="step-line"></div>}
-        </div>
-        <span class="step-label">{step.title}</span>
-      </a>
-    ))}
+  <div class="progress-info">
+    <span class="step-counter" id="step-counter">Paso 1 de {steps.length}</span>
+    <span class="step-title" id="step-title">{steps[0]?.title}</span>
   </div>
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+  <button class="next-step-btn" id="next-step-btn">
+    Siguiente paso →
+  </button>
 </div>
 
 <script>
   function initStepProgress() {
-    const progressBar = document.getElementById('mobile-progress');
-    const stepItems = document.querySelectorAll<HTMLAnchorElement>('.step-item');
-    const stepCircles = document.querySelectorAll<HTMLElement>('.step-circle');
-    const stepLines = document.querySelectorAll<HTMLElement>('.step-line');
+    const progressContainer = document.getElementById('mobile-progress');
+    const stepCounter = document.getElementById('step-counter');
+    const stepTitle = document.getElementById('step-title');
+    const progressBar = document.getElementById('progress-bar');
+    const nextBtn = document.getElementById('next-step-btn');
     
-    if (!progressBar || stepItems.length === 0) return;
+    if (!progressContainer || !stepCounter || !stepTitle || !progressBar || !nextBtn) return;
     
     // Find all H2 headings in the content that match our steps
     const contentHeadings = Array.from(document.querySelectorAll<HTMLElement>('.content h2')).filter(h => {
@@ -43,97 +41,94 @@ const { steps } = Astro.props;
     
     if (contentHeadings.length === 0) return;
     
-    // Get the first step position
-    const firstStepHeading = contentHeadings[0];
-    
-    // Timeout for hiding after scroll stops
+    const totalSteps = contentHeadings.length;
+    let currentStep = 0;
     let hideTimeout: number | null = null;
-    const HIDE_DELAY = 2000; // 2 seconds after scroll stops
+    const HIDE_DELAY = 3000;
     
-    // Track if we're currently visible
-    let isVisible = false;
+    // Extract step data
+    const steps = contentHeadings.map((heading, index) => {
+      const text = heading.textContent || '';
+      const match = text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+      return {
+        number: index + 1,
+        title: match ? match[2].trim() : text,
+        element: heading
+      };
+    });
     
     function showProgressBar() {
-      if (!isVisible) {
-        progressBar?.classList.add('visible');
-        isVisible = true;
-      }
+      progressContainer.classList.add('visible');
     }
     
     function hideProgressBar() {
-      if (isVisible) {
-        progressBar?.classList.remove('visible');
-        isVisible = false;
-      }
+      progressContainer.classList.remove('visible');
     }
     
     function updateProgress() {
-      const scrollPos = window.scrollY + window.innerHeight / 2;
+      const scrollPos = window.scrollY + window.innerHeight / 3;
       
-      // Check if we've reached the first step
-      const firstStepRect = firstStepHeading.getBoundingClientRect();
-      const firstStepTop = firstStepRect.top + window.scrollY;
-      const hasReachedFirstStep = scrollPos >= firstStepTop;
+      // Find current step
+      let newCurrentStep = 0;
       
-      // Show/hide based on whether we've reached the first step
-      if (hasReachedFirstStep) {
-        showProgressBar();
-        
-        // Clear any existing timeout
-        if (hideTimeout !== null) {
-          clearTimeout(hideTimeout);
-        }
-        
-        // Set new timeout to hide after scroll stops
-        hideTimeout = window.setTimeout(() => {
-          hideProgressBar();
-        }, HIDE_DELAY);
-      } else {
-        // Before first step - ensure it's hidden
-        hideProgressBar();
-        if (hideTimeout !== null) {
-          clearTimeout(hideTimeout);
-          hideTimeout = null;
-        }
-      }
-      
-      // Update step progress indicators
-      let currentStepIndex = -1;
-      
-      contentHeadings.forEach((heading, index) => {
-        const rect = heading.getBoundingClientRect();
+      steps.forEach((step, index) => {
+        const rect = step.element.getBoundingClientRect();
         const headingTop = rect.top + window.scrollY;
         
         if (scrollPos >= headingTop) {
-          currentStepIndex = index;
+          newCurrentStep = index + 1;
         }
       });
       
-      stepItems.forEach((item, index) => {
-        const circle = stepCircles[index];
-        const line = stepLines[index];
+      // Check if we've reached first step
+      const firstStepRect = steps[0].element.getBoundingClientRect();
+      const firstStepTop = firstStepRect.top + window.scrollY;
+      const hasReachedFirstStep = scrollPos >= firstStepTop;
+      
+      // Check if we've passed all steps
+      const lastStepRect = steps[totalSteps - 1].element.getBoundingClientRect();
+      const lastStepBottom = lastStepRect.bottom + window.scrollY;
+      const hasPassedAllSteps = scrollPos > lastStepBottom + 300;
+      
+      if (hasReachedFirstStep && !hasPassedAllSteps) {
+        currentStep = newCurrentStep;
         
-        if (index < currentStepIndex) {
-          // Completed step
-          item.classList.add('completed');
-          item.classList.remove('active');
-          circle.classList.add('completed');
-          if (line) line.classList.add('completed');
-        } else if (index === currentStepIndex) {
-          // Current active step
-          item.classList.add('active');
-          item.classList.remove('completed');
-          circle.classList.add('active');
-          circle.classList.remove('completed');
-          if (line) line.classList.remove('completed');
+        // Update UI
+        const stepData = steps[currentStep - 1];
+        stepCounter.textContent = `Paso ${currentStep} de ${totalSteps}`;
+        stepTitle.textContent = stepData.title;
+        
+        // Update progress bar
+        const progress = (currentStep / totalSteps) * 100;
+        progressBar.style.width = `${progress}%`;
+        
+        // Update next button
+        if (currentStep < totalSteps) {
+          nextBtn.textContent = 'Siguiente paso →';
+          nextBtn.style.display = 'block';
         } else {
-          // Future step
-          item.classList.remove('active', 'completed');
-          circle.classList.remove('active', 'completed');
-          if (line) line.classList.remove('completed');
+          nextBtn.style.display = 'none';
         }
-      });
+        
+        showProgressBar();
+        
+        // Auto-hide after inactivity
+        if (hideTimeout !== null) {
+          clearTimeout(hideTimeout);
+        }
+        hideTimeout = window.setTimeout(hideProgressBar, HIDE_DELAY);
+      } else {
+        hideProgressBar();
+      }
     }
+    
+    // Next button click handler
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < totalSteps) {
+        const nextStep = steps[currentStep];
+        nextStep.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
     
     window.addEventListener('scroll', updateProgress, { passive: true });
     updateProgress();
@@ -160,9 +155,9 @@ const { steps } = Astro.props;
       right: 0;
       background: var(--white);
       border-top: 1px solid var(--hairline);
-      padding: 1rem;
+      padding: 1.25rem 1rem;
       z-index: 50;
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       opacity: 0;
       transform: translateY(100%);
       transition: opacity 0.3s ease, transform 0.3s ease;
@@ -176,133 +171,86 @@ const { steps } = Astro.props;
     }
   }
   
-  .steps-container {
+  .progress-info {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 0 0.5rem;
-  }
-  
-  .steps-container::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .step-item {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    text-decoration: none;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .step-counter {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  
+  .step-counter::after {
+    content: '·';
+    margin-left: 0.5rem;
     color: var(--muted);
-    transition: color 0.2s;
   }
   
-  .step-indicator {
-    position: relative;
-    display: flex;
-    align-items: center;
+  .step-title {
+    font-size: 0.875rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  .progress-bar-container {
     width: 100%;
-    margin-bottom: 0.5rem;
+    height: 4px;
+    background: var(--hairline);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.875rem;
   }
   
-  .step-circle {
-    position: relative;
-    z-index: 2;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: var(--white);
-    border: 2px solid var(--hairline);
+  .progress-bar {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  
+  .next-step-btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--ink);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.2s;
+    gap: 0.5rem;
   }
   
-  .step-number {
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: var(--muted);
-    transition: color 0.2s;
-  }
-  
-  .step-line {
-    position: absolute;
-    left: 2rem;
-    right: 0;
-    top: 50%;
-    height: 2px;
-    background: var(--hairline);
-    transform: translateY(-50%);
-    z-index: 1;
-    transition: background 0.3s;
-  }
-  
-  .step-label {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    text-align: center;
-    line-height: 1.3;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    max-width: 100%;
-  }
-  
-  /* Active state */
-  .step-item.active .step-circle {
+  .next-step-btn:hover {
     background: var(--blue);
-    border-color: var(--blue);
+    transform: translateY(-1px);
   }
   
-  .step-item.active .step-number {
-    color: var(--white);
-  }
-  
-  .step-item.active {
-    color: var(--blue);
-  }
-  
-  /* Completed state */
-  .step-item.completed .step-circle {
-    background: var(--blue);
-    border-color: var(--blue);
-  }
-  
-  .step-item.completed .step-number {
-    color: var(--white);
-  }
-  
-  .step-item.completed + .step-item .step-line,
-  .step-line.completed {
-    background: var(--blue);
-  }
-  
-  /* Very small screens - hide labels */
-  @media (max-width: 374px) {
-    .step-label {
-      display: none;
-    }
-    
-    .step-indicator {
-      margin-bottom: 0;
-    }
+  .next-step-btn:active {
+    transform: translateY(0);
   }
   
   @media (prefers-reduced-motion: reduce) {
     .mobile-step-progress,
-    .step-circle,
-    .step-line,
-    .step-item {
+    .progress-bar,
+    .next-step-btn {
       transition: none;
+    }
+    
+    .next-step-btn:hover {
+      transform: none;
     }
   }
 </style>
