@@ -55,7 +55,7 @@ const h2Headings = headings.filter((h: any) => h.depth === 2);
 
 // Extract steps for mobile progress
 const steps = h2Headings
-  .map((h: any, index: number) => {
+  .map((h: any) => {
     // Check if heading starts with number pattern (1., Paso 1, Step 1, etc.)
     const match = h.text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
     if (match) {
@@ -67,7 +67,7 @@ const steps = h2Headings
     }
     return null;
   })
-  .filter((s: any) => s !== null);
+  .filter((s): s is { number: number; title: string; id: string } => s !== null);
 
 const faqHeading = headings.find((h: any) => 
   h.text.toLowerCase().includes('pregunta') && h.text.toLowerCase().includes('frecuente')
@@ -169,6 +169,8 @@ if (faqHeading) {
             <Content />
           </div>
           
+          <FollowBox />
+          
           {relatedGuias.length > 0 && (
             <section class="related-guides">
               <h2>Sigue leyendo</h2>
@@ -217,6 +219,8 @@ if (faqHeading) {
       </div>
     </div>
   </article>
+  
+  {steps.length > 0 && <MobileStepProgress steps={steps} />}
 
   <style>
     .guide-article {

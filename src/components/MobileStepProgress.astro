@@ -55,7 +55,9 @@ const { steps } = Astro.props;
       });
       
       const progress = (currentStep / steps.length) * 100;
-      progressFill.style.width = `${progress}%`;
+      if (progressFill) {
+        progressFill.style.width = `${progress}%`;
+      }
     }
     
     window.addEventListener('scroll', updateProgress, { passive: true });
