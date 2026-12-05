@@ -32,6 +32,26 @@ const guiasCollection = defineCollection({
     published: z.date(),
     updated: z.date().optional(),
     metaDescription: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+    faq: z
+      .array(
+        z.object({
+          q: z.string(),
+          a: z.string(),
+        })
+      )
+      .optional(),
+    gyg: z
+      .object({
+        query: z.string(),
+        links: z.array(
+          z.object({
+            title: z.string(),
+            url: z.string(),
+          })
+        ),
+      })
+      .optional(),
   }),
 });
 

@@ -1,0 +1,128 @@
+---
+title: "Cómo moverse por Bangkok: BTS, MRT, barcos, Grab, tuk-tuk y autobús"
+slug: "moverse-por-bangkok-transporte"
+pais: tailandia
+categoria: transporte
+excerpt: "Guía práctica del transporte en Bangkok: skytrain, metro, barcos del río, apps de taxi, mototaxis, tuk-tuks y autobuses, con trucos para no perder tiempo."
+published: 2026-12-05
+updated: 2026-12-05
+draft: false
+keywords:
+  - "cómo moverse por Bangkok"
+  - "transporte Bangkok"
+  - "BTS y MRT Bangkok"
+  - "barco Chao Phraya"
+  - "Grab o Bolt Bangkok"
+faq:
+  - q: "¿Qué es mejor, BTS o MRT?"
+    a: "Depende del destino. El BTS cubre Sukhumvit, Siam y Silom; el MRT, Chinatown, el casco antiguo y Chatuchak. Lo normal es combinar ambos."
+  - q: "¿Se puede pagar el metro con tarjeta bancaria?"
+    a: "En el MRT, sí: puedes pasar tu tarjeta sin contacto por los tornos. En el BTS, lo habitual es billete o tarjeta Rabbit."
+  - q: "¿Grab o Bolt?"
+    a: "Las dos funcionan bien. Bolt suele ser algo más barata y Grab tiene más conductores. Compara ambas antes de pedir."
+  - q: "¿Son seguros los tuk-tuks?"
+    a: "Son razonablemente seguros, pero caros y propensos a timos. Pacta el precio y no aceptes paradas en tiendas."
+---
+
+**Respuesta rápida:** para moverte por Bangkok, combina el **BTS (skytrain)** y el **MRT (metro)** para las distancias largas, los **barcos del río Chao Phraya** para los templos del casco antiguo y **Grab o Bolt** para trayectos cortos o zonas sin metro. Evita las carreteras en hora punta y usa los tuk-tuks como experiencia, no como transporte diario.
+
+_Precios y horarios orientativos a diciembre de 2026; confírmalos antes de ir._
+
+## BTS Skytrain
+
+El tren elevado es la columna vertebral de Bangkok. Tiene dos líneas principales:
+
+- **Línea Sukhumvit (verde claro):** de norte a sureste, pasando por Mo Chit (Chatuchak), Ari, Siam, Asok, Phrom Phong, Thonglor, Ekkamai y On Nut.
+- **Línea Silom (verde oscuro):** desde el Estadio Nacional, por Siam, Sala Daeng y Chong Nonsi, hasta **Saphan Taksin**, donde conecta con los barcos del río.
+
+Las dos líneas se cruzan en **Siam**. El billete se compra en las máquinas de la estación y el precio depende de la distancia. Si vas a estar varios días, la tarjeta recargable **Rabbit** te ahorra colas.
+
+## MRT (metro)
+
+- **Línea azul:** un gran anillo que pasa por Sukhumvit, Silom, Hua Lamphong, **Chinatown (Wat Mangkon)**, el casco antiguo (**Sanam Chai**, junto a Wat Pho), Chatuchak y Krung Thep Aphiwat.
+- **Línea morada** y nuevas líneas monorraíl (**amarilla y rosa**) que llegan a barrios periféricos.
+
+En el MRT puedes pasar directamente tu **tarjeta bancaria sin contacto** por el torno. Es la forma más cómoda de llegar a Chinatown y Wat Pho sin tráfico.
+
+### Transbordos útiles
+
+- **Asok (BTS) ↔ Sukhumvit (MRT).**
+- **Sala Daeng (BTS) ↔ Si Lom (MRT).**
+- **Mo Chit (BTS) ↔ Chatuchak Park (MRT).**
+- **Phaya Thai (BTS) ↔ Airport Rail Link.**
+
+## Barcos del río Chao Phraya
+
+El río es la mejor forma de llegar al casco antiguo y una de las experiencias más bonitas de la ciudad.
+
+- **Chao Phraya Express Boat (bandera naranja):** el barco público más usado por viajeros. Billete barato (alrededor de 16 baht), se paga en efectivo a bordo o en el muelle. Para en Sathorn (BTS Saphan Taksin), Ratchawong (Chinatown), Tha Tien (Wat Pho), Tha Chang (Gran Palacio) y Phra Arthit (Khao San), entre otros. Ojo: ya no circula todo el día; consulta los horarios en el muelle.
+- **Barco turístico (bandera azul):** más caro, con pase diario y comentarios. Útil si no pasa el naranja.
+- **Ferris de cruce:** barcas que cruzan de una orilla a otra por unos pocos baht, como la de Tha Tien a Wat Arun.
+
+Hay también **barcos por canales** (como el del Khlong Saen Saep), rápidos y muy locales, aunque menos cómodos.
+
+## Grab, Bolt y otras apps
+
+Las apps de transporte son la forma más fácil de evitar regateos: ves el precio antes de confirmar y pagas con tarjeta o en efectivo.
+
+- **Grab:** la más extendida, también para comida a domicilio.
+- **Bolt:** suele ser algo más barata.
+- **Otras apps** locales también funcionan en la ciudad.
+
+Puedes pedir **coche** o **moto** (vas de paquete con casco). La moto es rapidísima en atascos, pero hay que estar cómodo con ello.
+
+## Taxis con taxímetro
+
+Los taxis de colores (rosa, verde y amarillo, azul…) son baratos si usan el taxímetro. Cuando subas, di «meter, please». Si el conductor propone un precio fijo, suele ser mucho más alto: bájate y coge otro. Por la noche y en zonas turísticas es más difícil que acepten el taxímetro; ahí las apps son mejor opción.
+
+## Mototaxis
+
+En la entrada de muchas sois (calles laterales) verás conductores con chaleco naranja. Son ideales para recorrer los últimos cientos de metros hasta tu alojamiento. Los precios suelen estar indicados en un cartel en la parada. Pide siempre casco.
+
+## Tuk-tuks
+
+Son divertidos y fotogénicos, pero normalmente más caros que un taxi. Si coges uno:
+
+- Pacta el precio **antes** de subir.
+- No aceptes rutas «baratas» con paradas en tiendas: es el timo clásico.
+- Úsalos para trayectos cortos y disfrutar la experiencia.
+
+## Autobuses urbanos
+
+Muy baratos (los normales, unos pocos baht; los azules con aire acondicionado algo más) y útiles para zonas sin metro, como Khao San. Se paga en efectivo al cobrador. Las apps de mapas indican las líneas, aunque los horarios son poco fiables.
+
+## Andar
+
+Bangkok no está pensada para peatones: aceras estrechas, puestos que ocupan el paso, motos que suben a la acera y calor. Aun así, en barrios como Chinatown, Talat Noi o el casco antiguo, caminar es la mejor forma de descubrirlos. Cruza siempre por pasos de peatones o pasarelas elevadas, y recuerda que se conduce por la izquierda.
+
+## Trucos para moverte mejor
+
+1. **Evita la carretera en hora punta** (7:00–9:30 y 16:30–19:30).
+2. **Combina transportes:** BTS hasta Saphan Taksin y barco al casco antiguo es la ruta estrella.
+3. **Ten datos móviles** para usar mapas y apps de transporte.
+4. **Lleva monedas y billetes pequeños** para barcos y autobuses.
+5. **Guarda la dirección de tu alojamiento en tailandés.**
+
+## Guías relacionadas
+
+- [Cómo ir del aeropuerto de Bangkok al centro: Suvarnabhumi y Don Mueang](/guias/tailandia/aeropuerto-bangkok-al-centro)
+- [Dónde alojarse en Bangkok: los mejores barrios para tu primer viaje](/guias/tailandia/donde-alojarse-en-bangkok-barrios)
+- [Guía de Bangkok para tu primer viaje: cuántos días, presupuesto y consejos](/guias/tailandia/guia-bangkok-primer-viaje)
+
+## Preguntas frecuentes
+
+### ¿Qué es mejor, BTS o MRT?
+
+Depende del destino. El BTS cubre Sukhumvit, Siam y Silom; el MRT, Chinatown, el casco antiguo y Chatuchak. Lo normal es combinar ambos.
+
+### ¿Se puede pagar el metro con tarjeta bancaria?
+
+En el MRT, sí: puedes pasar tu tarjeta sin contacto por los tornos. En el BTS, lo habitual es billete o tarjeta Rabbit.
+
+### ¿Grab o Bolt?
+
+Las dos funcionan bien. Bolt suele ser algo más barata y Grab tiene más conductores. Compara ambas antes de pedir.
+
+### ¿Son seguros los tuk-tuks?
+
+Son razonablemente seguros, pero caros y propensos a timos. Pacta el precio y no aceptes paradas en tiendas.

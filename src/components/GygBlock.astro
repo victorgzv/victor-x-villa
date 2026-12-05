@@ -1,0 +1,86 @@
+---
+interface Props {
+  query: string;
+  links: Array<{ title: string; url: string }>;
+  slug: string;
+}
+
+const { query, links, slug } = Astro.props;
+---
+
+<section class="gyg-block">
+  <h2>Actividades recomendadas</h2>
+
+  {links.length > 0 && (
+    <ul class="gyg-links">
+      {links.map((link) => (
+        <li>
+          <a href={link.url} rel="sponsored noopener" target="_blank">
+            {link.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <div
+    data-gyg-href="https://widget.getyourguide.com/default/activities.frame"
+    data-gyg-locale-code="es-ES"
+    data-gyg-widget="activities"
+    data-gyg-number-of-items="3"
+    data-gyg-partner-id="DFRNJSB"
+    data-gyg-q={query}
+    data-gyg-cmp={slug}
+  ></div>
+
+  <p class="gyg-disclosure muted">
+    Algunos enlaces son de afiliado: si reservas a través de ellos me llevo una
+    pequeña comisión sin coste extra para ti.
+  </p>
+</section>
+
+<style>
+  .gyg-block {
+    max-width: 48rem;
+    margin: 2.5rem 0 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .gyg-block h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+
+  .gyg-links {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .gyg-links a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+
+  .gyg-links a:hover {
+    color: var(--blue-dark);
+    text-decoration: underline;
+  }
+
+  .gyg-links a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .gyg-disclosure {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+</style>

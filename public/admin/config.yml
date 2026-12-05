@@ -95,3 +95,35 @@ collections:
           required: false,
           hint: "Para SEO. Si está vacío, se usa el resumen.",
         }
+      - {
+          label: Palabras clave,
+          name: keywords,
+          widget: list,
+          required: false,
+          hint: "Términos de búsqueda para SEO.",
+        }
+      - name: faq
+        label: Preguntas frecuentes
+        widget: list
+        required: false
+        fields:
+          - { label: Pregunta, name: q, widget: string }
+          - { label: Respuesta, name: a, widget: text }
+      - name: gyg
+        label: GetYourGuide
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - {
+              label: Búsqueda del widget,
+              name: query,
+              widget: string,
+              hint: "Consulta en inglés para el widget de actividades.",
+            }
+          - name: links
+            label: Enlaces de afiliado
+            widget: list
+            fields:
+              - { label: Título, name: title, widget: string }
+              - { label: URL, name: url, widget: string }

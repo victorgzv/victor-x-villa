@@ -2,6 +2,7 @@
 title: "Cómo obtener el visado de turista para Tailandia"
 pais: tailandia
 categoria: visados
+draft: true
 excerpt: "Guía completa sobre los requisitos, proceso y duración del visado de turista tailandés. EJEMPLO - Contenido placeholder."
 published: 2026-12-01
 metaDescription: "Aprende todo sobre el visado de turista para Tailandia: requisitos, duración y proceso paso a paso."

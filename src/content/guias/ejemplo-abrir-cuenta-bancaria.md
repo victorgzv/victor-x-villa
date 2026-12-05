@@ -1,7 +1,8 @@
 ---
 title: "Guía para abrir una cuenta bancaria en Tailandia"
 pais: tailandia
-categoria: dinero
+categoria: dinero-y-bancos
+draft: true
 excerpt: "Paso a paso para abrir tu cuenta bancaria tailandesa, documentos necesarios y mejores bancos. EJEMPLO - Contenido placeholder."
 published: 2026-11-15
 updated: 2026-11-20

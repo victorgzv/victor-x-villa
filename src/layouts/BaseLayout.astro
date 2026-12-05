@@ -8,6 +8,8 @@ interface Props {
   type?: 'website' | 'article';
   published?: Date;
   updated?: Date;
+  keywords?: string[];
+  gygScript?: boolean;
 }
 
 const {
@@ -17,6 +19,8 @@ const {
   type = 'website',
   published,
   updated,
+  keywords,
+  gygScript = false,
 } = Astro.props;
 
 const siteUrl = Astro.site?.toString() || 'https://victorvilla.com';
@@ -42,7 +46,19 @@ const ogImage = new URL(image, siteUrl).toString();
     
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywords && keywords.length > 0 && (
+      <meta name="keywords" content={keywords.join(', ')} />
+    )}
     <meta name="generator" content={Astro.generator} />
+    {gygScript && (
+      <script
+        is:inline
+        async
+        defer
+        src="https://widget.getyourguide.com/dist/pa.umd.production.min.js"
+        data-gyg-partner-id="DFRNJSB"
+      ></script>
+    )}
     
     <!-- Open Graph -->
     <meta property="og:type" content={type} />

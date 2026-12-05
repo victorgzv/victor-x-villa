@@ -3,11 +3,14 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SEO from '../../../components/SEO.astro';
 import FollowBox from '../../../components/FollowBox.astro';
 import MobileStepProgress from '../../../components/MobileStepProgress.astro';
+import GygBlock from '../../../components/GygBlock.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
-  const guias = await getCollection('guias');
+  const guias = await getCollection('guias', ({ data }) => {
+    return import.meta.env.PROD ? !data.draft : true;
+  });
   const paises = await getCollection('paises');
   
   return guias.map((guia) => {
@@ -69,20 +72,27 @@ const steps = h2Headings
   })
   .filter((s): s is { number: number; title: string; id: string } => s !== null);
 
+const schemaFaq = guia.data.faq?.map((item) => ({
+  question: item.q,
+  answer: item.a,
+})) ?? [];
+
 const faqHeading = headings.find((h: any) => 
   h.text.toLowerCase().includes('pregunta') && h.text.toLowerCase().includes('frecuente')
 );
 
-let faqItems: Array<{ question: string; answer: string }> = [];
-if (faqHeading) {
+let headingFaqItems: Array<{ question: string; answer: string }> = [];
+if (schemaFaq.length === 0 && faqHeading) {
   const h3Questions = headings.filter((h: any) => 
     h.depth === 3 && h.text.startsWith('¿')
   );
-  faqItems = h3Questions.map((q: any) => ({
+  headingFaqItems = h3Questions.map((q: any) => ({
     question: q.text,
     answer: `Consulta la guía completa para más detalles sobre: ${q.text}`,
   }));
 }
+
+const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
 ---
 
 <BaseLayout
@@ -92,6 +102,8 @@ if (faqHeading) {
   type="article"
   published={guia.data.published}
   updated={guia.data.updated}
+  keywords={guia.data.keywords}
+  gygScript={true}
 >
   <SEO
     breadcrumbs={breadcrumbs}
@@ -171,6 +183,14 @@ if (faqHeading) {
           <div class="prose content">
             <Content />
           </div>
+
+          {guia.data.gyg && (
+            <GygBlock
+              query={guia.data.gyg.query}
+              links={guia.data.gyg.links}
+              slug={guia.id}
+            />
+          )}
           
           <FollowBox />
           

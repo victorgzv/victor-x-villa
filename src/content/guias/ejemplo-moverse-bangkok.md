@@ -2,6 +2,7 @@
 title: "Cómo moverse por Bangkok: guía completa de transporte"
 pais: tailandia
 categoria: transporte
+draft: true
 excerpt: "BTS, MRT, taxis, Grab, tuk-tuks y más. Todo lo que necesitas saber para moverte por Bangkok. EJEMPLO - Contenido placeholder."
 published: 2026-10-28
 metaDescription: "Guía completa del transporte en Bangkok: metro, BTS, taxis, Grab, barcos y consejos para moverse como un local."
