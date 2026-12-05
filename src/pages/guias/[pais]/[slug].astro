@@ -503,4 +503,33 @@ if (faqHeading) {
       color: var(--blue);
     }
   </style>
+
+  <script>
+    // Add numbered circles to h2 headings
+    function initNumberedHeadings() {
+      const contentHeadings = document.querySelectorAll<HTMLHeadingElement>('.content h2');
+      
+      contentHeadings.forEach((heading) => {
+        const text = heading.textContent || '';
+        const match = text.match(/^(?:Paso\s+)?(\d+)[.:]\s*(.+)$/i);
+        
+        if (match) {
+          const number = match[1];
+          const title = match[2].trim();
+          
+          // Update heading text to remove number prefix
+          heading.textContent = title;
+          
+          // Add data attribute for CSS ::before pseudo-element
+          heading.setAttribute('data-step', number);
+        }
+      });
+    }
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNumberedHeadings);
+    } else {
+      initNumberedHeadings();
+    }
+  </script>
 </BaseLayout>

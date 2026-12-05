@@ -83,6 +83,49 @@ h2 {
   margin-bottom: 1rem;
 }
 
+/* Numbered headings with blue circle (like Sam Despo) */
+.prose h2[id^="paso-"],
+.prose h2[id*="-1-"],
+.prose h2[id*="-2-"],
+.prose h2[id*="-3-"],
+.prose h2[id*="-4-"],
+.prose h2[id*="-5-"],
+.prose h2[id*="-6-"],
+.prose h2[id*="-7-"],
+.prose h2[id*="-8-"],
+.prose h2[id*="-9-"] {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  margin-bottom: 1.5rem;
+}
+
+.prose h2[id^="paso-"]::before,
+.prose h2[id*="-1-"]::before,
+.prose h2[id*="-2-"]::before,
+.prose h2[id*="-3-"]::before,
+.prose h2[id*="-4-"]::before,
+.prose h2[id*="-5-"]::before,
+.prose h2[id*="-6-"]::before,
+.prose h2[id*="-7-"]::before,
+.prose h2[id*="-8-"]::before,
+.prose h2[id*="-9-"]::before {
+  content: attr(data-step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  background: var(--blue);
+  color: white;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 h3 {
   font-size: 1.25rem;
   font-weight: 600;
