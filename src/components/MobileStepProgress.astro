@@ -11,16 +11,27 @@ const { steps } = Astro.props;
 ---
 
 <div class="mobile-step-progress" id="mobile-progress">
-  <div class="progress-info">
-    <span class="step-counter" id="step-counter">Paso 1 de {steps.length}</span>
-    <span class="step-title" id="step-title">{steps[0]?.title}</span>
+  <div class="progress-bar-top" id="progress-bar"></div>
+  <div class="footer-content">
+    <div class="step-info">
+      <span class="step-counter" id="step-counter">Paso 1 de {steps.length}</span>
+      <span class="step-separator">·</span>
+      <span class="step-title" id="step-title">{steps[0]?.title}</span>
+    </div>
+    <button class="next-step-btn" id="next-step-btn" aria-label="Siguiente paso">
+      Siguiente →
+    </button>
   </div>
-  <div class="progress-bar-container">
-    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<div class="debug-footer-overlay" id="debug-footer-overlay" style="display: none;">
+  <div style="font-size: 11px; line-height: 1.3; font-family: monospace; color: #fff; background: rgba(0,0,0,0.8); padding: 8px; border-radius: 4px;">
+    <div>innerHeight: <span id="debug-inner-height">-</span></div>
+    <div>visualViewport.height: <span id="debug-vv-height">-</span></div>
+    <div>visualViewport.offsetTop: <span id="debug-vv-offset">-</span></div>
+    <div>footer.top: <span id="debug-footer-top">-</span></div>
+    <div>footer.bottom: <span id="debug-footer-bottom">-</span></div>
   </div>
-  <button class="next-step-btn" id="next-step-btn">
-    Siguiente paso →
-  </button>
 </div>
 
 <script is:inline>
@@ -33,6 +44,38 @@ const { steps } = Astro.props;
     
     if (!progressContainer || !stepCounter || !stepTitle || !progressBar || !nextBtn) return;
     
+    // Check for debug mode
+    const isDebugMode = window.location.search.includes('debugfooter=1');
+    const debugOverlay = document.getElementById('debug-footer-overlay');
+    if (isDebugMode && debugOverlay) {
+      debugOverlay.style.display = 'block';
+    }
+    
+    // Position footer using visualViewport API for iOS Safari toolbar handling
+    function positionFooter() {
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const offsetY = vv.offsetTop + vv.height - progressContainer.offsetHeight;
+        progressContainer.style.transform = `translateY(${offsetY}px)`;
+        
+        // Update debug overlay
+        if (isDebugMode && debugOverlay) {
+          document.getElementById('debug-inner-height').textContent = window.innerHeight;
+          document.getElementById('debug-vv-height').textContent = Math.round(vv.height);
+          document.getElementById('debug-vv-offset').textContent = Math.round(vv.offsetTop);
+          const footerRect = progressContainer.getBoundingClientRect();
+          document.getElementById('debug-footer-top').textContent = Math.round(footerRect.top);
+          document.getElementById('debug-footer-bottom').textContent = Math.round(footerRect.bottom);
+        }
+      }
+    }
+    
+    // Listen to visualViewport changes (iOS toolbar collapse/expand)
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', positionFooter);
+      window.visualViewport.addEventListener('scroll', positionFooter);
+    }
+    
     // Wait for the step numbering script to run first
     setTimeout(() => {
       // Find all H2 headings in the content that have data-step attribute (numbered steps)
@@ -43,7 +86,6 @@ const { steps } = Astro.props;
       const totalSteps = contentHeadings.length;
       let currentStep = 1;
       let scrollTimeout = null;
-      let isScrolling = false;
       let isProgrammaticScroll = false;
       
       // Extract step data
@@ -57,20 +99,20 @@ const { steps } = Astro.props;
         };
       });
       
-      // Show footer from the start
+      // Show footer from the start and position it
       progressContainer.classList.add('visible');
+      positionFooter();
       
       function hideWhileScrolling() {
         if (!isProgrammaticScroll) {
           progressContainer.classList.add('scrolling');
         }
-        isScrolling = true;
       }
       
       function showAfterScrollStop() {
         progressContainer.classList.remove('scrolling');
-        isScrolling = false;
-        // Update step when footer reappears
+        // Reposition when footer reappears
+        positionFooter();
         updateProgress();
       }
       
@@ -83,7 +125,6 @@ const { steps } = Astro.props;
         
         steps.forEach((step, index) => {
           const rect = step.element.getBoundingClientRect();
-          // Step becomes active when it crosses the 40% threshold
           if (rect.top <= triggerPoint) {
             newCurrentStep = index + 1;
           }
@@ -112,27 +153,23 @@ const { steps } = Astro.props;
         const progress = (currentStep / totalSteps) * 100;
         if (progressBar) progressBar.style.width = `${progress}%`;
         
-        // Update next button
+        // Update next button visibility
         if (nextBtn) {
-          if (currentStep < totalSteps) {
-            nextBtn.textContent = 'Siguiente paso →';
-            nextBtn.style.display = 'block';
-          } else {
+          if (currentStep >= totalSteps) {
             nextBtn.style.display = 'none';
+          } else {
+            nextBtn.style.display = 'flex';
           }
         }
       }
       
       function handleScroll() {
-        // Hide while scrolling
         hideWhileScrolling();
         
-        // Clear existing timeout
         if (scrollTimeout) {
           clearTimeout(scrollTimeout);
         }
         
-        // Show and update after scroll stops (300ms debounce)
         scrollTimeout = setTimeout(() => {
           showAfterScrollStop();
           isProgrammaticScroll = false;
@@ -169,40 +206,52 @@ const { steps } = Astro.props;
     .mobile-step-progress {
       display: block;
       position: fixed;
-      bottom: 0;
+      top: 0;
       left: 0;
       right: 0;
-      height: auto;
       background: var(--white);
       border-top: 1px solid var(--hairline);
-      padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom, 12px));
+      padding-bottom: env(safe-area-inset-bottom, 12px);
       z-index: 9999;
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       opacity: 0;
-      transform: translateY(100%);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease;
       pointer-events: none;
       will-change: transform, opacity;
     }
     
     .mobile-step-progress.visible {
       opacity: 1;
-      transform: none;
       pointer-events: auto;
     }
     
     .mobile-step-progress.visible.scrolling {
       opacity: 0;
-      transform: translateY(100%);
       pointer-events: none;
     }
   }
   
-  .progress-info {
+  .progress-bar-top {
+    height: 3px;
+    background: var(--blue);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  
+  .footer-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  
+  .step-info {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    overflow: hidden;
+    min-width: 0;
   }
   
   .step-counter {
@@ -210,12 +259,12 @@ const { steps } = Astro.props;
     font-weight: 600;
     color: var(--ink);
     white-space: nowrap;
+    flex-shrink: 0;
   }
   
-  .step-counter::after {
-    content: '·';
-    margin-left: 0.5rem;
+  .step-separator {
     color: var(--muted);
+    flex-shrink: 0;
   }
   
   .step-title {
@@ -226,49 +275,39 @@ const { steps } = Astro.props;
     white-space: nowrap;
   }
   
-  .progress-bar-container {
-    width: 100%;
-    height: 3px;
-    background: var(--hairline);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 0.625rem;
-  }
-  
-  .progress-bar {
-    height: 100%;
-    background: var(--blue);
-    border-radius: 2px;
-    transition: width 0.3s ease;
-    width: 0%;
-  }
-  
   .next-step-btn {
-    width: 100%;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    background: var(--ink);
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 1rem;
+    background: var(--blue);
     color: var(--white);
     border: none;
-    border-radius: 8px;
-    font-size: 0.875rem;
+    border-radius: 18px;
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     -webkit-tap-highlight-color: transparent;
   }
   
   .next-step-btn:active {
-    background: var(--blue);
+    background: var(--ink);
+  }
+  
+  .debug-footer-overlay {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 10000;
   }
   
   @media (prefers-reduced-motion: reduce) {
     .mobile-step-progress,
-    .progress-bar,
+    .progress-bar-top,
     .next-step-btn {
       transition: none;
     }
