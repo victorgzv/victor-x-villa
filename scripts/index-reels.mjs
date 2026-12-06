@@ -11,66 +11,96 @@ import { join } from 'path';
 const REELS_DIR = 'src/content/reels';
 const PAGEFIND_DIR = 'dist/_pagefind';
 
+function asString(value) {
+  if (value == null) return '';
+  return String(value).trim();
+}
+
+/**
+ * Truncate by Unicode code point so we never split a surrogate pair.
+ * Pagefind JSON breaks on lone surrogates (e.g. caption.slice(0, 100) mid-emoji).
+ */
+function truncateText(text, maxLength) {
+  if (!text || maxLength <= 0) return '';
+  const chars = [...text];
+  if (chars.length <= maxLength) return text;
+  return chars.slice(0, maxLength).join('');
+}
+
+function normalizeReel(raw) {
+  return {
+    id: asString(raw.id),
+    permalink: asString(raw.permalink),
+    caption: asString(raw.caption),
+    transcript: asString(raw.transcript),
+    timestamp: asString(raw.timestamp),
+    thumbnailPath: asString(raw.thumbnailPath),
+  };
+}
+
 async function indexReels() {
   console.log('🎬 Indexing Instagram reels in Pagefind...');
-  
+
   try {
-    // Check if reels directory exists and has files
     const reelFiles = await readdir(REELS_DIR).catch(() => []);
-    const jsonFiles = reelFiles.filter(f => f.endsWith('.json'));
-    
+    const jsonFiles = reelFiles.filter((f) => f.endsWith('.json'));
+
     if (jsonFiles.length === 0) {
       console.log('ℹ️  No reels to index');
       return;
     }
-    
-    // Create Pagefind index
+
     const { index } = await createIndex({});
-    
-    // Index each reel
+
+    let indexedCount = 0;
+
     for (const file of jsonFiles) {
       const content = await readFile(join(REELS_DIR, file), 'utf-8');
-      const reel = JSON.parse(content);
-      
-      // Create searchable content
-      const searchableContent = [
-        reel.caption || '',
-        reel.transcript || ''
-      ].join(' ').trim();
-      
+      const reel = normalizeReel(JSON.parse(content));
+
+      if (!reel.id) {
+        console.log(`⚠️  Skipping ${file}: missing id`);
+        continue;
+      }
+
+      const searchableContent = [reel.caption, reel.transcript].join(' ').trim();
+
       if (!searchableContent) {
         console.log(`⚠️  Skipping reel ${reel.id}: no searchable content`);
         continue;
       }
-      
-      // Add custom record
+
+      const title = reel.caption
+        ? truncateText(reel.caption, 100)
+        : 'Reel de Instagram';
+
       await index.addCustomRecord({
-        url: reel.permalink,
+        url: reel.permalink || `https://www.instagram.com/reel/${reel.id}/`,
         content: searchableContent,
         language: 'es',
         meta: {
-          title: reel.caption ? reel.caption.slice(0, 100) : 'Reel de Instagram',
-          image: reel.thumbnailPath,
+          title,
+          ...(reel.thumbnailPath ? { image: reel.thumbnailPath } : {}),
         },
         filters: {
-          type: ['reel']
+          type: ['reel'],
         },
       });
-      
+
+      indexedCount += 1;
       console.log(`✅ Indexed reel ${reel.id}`);
     }
-    
-    // Write updated index
+
     const { errors } = await index.writeFiles({
-      outputPath: PAGEFIND_DIR
+      outputPath: PAGEFIND_DIR,
     });
-    
+
     if (errors.length > 0) {
       console.error('❌ Errors writing Pagefind index:', errors);
       process.exit(1);
     }
-    
-    console.log(`✅ Indexed ${jsonFiles.length} reels in Pagefind`);
+
+    console.log(`✅ Indexed ${indexedCount} reels in Pagefind`);
   } catch (error) {
     console.error('❌ Error indexing reels:', error);
     process.exit(1);

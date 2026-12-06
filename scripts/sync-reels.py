@@ -26,6 +26,34 @@ REELS_DIR = Path("src/content/reels")
 THUMBNAILS_DIR = Path("public/reels")
 TEMP_DIR = Path("/tmp/reels")
 
+def normalize_str(value, default: str = "") -> str:
+    """Coerce Instagram API values to trimmed strings (null-safe)."""
+    if value is None:
+        return default
+    if isinstance(value, str):
+        return value.strip()
+    return str(value).strip()
+
+def build_reel_payload(
+    reel: Dict,
+    *,
+    thumbnail_path: str,
+    transcript: str,
+) -> Dict[str, str]:
+    """Shape reel JSON to match src/content.config.ts."""
+    reel_id = normalize_str(reel.get("id"))
+    if not reel_id:
+        raise ValueError("reel missing id")
+
+    return {
+        "id": reel_id,
+        "permalink": normalize_str(reel.get("permalink")),
+        "caption": normalize_str(reel.get("caption")),
+        "transcript": normalize_str(transcript),
+        "timestamp": normalize_str(reel.get("timestamp")),
+        "thumbnailPath": normalize_str(thumbnail_path),
+    }
+
 def get_access_token() -> Optional[str]:
     """Get Instagram access token from environment."""
     token = os.getenv("INSTAGRAM_ACCESS_TOKEN")
@@ -152,7 +180,10 @@ def transcribe_video(video_path: Path) -> str:
 
 def process_reel(reel: Dict, existing_ids: set) -> bool:
     """Process a single reel: download, transcribe, store."""
-    reel_id = reel["id"]
+    reel_id = normalize_str(reel.get("id"))
+    if not reel_id:
+        print("⚠️  Skipping reel with missing id")
+        return False
     
     # Skip if already processed
     if reel_id in existing_ids:
@@ -183,15 +214,11 @@ def process_reel(reel: Dict, existing_ids: set) -> bool:
     # Cleanup video
     video_path.unlink(missing_ok=True)
     
-    # Store as JSON
-    reel_data = {
-        "id": reel_id,
-        "permalink": reel.get("permalink", ""),
-        "caption": reel.get("caption", ""),
-        "transcript": transcript,
-        "timestamp": reel.get("timestamp", ""),
-        "thumbnailPath": thumbnail_path
-    }
+    reel_data = build_reel_payload(
+        reel,
+        thumbnail_path=thumbnail_path,
+        transcript=transcript,
+    )
     
     output_file = REELS_DIR / f"{reel_id}.json"
     with open(output_file, "w", encoding="utf-8") as f:

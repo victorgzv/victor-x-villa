@@ -55,15 +55,20 @@ const guiasCollection = defineCollection({
   }),
 });
 
+/** Instagram API may omit fields or send null; coerce to trimmed strings for the site. */
+const reelText = z
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((value) => (value ?? '').trim());
+
 const reelsCollection = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/reels' }),
   schema: z.object({
-    id: z.string(),
-    permalink: z.string(),
-    caption: z.string(),
-    transcript: z.string(),
-    timestamp: z.string(),
-    thumbnailPath: z.string(),
+    id: z.coerce.string().min(1),
+    permalink: reelText,
+    caption: reelText,
+    transcript: reelText,
+    timestamp: reelText,
+    thumbnailPath: reelText,
   }),
 });
 
