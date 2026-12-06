@@ -172,6 +172,14 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Pagefind also indexes Instagram reel custom records; guides UI must exclude them. */
+export function isGuideSearchResultUrl(url: string, guidesByUrl: Map<string, GuideIndexEntry>): boolean {
+  const key = url.replace(/\/$/, '');
+  if (/instagram\.com\/reel\//i.test(url)) return false;
+  if (!key.startsWith('/guias/')) return false;
+  return guidesByUrl.has(key);
+}
+
 function mergedResultMatchesQuery(result: MergedResult, guide: GuideIndexEntry | undefined, query: string): boolean {
   const parts = [result.title, stripTags(result.excerpt), guide?.description ?? ''].filter(Boolean);
   return parts.some((part) => textMatchesQuery(part, query));
@@ -320,6 +328,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     );
 
     return raw
+      .filter((item) => isGuideSearchResultUrl(item.url, indexByUrl))
       .filter((item) => mergedResultMatchesQuery(item, item.indexed, query))
       .map(({ indexed: _indexed, ...item }) => item)
       .slice(0, 12);
@@ -360,6 +369,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     for (const guide of fuseHits) addGuide(guide);
 
     for (const item of pagefindResults) {
+      if (!isGuideSearchResultUrl(item.url, indexByUrl)) continue;
       if (seen.has(item.url)) continue;
       seen.add(item.url);
       merged.push({
