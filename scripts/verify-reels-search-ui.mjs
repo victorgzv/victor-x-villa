@@ -113,7 +113,14 @@ async function assertArrowsDoNotOverlapCards(page) {
   }
 }
 
-async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = false, shotName, expectArrows, expectMobilePeek }) {
+async function assertQuery(page, query, {
+  expectReelsMin = 1,
+  expectGuides = false,
+  expectGuidesEmpty = false,
+  shotName,
+  expectArrows,
+  expectMobilePeek,
+}) {
   await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
   await page.locator('.guias-search-input').fill(query);
   await page.waitForTimeout(700);
@@ -145,6 +152,9 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
   if (reelCount < expectReelsMin) {
     throw new Error(`${query}: expected >= ${expectReelsMin} reels, got ${reelCount}`);
   }
+  if (expectReelsMin === 0 && reelCount > 0) {
+    throw new Error(`${query}: expected 0 reels, got ${reelCount}`);
+  }
   if (pillCount !== 0) {
     throw new Error(`${query}: expected no Instagram pills on cards, got ${pillCount}`);
   }
@@ -155,7 +165,8 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
     if (instagramInGuides > 0 || emptyVisible) {
       throw new Error(`${query}: expected guide hits`);
     }
-  } else if (!emptyVisible && countText) {
+  }
+  if (expectGuidesEmpty && !emptyVisible && countText) {
     throw new Error(`${query}: expected empty Guías state, got "${countText}"`);
   }
 
@@ -185,7 +196,12 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
   }
 
   if (shotName) {
-    await page.locator('[data-reels-section]').screenshot({ path: join(SHOTS, shotName) });
+    const reelsShot = page.locator('[data-reels-section]');
+    if (await reelsShot.isVisible()) {
+      await reelsShot.screenshot({ path: join(SHOTS, shotName) });
+    } else {
+      await page.locator('.guias-search-panel').screenshot({ path: join(SHOTS, shotName) });
+    }
   }
 
   return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows, peek };
@@ -218,6 +234,58 @@ for (const [viewport, suffix] of [
   await assertQuery(page, 'sandwich', { expectReelsMin: 1, expectGuides: false });
   await assertQuery(page, 'Sukhumvit', { expectReelsMin: 1, expectGuides: false });
   await assertQuery(page, '7-Eleven', { expectReelsMin: 1, expectGuides: false });
+
+  if (suffix === 'desktop') {
+    const cnyQueries = [
+      'Año Nuevo Chino Bangkok',
+      'ano nuevo chino bangkok',
+      'chino bangkok año nuevo',
+      'Año Nuevo Chino en Bangkok',
+    ];
+    const sets = [];
+    for (const q of cnyQueries) {
+      const result = await assertQuery(page, q, {
+        expectReelsMin: 1,
+        expectGuides: false,
+        expectArrows: 'none',
+      });
+      sets.push(
+        await page.locator('.reel-card').evaluateAll((els) =>
+          els.map((el) => el.getAttribute('href')).sort(),
+        ),
+      );
+    }
+    for (let i = 1; i < sets.length; i++) {
+      if (JSON.stringify(sets[i]) !== JSON.stringify(sets[0])) {
+        throw new Error('CNY query variants should return the same reel set');
+      }
+    }
+    await assertQuery(page, 'vacunas', {
+      expectReelsMin: 0,
+      shotName: 'reels-search-vacunas-desktop.png',
+    });
+    const reelsSectionHidden = await page.locator('[data-reels-section]').isHidden();
+    if (!reelsSectionHidden) {
+      const n = await page.locator('.reel-card').count();
+      if (n > 0) throw new Error(`vacunas should return 0 reels, got ${n}`);
+    }
+
+    for (const [q, min, max] of [
+      ['ayutaya', 6, 8],
+      ['visado', 7, 9],
+    ]) {
+      await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
+      await page.locator('.guias-search-input').fill(q);
+      await page.waitForTimeout(700);
+      const countText = (await page.locator('[data-results-count]').textContent())?.trim() ?? '';
+      const match = countText.match(/^(\d+)/);
+      const guideCount = match ? Number(match[1]) : 0;
+      if (guideCount < min || guideCount > max) {
+        throw new Error(`${q}: expected ~${min}-${max} guides, got ${guideCount} ("${countText}")`);
+      }
+    }
+  }
+
   await page.close();
 }
 

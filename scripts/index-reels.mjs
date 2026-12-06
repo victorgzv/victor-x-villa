@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Index Instagram reels in Pagefind as custom records.
- * Run after Pagefind has indexed the site.
+ * @deprecated Use scripts/pagefind-index.mjs (site HTML + reels in one index).
+ * This script overwrote the site index if run alone.
  */
 
 import { createIndex } from 'pagefind';

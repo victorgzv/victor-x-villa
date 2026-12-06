@@ -7,9 +7,10 @@
     "dev:astro": "astro dev",
     "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
-    "build": "node scripts/build-guides-search-index.mjs && astro check && astro build && pagefind --site dist --output-subdir _pagefind && node scripts/index-reels.mjs",
+    "build": "node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

@@ -21,6 +21,7 @@ type PagefindResultData = {
   url: string;
   meta: { title?: string; kind?: string };
   excerpt: string;
+  content?: string;
   filters?: Record<string, string[]>;
 };
 
@@ -34,7 +35,7 @@ type PagefindModule = {
 };
 
 const PAGEFIND_GUIDE_FILTERS: PagefindFilters = {
-  not: { type: 'reel' },
+  type: ['guide'],
 };
 
 export interface GuiasSearchOptions {
@@ -69,6 +70,28 @@ const SLUG_BOOSTS: Record<string, string[]> = {
 
 const FUSE_MAX_SCORE = 0.3;
 
+const SPANISH_STOPWORDS = new Set([
+  'a',
+  'al',
+  'con',
+  'de',
+  'del',
+  'el',
+  'en',
+  'la',
+  'las',
+  'lo',
+  'los',
+  'o',
+  'para',
+  'por',
+  'que',
+  'un',
+  'una',
+  'y',
+  'u',
+]);
+
 function truncateByCodePoints(text: string, maxLength: number): string {
   if (!text || maxLength <= 0) return '';
   const chars = [...text];
@@ -96,10 +119,30 @@ export function expandQueryTypo(query: string): string {
   return q;
 }
 
-export function queryTerms(query: string): string[] {
+export function tokenizeQuery(query: string): string[] {
   return normalize(expandQueryTypo(query))
     .split(/[\s-]+/)
-    .filter((t) => t.length >= 2);
+    .filter(Boolean);
+}
+
+/** Significant tokens: normalized, stopwords removed, length >= 3 (order-independent AND match). */
+export function significantSearchTerms(query: string): string[] {
+  return tokenizeQuery(query).filter((term) => term.length >= 3 && !SPANISH_STOPWORDS.has(term));
+}
+
+export function queryTerms(query: string): string[] {
+  return significantSearchTerms(query);
+}
+
+/** Pagefind query: stopwords stripped, accents normalized — typo expansion is not applied (index text may use alternate spellings). */
+export function pagefindSearchQuery(query: string): string {
+  const terms = normalize(query)
+    .split(/[\s-]+/)
+    .filter((term) => term.length >= 3 && !SPANISH_STOPWORDS.has(term));
+  if (terms.length === 0) {
+    return normalize(query).trim();
+  }
+  return terms.join(' ');
 }
 
 function wordsIn(text: string): string[] {
@@ -122,6 +165,8 @@ export function termMatchesWord(term: string, word: string): boolean {
   if (term.length >= minPrefix && word.startsWith(term)) return true;
   if (word.length >= minPrefix && term.startsWith(word)) return true;
 
+  if (Math.abs(term.length - word.length) > 2) return false;
+
   let shared = 0;
   const limit = Math.min(term.length, word.length);
   while (shared < limit && term[shared] === word[shared]) shared += 1;
@@ -143,32 +188,22 @@ export function termMatchesInText(term: string, text: string): boolean {
 }
 
 export function textMatchesQuery(text: string, query: string): boolean {
-  const terms = queryTerms(query);
+  const terms = significantSearchTerms(query);
   if (terms.length === 0) return false;
   return terms.every((term) => termMatchesInText(term, text));
 }
 
-function guideMetadataText(guide: GuideIndexEntry): string {
+function guideSearchText(guide: GuideIndexEntry): string {
   const slugAsWords = guide.slug.replace(/-/g, ' ');
-  return `${guide.title} ${slugAsWords} ${guide.categoria}`;
+  return `${guide.title} ${guide.description} ${slugAsWords} ${guide.categoria}`;
 }
 
 export function guideMatchesQueryMetadata(guide: GuideIndexEntry, query: string): boolean {
-  return textMatchesQuery(guideMetadataText(guide), query);
+  return textMatchesQuery(guideSearchText(guide), query);
 }
 
-function titleContainsQueryTerms(title: string, query: string): boolean {
-  return textMatchesQuery(title, query);
-}
-
-function needsFuzzyFallback(pagefindResults: MergedResult[], query: string): boolean {
-  if (pagefindResults.length === 0) return true;
-  if (pagefindResults.length < 3) {
-    return !pagefindResults.some((r) => titleContainsQueryTerms(r.title, query));
-  }
-  return !pagefindResults
-    .slice(0, 5)
-    .some((r) => titleContainsQueryTerms(r.title, query));
+export function reelMatchesQuery(reel: ReelEntry, query: string): boolean {
+  return textMatchesQuery(`${reel.caption || ''} ${reel.transcript || ''}`, query);
 }
 
 function escapeHtml(text: string): string {
@@ -273,9 +308,22 @@ export function sanitizeGuideResults(
   return sanitized;
 }
 
-function mergedResultMatchesQuery(result: MergedResult, guide: GuideIndexEntry | undefined, query: string): boolean {
-  const parts = [result.title, stripTags(result.excerpt), guide?.description ?? ''].filter(Boolean);
-  return parts.some((part) => textMatchesQuery(part, query));
+function mergedResultMatchesQuery(
+  result: MergedResult,
+  guide: GuideIndexEntry | undefined,
+  query: string,
+  pagefindContent?: string,
+): boolean {
+  if (!guide) return false;
+  const corpus = [
+    guideSearchText(guide),
+    result.title,
+    stripTags(result.excerpt),
+    pagefindContent ? stripTags(pagefindContent) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return textMatchesQuery(corpus, query);
 }
 
 export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions): void {
@@ -283,6 +331,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   const clearBtn = root.querySelector<HTMLButtonElement>('.guias-search-clear');
   const panel = root.querySelector<HTMLElement>('.guias-search-panel');
   const reelsSection = root.querySelector<HTMLElement>('[data-reels-section]');
+  const reelsCarousel = root.querySelector<HTMLElement>('.reels-carousel');
   const reelsGrid = root.querySelector<HTMLElement>('[data-reels-grid]');
   const reelsPrevBtn = root.querySelector<HTMLButtonElement>('[data-reels-prev]');
   const reelsNextBtn = root.querySelector<HTMLButtonElement>('[data-reels-next]');
@@ -366,12 +415,8 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   function searchReels(query: string): ReelEntry[] {
     if (!options.showReels || !options.reelsData?.length || query.length < 2) return [];
-    const lower = normalize(query);
-    return options.reelsData.filter((reel) => {
-      const caption = normalize(reel.caption || '');
-      const transcript = normalize(reel.transcript || '');
-      return caption.includes(lower) || transcript.includes(lower);
-    });
+    if (significantSearchTerms(query).length === 0) return [];
+    return options.reelsData.filter((reel) => reelMatchesQuery(reel, query));
   }
 
   const REELS_SCROLL_OVERFLOW_EPSILON = 1;
@@ -389,6 +434,8 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     reelsNextBtn.hidden = true;
     reelsPrevBtn.disabled = true;
     reelsNextBtn.disabled = true;
+
+    reelsCarousel?.classList.toggle('reels-carousel--scrollable', canScroll);
 
     if (!canScroll) return;
 
@@ -473,10 +520,11 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   async function fetchPagefindResults(query: string): Promise<MergedResult[]> {
     await ensurePagefind();
     if (!pagefindModule) return [];
-    const response = await pagefindModule.search(query, {
+    const pagefindQuery = pagefindSearchQuery(query);
+    const response = await pagefindModule.search(pagefindQuery, {
       filters: PAGEFIND_GUIDE_FILTERS,
     });
-    const slice = response.results.slice(0, 20);
+    const slice = response.results.slice(0, 80);
     const raw = await Promise.all(slice.map(async (result) => result.data()));
 
     return raw
@@ -484,13 +532,15 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
         const guide = mapPagefindHitToGuide(data, indexByUrl);
         if (!guide) return null;
         const indexed = indexByUrl.get(guideUrlKey(guide.url));
-        return { guide, indexed };
+        return { guide, indexed, data };
       })
       .filter(
-        (item): item is { guide: MergedResult; indexed: GuideIndexEntry } =>
+        (item): item is { guide: MergedResult; indexed: GuideIndexEntry; data: PagefindResultData } =>
           Boolean(item?.guide && item.indexed),
       )
-      .filter((item) => mergedResultMatchesQuery(item.guide, item.indexed, query))
+      .filter((item) =>
+        mergedResultMatchesQuery(item.guide, item.indexed, query, item.data.content),
+      )
       .map((item) => item.guide)
       .slice(0, 12);
   }
@@ -598,12 +648,10 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     wireReelsCarousel();
     scheduleReelsScrollButtonUpdate();
 
-    const expandedQuery = expandQueryTypo(query);
-    const wasTypoExpanded = normalize(expandedQuery) !== normalize(query);
-    const pagefindResults = await fetchPagefindResults(expandedQuery);
-    let results = pagefindResults;
+    const pagefindResults = await fetchPagefindResults(query);
+    let results: MergedResult[];
 
-    if (wasTypoExpanded || needsFuzzyFallback(pagefindResults, expandedQuery)) {
+    if (pagefindResults.length === 0) {
       results = fuzzyFallbackResults(query, pagefindResults);
     } else {
       results = sanitizeGuideResults(
