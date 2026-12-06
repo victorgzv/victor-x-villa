@@ -42,6 +42,10 @@ function startStaticServer() {
   });
 }
 
+function rectsOverlap(a, b) {
+  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+}
+
 async function reelsArrowState(page) {
   const prev = page.locator('[data-reels-prev]');
   const next = page.locator('[data-reels-next]');
@@ -53,7 +57,63 @@ async function reelsArrowState(page) {
   };
 }
 
-async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = false, shotName, expectArrows }) {
+async function trackPeekState(page) {
+  return page.locator('[data-reels-grid]').evaluate((trackEl) => {
+    const trackRect = trackEl.getBoundingClientRect();
+    const cards = [...trackEl.querySelectorAll('.reel-card')];
+    const overflows = trackEl.scrollWidth > trackEl.clientWidth + 1;
+    if (!overflows) {
+      return { overflows: false, hasPartialCard: false };
+    }
+    const hasPartialCard = cards.some((card) => {
+      const r = card.getBoundingClientRect();
+      const inside = r.right > trackRect.left && r.left < trackRect.right;
+      if (!inside) return false;
+      const clipped = r.right > trackRect.right + 1 || r.left < trackRect.left - 1;
+      return clipped;
+    });
+    return { overflows: true, hasPartialCard };
+  });
+}
+
+async function assertArrowsDoNotOverlapCards(page) {
+  const overlaps = await page.evaluate(() => {
+    const trackEl = document.querySelector('[data-reels-grid]');
+    if (!trackEl) return false;
+    const trackRect = trackEl.getBoundingClientRect();
+    const clipToTrack = (rect) => {
+      const left = Math.max(rect.left, trackRect.left);
+      const right = Math.min(rect.right, trackRect.right);
+      const top = Math.max(rect.top, trackRect.top);
+      const bottom = Math.min(rect.bottom, trackRect.bottom);
+      if (right <= left || bottom <= top) return null;
+      return { left, right, top, bottom };
+    };
+    const visibleCards = [...document.querySelectorAll('.reel-card')]
+      .map((el) => clipToTrack(el.getBoundingClientRect()))
+      .filter(Boolean);
+    const arrows = [...document.querySelectorAll('[data-reels-prev], [data-reels-next]')]
+      .filter((el) => !el.hidden)
+      .map((el) => el.getBoundingClientRect());
+    for (const arrow of arrows) {
+      for (const card of visibleCards) {
+        const overlap = !(
+          arrow.right <= card.left ||
+          arrow.left >= card.right ||
+          arrow.bottom <= card.top ||
+          arrow.top >= card.bottom
+        );
+        if (overlap) return true;
+      }
+    }
+    return false;
+  });
+  if (overlaps) {
+    throw new Error('Visible carousel arrows overlap visible reel card bounds');
+  }
+}
+
+async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = false, shotName, expectArrows, expectMobilePeek }) {
   await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
   await page.locator('.guias-search-input').fill(query);
   await page.waitForTimeout(700);
@@ -79,6 +139,8 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
     reelCount > 0
       ? await track.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }))
       : { scrollWidth: 0, clientWidth: 0 };
+
+  const peek = await trackPeekState(page);
 
   if (reelCount < expectReelsMin) {
     throw new Error(`${query}: expected >= ${expectReelsMin} reels, got ${reelCount}`);
@@ -110,13 +172,23 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
     if (!arrows.nextVisible) {
       throw new Error(`${query}: next should be visible when track overflows`);
     }
+    await assertArrowsDoNotOverlapCards(page);
+  }
+  if (expectArrows === 'hidden-mobile') {
+    if (arrows.prevVisible || arrows.nextVisible) {
+      throw new Error(`${query}: mobile must not show carousel arrows`);
+    }
+  }
+
+  if (expectMobilePeek && peek.overflows && !peek.hasPartialCard) {
+    throw new Error(`${query}: expected a partially clipped card for swipe affordance`);
   }
 
   if (shotName) {
-    await page.locator('.guias-search-panel').screenshot({ path: join(SHOTS, shotName) });
+    await page.locator('[data-reels-section]').screenshot({ path: join(SHOTS, shotName) });
   }
 
-  return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows };
+  return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows, peek };
 }
 
 mkdirSync(SHOTS, { recursive: true });
@@ -124,18 +196,16 @@ const server = await startStaticServer();
 const browser = await chromium.launch();
 
 for (const [viewport, suffix] of [
-  [{ width: 390, height: 844 }, 'mobile'],
   [{ width: 1024, height: 768 }, '1024'],
   [{ width: 1280, height: 800 }, 'desktop'],
 ]) {
   const page = await browser.newPage({ viewport });
-  const bangkokOpts = {
+  const bangkok = await assertQuery(page, 'Bangkok', {
     expectReelsMin: 5,
     expectGuides: false,
     shotName: suffix === 'desktop' ? 'reels-search-bangkok-desktop.png' : null,
     expectArrows: suffix === 'desktop' ? 'next-only-at-start' : undefined,
-  };
-  const bangkok = await assertQuery(page, 'Bangkok', bangkokOpts);
+  });
   if (bangkok.scrollInfo.scrollWidth <= bangkok.scrollInfo.clientWidth + 1) {
     throw new Error(`Bangkok @ ${suffix}: track should scroll (${JSON.stringify(bangkok.scrollInfo)})`);
   }
@@ -148,6 +218,27 @@ for (const [viewport, suffix] of [
   await assertQuery(page, 'sandwich', { expectReelsMin: 1, expectGuides: false });
   await assertQuery(page, 'Sukhumvit', { expectReelsMin: 1, expectGuides: false });
   await assertQuery(page, '7-Eleven', { expectReelsMin: 1, expectGuides: false });
+  await page.close();
+}
+
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const bangkokMobile = await assertQuery(page, 'Bangkok', {
+    expectReelsMin: 5,
+    expectGuides: false,
+    shotName: 'reels-search-bangkok-mobile.png',
+    expectArrows: 'hidden-mobile',
+    expectMobilePeek: true,
+  });
+  if (!bangkokMobile.peek.overflows) {
+    throw new Error('Bangkok mobile: track should overflow for peek affordance');
+  }
+  await assertQuery(page, 'sandwich', {
+    expectReelsMin: 1,
+    expectGuides: false,
+    shotName: 'reels-search-sandwich-mobile.png',
+    expectArrows: 'hidden-mobile',
+  });
   await page.close();
 }
 

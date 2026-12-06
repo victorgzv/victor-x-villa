@@ -113,7 +113,9 @@ const showReelsJson = showReels ? 'true' : 'false';
               <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </button>
-          <div class="reels-track" data-reels-grid role="list"></div>
+          <div class="reels-track-shell">
+            <div class="reels-track" data-reels-grid role="list"></div>
+          </div>
           <button
             type="button"
             class="reels-scroll-btn reels-scroll-next"
@@ -384,19 +386,58 @@ const showReelsJson = showReels ? 'true' : 'false';
 
   .reels-results {
     margin-bottom: 2.5rem;
+    --reels-page-gutter: 1rem;
+  }
+
+  @media (max-width: 374px) {
+    .reels-results {
+      --reels-page-gutter: 0.75rem;
+    }
   }
 
   .reels-carousel {
-    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .reels-carousel {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+      align-items: center;
+      column-gap: 1rem;
+    }
+
+    .reels-scroll-prev {
+      grid-column: 1;
+    }
+
+    .reels-track-shell {
+      grid-column: 2;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .reels-scroll-next {
+      grid-column: 3;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .reels-results {
+      width: calc(100% + var(--reels-page-gutter));
+      margin-right: calc(-1 * var(--reels-page-gutter));
+    }
   }
 
   .reels-scroll-btn {
     display: none !important;
-    position: absolute;
-    top: 38%;
+    position: static;
     z-index: 2;
-    width: 40px;
-    height: 40px;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--hairline);
@@ -406,6 +447,7 @@ const showReelsJson = showReels ? 'true' : 'false';
     box-shadow: 0 4px 12px rgba(26, 25, 25, 0.1);
     cursor: pointer;
     transition: background 0.2s var(--transition-ease), color 0.2s var(--transition-ease);
+    justify-self: center;
   }
 
   .reels-scroll-btn:hover {
@@ -418,17 +460,15 @@ const showReelsJson = showReels ? 'true' : 'false';
     outline-offset: 2px;
   }
 
-  .reels-scroll-prev {
-    left: -0.25rem;
-  }
-
-  .reels-scroll-next {
-    right: -0.25rem;
-  }
-
   @media (min-width: 768px) {
     .reels-scroll-btn:not([hidden]) {
       display: flex !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .reels-scroll-btn {
+      display: none !important;
     }
   }
 
@@ -438,8 +478,14 @@ const showReelsJson = showReels ? 'true' : 'false';
     pointer-events: none;
   }
 
+  .reels-track-shell {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .reels-track {
     min-width: 0;
+    max-width: 100%;
   }
 
   .guias-search :global(.reels-track) {
@@ -453,13 +499,28 @@ const showReelsJson = showReels ? 'true' : 'false';
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0.25rem;
+    scroll-padding-inline-start: var(--reels-page-gutter, 1rem);
+    scroll-padding-inline-end: 0;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--hairline) transparent;
-    padding: 0.25rem 0.25rem 0.75rem;
-    margin: 0 -0.25rem;
+    padding: 0.25rem 0 0.75rem;
+    margin: 0;
     grid-template-columns: unset !important;
+  }
+
+  @media (max-width: 767px) {
+    .guias-search :global(.reels-track) {
+      scroll-padding-inline-start: var(--reels-page-gutter, 1rem);
+      padding-inline-start: 0;
+      padding-inline-end: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .guias-search :global(.reels-track) {
+      scroll-padding-inline-start: 0.25rem;
+    }
   }
 
   .guias-search :global(.reels-track::-webkit-scrollbar) {
@@ -473,9 +534,9 @@ const showReelsJson = showReels ? 'true' : 'false';
 
   .guias-search :global(a.reel-card) {
     flex: 0 0 auto;
-    width: 160px;
-    min-width: 160px;
-    max-width: 160px;
+    width: 43vw;
+    min-width: 43vw;
+    max-width: 43vw;
   }
 
   @media (min-width: 768px) {
