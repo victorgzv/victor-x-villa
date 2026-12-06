@@ -145,8 +145,8 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
   if (reelCount < expectReelsMin) {
     throw new Error(`${query}: expected >= ${expectReelsMin} reels, got ${reelCount}`);
   }
-  if (pillCount !== reelCount) {
-    throw new Error(`${query}: expected ${reelCount} Instagram pills, got ${pillCount}`);
+  if (pillCount !== 0) {
+    throw new Error(`${query}: expected no Instagram pills on cards, got ${pillCount}`);
   }
   if (instagramInGuides > 0) {
     throw new Error(`${query}: ${instagramInGuides} instagram links in Guías section`);
