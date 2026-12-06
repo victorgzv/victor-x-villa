@@ -30,6 +30,6 @@ Thumbs.db
 *.swo
 *~
 
-# Temporary files
-screenshots/
+# Temporary files (keep committed assets under docs/screenshots/)
+/screenshots/
 take-screenshots.mjs

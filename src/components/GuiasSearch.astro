@@ -84,8 +84,48 @@ const showReelsJson = showReels ? 'true' : 'false';
   <div class="guias-search-panel" hidden>
     {showReels && (
       <div class="reels-results" data-reels-section hidden>
-        <h2 class="guias-search-section-title">Reels</h2>
-        <div class="reels-grid" data-reels-grid></div>
+        <h2 class="guias-search-section-title reels-section-title">
+          <span>Reels</span>
+          <span class="reels-title-instagram" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ig-search-title" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FD5949"></stop>
+                  <stop offset="0.5" stop-color="#D6249F"></stop>
+                  <stop offset="1" stop-color="#285AEB"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="20" height="20" rx="6" stroke="url(#ig-search-title)" stroke-width="2"></rect>
+              <circle cx="12" cy="12" r="4.25" stroke="url(#ig-search-title)" stroke-width="2"></circle>
+              <circle cx="17.25" cy="6.75" r="1.1" fill="url(#ig-search-title)"></circle>
+            </svg>
+          </span>
+        </h2>
+        <div class="reels-carousel">
+          <button
+            type="button"
+            class="reels-scroll-btn reels-scroll-prev"
+            data-reels-prev
+            aria-label="Ver reels anteriores"
+            hidden
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <div class="reels-track" data-reels-grid role="list"></div>
+          <button
+            type="button"
+            class="reels-scroll-btn reels-scroll-next"
+            data-reels-next
+            aria-label="Ver más reels"
+            hidden
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     )}
 
@@ -219,6 +259,25 @@ const showReelsJson = showReels ? 'true' : 'false';
 
   .guias-search-panel {
     margin-top: 2rem;
+    padding-bottom: 5rem;
+  }
+
+  @media (min-width: 768px) {
+    .guias-search-panel {
+      padding-bottom: 6rem;
+    }
+  }
+
+  .reels-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .reels-title-instagram {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
   }
 
   .guias-search-section-title {
@@ -327,30 +386,107 @@ const showReelsJson = showReels ? 'true' : 'false';
     margin-bottom: 2.5rem;
   }
 
-  .reels-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 1rem;
+  .reels-carousel {
+    position: relative;
+  }
+
+  .reels-scroll-btn {
+    display: none;
+    position: absolute;
+    top: 38%;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 4px 12px rgba(26, 25, 25, 0.1);
+    cursor: pointer;
+    transition: background 0.2s var(--transition-ease), color 0.2s var(--transition-ease);
+  }
+
+  .reels-scroll-btn:hover {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .reels-scroll-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .reels-scroll-prev {
+    left: -0.25rem;
+  }
+
+  .reels-scroll-next {
+    right: -0.25rem;
   }
 
   @media (min-width: 768px) {
-    .reels-grid {
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 1.5rem;
+    .reels-scroll-btn {
+      display: flex;
     }
   }
 
+  .reels-track {
+    min-width: 0;
+  }
+
+  .guias-search :global(.reels-track) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.875rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline) transparent;
+    padding: 0.25rem 0.25rem 0.75rem;
+    margin: 0 -0.25rem;
+  }
+
+  .guias-search :global(.reels-track::-webkit-scrollbar) {
+    height: 4px;
+  }
+
+  .guias-search :global(.reels-track::-webkit-scrollbar-thumb) {
+    background: var(--hairline);
+    border-radius: 999px;
+  }
+
   .guias-search :global(a.reel-card) {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.2s var(--transition-ease);
+    transition: transform 0.2s var(--transition-ease), box-shadow 0.2s var(--transition-ease);
+    border-radius: var(--radius-sm);
   }
 
-  .guias-search :global(a.reel-card:hover) {
-    transform: translateY(-4px);
+  @media (min-width: 768px) {
+    .guias-search :global(a.reel-card) {
+      flex-basis: 156px;
+    }
+  }
+
+  .guias-search :global(a.reel-card:hover),
+  .guias-search :global(a.reel-card:focus-visible) {
+    transform: translateY(-2px);
+  }
+
+  .guias-search :global(a.reel-card:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
   }
 
   .guias-search :global(.reel-thumbnail) {
@@ -359,13 +495,40 @@ const showReelsJson = showReels ? 'true' : 'false';
     aspect-ratio: 9 / 16;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    background: var(--hairline);
+    background: linear-gradient(145deg, #1a1919 0%, #3d3a3a 100%);
+    box-shadow: 0 2px 8px rgba(26, 25, 25, 0.12);
   }
 
   .guias-search :global(.reel-thumbnail img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+  }
+
+  .guias-search :global(.reel-instagram-badge) {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.45rem 0.2rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(6px);
+  }
+
+  .guias-search :global(.reel-instagram-badge .instagram-icon) {
+    flex-shrink: 0;
+    display: block;
   }
 
   .guias-search :global(.reel-play-icon) {
@@ -373,26 +536,39 @@ const showReelsJson = showReels ? 'true' : 'false';
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 48px;
-    height: 48px;
-    background: rgba(0, 0, 0, 0.6);
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 1.25rem;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
     backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    pointer-events: none;
   }
 
   .guias-search :global(.reel-caption) {
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 0.75rem;
+    line-height: 1.35;
     color: var(--ink);
+    margin: 0;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     text-decoration: none;
+    white-space: normal;
+  }
+
+  @media (min-width: 768px) {
+    .guias-search :global(.reel-caption) {
+      font-size: 0.8125rem;
+    }
+  }
+
+  .guides-search-results {
+    margin-top: 0.5rem;
   }
 </style>
