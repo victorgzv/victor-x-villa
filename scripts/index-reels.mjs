@@ -80,6 +80,7 @@ async function indexReels() {
         language: 'es',
         meta: {
           title,
+          kind: 'reel',
           ...(reel.thumbnailPath ? { image: reel.thumbnailPath } : {}),
         },
         filters: {

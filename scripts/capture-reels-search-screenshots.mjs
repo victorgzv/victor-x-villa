@@ -55,6 +55,7 @@ async function capture(viewport, filename) {
 mkdirSync(OUT_DIR, { recursive: true });
 const server = await startStaticServer();
 await capture({ width: 390, height: 844 }, 'reels-search-mobile.png');
+await capture({ width: 1024, height: 768 }, 'reels-search-desktop-1024.png');
 await capture({ width: 1280, height: 800 }, 'reels-search-desktop.png');
 server.close();
 console.log('✅ Screenshots saved to docs/screenshots/');

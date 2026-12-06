@@ -1,10 +1,14 @@
 declare module '/_pagefind/pagefind.js' {
-  export function search(query: string): Promise<{
+  export function search(
+    query: string,
+    options?: { filters?: Record<string, unknown> },
+  ): Promise<{
     results: Array<{
       data: () => Promise<{
         url: string;
-        meta: { title?: string };
+        meta: { title?: string; kind?: string };
         excerpt: string;
+        filters?: Record<string, string[]>;
       }>;
     }>;
   }>;

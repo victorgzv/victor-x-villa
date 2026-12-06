@@ -15,10 +15,26 @@ export interface ReelEntry {
   thumbnailPath: string;
 }
 
+type PagefindFilters = Record<string, unknown>;
+
+type PagefindResultData = {
+  url: string;
+  meta: { title?: string; kind?: string };
+  excerpt: string;
+  filters?: Record<string, string[]>;
+};
+
 type PagefindModule = {
-  search: (query: string) => Promise<{
-    results: Array<{ data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }>;
+  search: (
+    query: string,
+    options?: { filters?: PagefindFilters },
+  ) => Promise<{
+    results: Array<{ data: () => Promise<PagefindResultData> }>;
   }>;
+};
+
+const PAGEFIND_GUIDE_FILTERS: PagefindFilters = {
+  not: { type: 'reel' },
 };
 
 export interface GuiasSearchOptions {
@@ -193,12 +209,82 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** Pagefind also indexes Instagram reel custom records; guides UI must exclude them. */
+/** Instagram reel permalinks and other off-site hits must never appear as guides. */
+export function isReelOrOffsiteUrl(url: string): boolean {
+  const value = url.trim();
+  if (!value) return true;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const { hostname, pathname } = new URL(value);
+      if (/instagram\.com$/i.test(hostname) || /instagram\.com$/i.test(hostname.replace(/^www\./i, ''))) {
+        return true;
+      }
+      if (/\/reels?\//i.test(pathname)) return true;
+      return false;
+    } catch {
+      return /instagram\.com/i.test(value);
+    }
+  }
+  return /instagram\.com/i.test(value) || /^\/reels?\//i.test(value);
+}
+
+export function guideUrlKey(url: string): string {
+  return url.trim().replace(/\/$/, '');
+}
+
+/** Only on-site guía URLs present in the embedded guides index are valid. */
 export function isGuideSearchResultUrl(url: string, guidesByUrl: Map<string, GuideIndexEntry>): boolean {
-  const key = url.replace(/\/$/, '');
-  if (/instagram\.com\/reel\//i.test(url)) return false;
+  if (isReelOrOffsiteUrl(url)) return false;
+  const key = guideUrlKey(url);
   if (!key.startsWith('/guias/')) return false;
   return guidesByUrl.has(key);
+}
+
+function isReelPagefindRecord(data: PagefindResultData): boolean {
+  if (data.meta?.kind === 'reel') return true;
+  const types = data.filters?.type ?? [];
+  if (types.some((t) => t.toLowerCase() === 'reel')) return true;
+  return isReelOrOffsiteUrl(data.url);
+}
+
+function mapPagefindHitToGuide(
+  data: PagefindResultData,
+  guidesByUrl: Map<string, GuideIndexEntry>,
+): MergedResult | null {
+  if (isReelPagefindRecord(data)) return null;
+  const key = guideUrlKey(data.url);
+  const guide = guidesByUrl.get(key);
+  if (!guide) return null;
+  return {
+    url: guide.url,
+    title: guide.title,
+    excerpt: data.excerpt,
+    categoria: guide.categoria,
+  };
+}
+
+export function sanitizeGuideResults(
+  results: MergedResult[],
+  guidesByUrl: Map<string, GuideIndexEntry>,
+): MergedResult[] {
+  const seen = new Set<string>();
+  const sanitized: MergedResult[] = [];
+
+  for (const result of results) {
+    if (isReelOrOffsiteUrl(result.url)) continue;
+    const key = guideUrlKey(result.url);
+    const guide = guidesByUrl.get(key);
+    if (!guide || seen.has(guide.url)) continue;
+    seen.add(guide.url);
+    sanitized.push({
+      url: guide.url,
+      title: guide.title,
+      excerpt: result.excerpt,
+      categoria: guide.categoria,
+    });
+  }
+
+  return sanitized;
 }
 
 function mergedResultMatchesQuery(result: MergedResult, guide: GuideIndexEntry | undefined, query: string): boolean {
@@ -320,13 +406,11 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     if (reelsGrid.dataset.carouselWired === 'true') return;
     reelsGrid.dataset.carouselWired = 'true';
 
-    const scrollStep = () => Math.max(156, Math.round(reelsGrid.clientWidth * 0.8));
-
     reelsPrevBtn.addEventListener('click', () => {
-      reelsGrid.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+      reelsGrid.scrollBy({ left: -reelsGrid.clientWidth, behavior: 'smooth' });
     });
     reelsNextBtn.addEventListener('click', () => {
-      reelsGrid.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+      reelsGrid.scrollBy({ left: reelsGrid.clientWidth, behavior: 'smooth' });
     });
     reelsGrid.addEventListener('scroll', () => updateReelsScrollButtons(), { passive: true });
     window.addEventListener('resize', () => updateReelsScrollButtons());
@@ -371,28 +455,25 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   async function fetchPagefindResults(query: string): Promise<MergedResult[]> {
     await ensurePagefind();
     if (!pagefindModule) return [];
-    const response = await pagefindModule.search(query);
+    const response = await pagefindModule.search(query, {
+      filters: PAGEFIND_GUIDE_FILTERS,
+    });
     const slice = response.results.slice(0, 20);
-    const raw = await Promise.all(
-      slice.map(async (result) => {
-        const data = await result.data();
-        const urlKey = data.url.replace(/\/$/, '');
-        const url = `${urlKey}/`;
-        const indexed = indexByUrl.get(urlKey);
-        return {
-          url,
-          title: data.meta.title || indexed?.title || stripTags(data.excerpt).slice(0, 80),
-          excerpt: data.excerpt,
-          categoria: indexed?.categoria || '',
-          indexed,
-        };
-      }),
-    );
+    const raw = await Promise.all(slice.map(async (result) => result.data()));
 
     return raw
-      .filter((item) => isGuideSearchResultUrl(item.url, indexByUrl))
-      .filter((item) => mergedResultMatchesQuery(item, item.indexed, query))
-      .map(({ indexed: _indexed, ...item }) => item)
+      .map((data) => {
+        const guide = mapPagefindHitToGuide(data, indexByUrl);
+        if (!guide) return null;
+        const indexed = indexByUrl.get(guideUrlKey(guide.url));
+        return { guide, indexed };
+      })
+      .filter(
+        (item): item is { guide: MergedResult; indexed: GuideIndexEntry } =>
+          Boolean(item?.guide && item.indexed),
+      )
+      .filter((item) => mergedResultMatchesQuery(item.guide, item.indexed, query))
+      .map((item) => item.guide)
       .slice(0, 12);
   }
 
@@ -431,16 +512,20 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     for (const guide of fuseHits) addGuide(guide);
 
     for (const item of pagefindResults) {
-      if (!isGuideSearchResultUrl(item.url, indexByUrl)) continue;
-      if (seen.has(item.url)) continue;
-      seen.add(item.url);
+      const key = guideUrlKey(item.url);
+      const guide = indexByUrl.get(key);
+      if (!guide || isReelOrOffsiteUrl(item.url)) continue;
+      if (seen.has(guide.url)) continue;
+      seen.add(guide.url);
       merged.push({
-        ...item,
+        url: guide.url,
+        title: guide.title,
         excerpt: highlightPlain(stripTags(item.excerpt), query),
+        categoria: guide.categoria,
       });
     }
 
-    return merged.slice(0, 12);
+    return sanitizeGuideResults(merged, indexByUrl).slice(0, 12);
   }
 
   function renderGuideResults(results: MergedResult[], query: string): void {
@@ -503,13 +588,16 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     if (wasTypoExpanded || needsFuzzyFallback(pagefindResults, expandedQuery)) {
       results = fuzzyFallbackResults(query, pagefindResults);
     } else {
-      results = pagefindResults.slice(0, 12).map((item) => ({
-        ...item,
-        excerpt: highlightPlain(stripTags(item.excerpt), query),
-      }));
+      results = sanitizeGuideResults(
+        pagefindResults.slice(0, 12).map((item) => ({
+          ...item,
+          excerpt: highlightPlain(stripTags(item.excerpt), query),
+        })),
+        indexByUrl,
+      );
     }
 
-    renderGuideResults(results, query);
+    renderGuideResults(sanitizeGuideResults(results, indexByUrl), query);
   }
 
   searchClearBtn.addEventListener('click', () => {
