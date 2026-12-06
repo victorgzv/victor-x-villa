@@ -388,17 +388,43 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     });
   }
 
+  const REELS_SCROLL_OVERFLOW_EPSILON = 1;
+
+  function reelsTrackOverflows(): boolean {
+    if (!reelsGrid) return false;
+    return reelsGrid.scrollWidth > reelsGrid.clientWidth + REELS_SCROLL_OVERFLOW_EPSILON;
+  }
+
   function updateReelsScrollButtons(): void {
     if (!reelsGrid || !reelsPrevBtn || !reelsNextBtn) return;
-    const canScroll = reelsGrid.scrollWidth > reelsGrid.clientWidth + 4;
-    if (!canScroll) {
-      reelsPrevBtn.hidden = true;
-      reelsNextBtn.hidden = true;
-      return;
+
+    const canScroll = reelsTrackOverflows();
+    reelsPrevBtn.hidden = true;
+    reelsNextBtn.hidden = true;
+    reelsPrevBtn.disabled = true;
+    reelsNextBtn.disabled = true;
+
+    if (!canScroll) return;
+
+    const atStart = reelsGrid.scrollLeft <= REELS_SCROLL_OVERFLOW_EPSILON;
+    const atEnd =
+      reelsGrid.scrollLeft + reelsGrid.clientWidth >=
+      reelsGrid.scrollWidth - REELS_SCROLL_OVERFLOW_EPSILON;
+
+    if (!atStart) {
+      reelsPrevBtn.hidden = false;
+      reelsPrevBtn.disabled = false;
     }
-    reelsPrevBtn.hidden = reelsGrid.scrollLeft <= 4;
-    reelsNextBtn.hidden =
-      reelsGrid.scrollLeft + reelsGrid.clientWidth >= reelsGrid.scrollWidth - 4;
+    if (!atEnd) {
+      reelsNextBtn.hidden = false;
+      reelsNextBtn.disabled = false;
+    }
+  }
+
+  function scheduleReelsScrollButtonUpdate(): void {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => updateReelsScrollButtons());
+    });
   }
 
   function wireReelsCarousel(): void {
@@ -407,13 +433,20 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     reelsGrid.dataset.carouselWired = 'true';
 
     reelsPrevBtn.addEventListener('click', () => {
+      if (reelsPrevBtn.disabled) return;
       reelsGrid.scrollBy({ left: -reelsGrid.clientWidth, behavior: 'smooth' });
     });
     reelsNextBtn.addEventListener('click', () => {
+      if (reelsNextBtn.disabled) return;
       reelsGrid.scrollBy({ left: reelsGrid.clientWidth, behavior: 'smooth' });
     });
     reelsGrid.addEventListener('scroll', () => updateReelsScrollButtons(), { passive: true });
-    window.addEventListener('resize', () => updateReelsScrollButtons());
+    window.addEventListener('resize', () => scheduleReelsScrollButtonUpdate());
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const resizeObserver = new ResizeObserver(() => scheduleReelsScrollButtonUpdate());
+      resizeObserver.observe(reelsGrid);
+    }
   }
 
   function renderReels(reels: ReelEntry[]): void {
@@ -421,7 +454,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     if (!options.showReels || reels.length === 0) {
       reelsSection.hidden = true;
       reelsGrid.innerHTML = '';
-      updateReelsScrollButtons();
+      scheduleReelsScrollButtonUpdate();
       return;
     }
     reelsSection.hidden = false;
@@ -450,6 +483,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
         `;
       })
       .join('');
+    scheduleReelsScrollButtonUpdate();
   }
 
   async function fetchPagefindResults(query: string): Promise<MergedResult[]> {
@@ -578,7 +612,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     const matchingReels = searchReels(query);
     renderReels(matchingReels);
     wireReelsCarousel();
-    requestAnimationFrame(() => updateReelsScrollButtons());
+    scheduleReelsScrollButtonUpdate();
 
     const expandedQuery = expandQueryTypo(query);
     const wasTypoExpanded = normalize(expandedQuery) !== normalize(query);

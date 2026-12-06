@@ -391,7 +391,7 @@ const showReelsJson = showReels ? 'true' : 'false';
   }
 
   .reels-scroll-btn {
-    display: none;
+    display: none !important;
     position: absolute;
     top: 38%;
     z-index: 2;
@@ -427,9 +427,15 @@ const showReelsJson = showReels ? 'true' : 'false';
   }
 
   @media (min-width: 768px) {
-    .reels-scroll-btn {
-      display: flex;
+    .reels-scroll-btn:not([hidden]) {
+      display: flex !important;
     }
+  }
+
+  .reels-scroll-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
   }
 
   .reels-track {

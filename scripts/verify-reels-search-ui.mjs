@@ -42,7 +42,18 @@ function startStaticServer() {
   });
 }
 
-async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = false, shotName }) {
+async function reelsArrowState(page) {
+  const prev = page.locator('[data-reels-prev]');
+  const next = page.locator('[data-reels-next]');
+  return {
+    prevVisible: await prev.isVisible(),
+    nextVisible: await next.isVisible(),
+    prevHidden: await prev.evaluate((el) => el.hidden),
+    nextHidden: await next.evaluate((el) => el.hidden),
+  };
+}
+
+async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = false, shotName, expectArrows }) {
   await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
   await page.locator('.guias-search-input').fill(query);
   await page.waitForTimeout(700);
@@ -86,11 +97,26 @@ async function assertQuery(page, query, { expectReelsMin = 1, expectGuides = fal
     throw new Error(`${query}: expected empty Guías state, got "${countText}"`);
   }
 
+  const arrows = await reelsArrowState(page);
+  if (expectArrows === 'none') {
+    if (arrows.prevVisible || arrows.nextVisible) {
+      throw new Error(`${query}: expected no visible arrows, got ${JSON.stringify(arrows)}`);
+    }
+  }
+  if (expectArrows === 'next-only-at-start') {
+    if (arrows.prevVisible) {
+      throw new Error(`${query}: prev should be hidden at scroll start`);
+    }
+    if (!arrows.nextVisible) {
+      throw new Error(`${query}: next should be visible when track overflows`);
+    }
+  }
+
   if (shotName) {
     await page.locator('.guias-search-panel').screenshot({ path: join(SHOTS, shotName) });
   }
 
-  return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible };
+  return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows };
 }
 
 mkdirSync(SHOTS, { recursive: true });
@@ -103,18 +129,21 @@ for (const [viewport, suffix] of [
   [{ width: 1280, height: 800 }, 'desktop'],
 ]) {
   const page = await browser.newPage({ viewport });
-  const bangkok = await assertQuery(page, 'Bangkok', {
+  const bangkokOpts = {
     expectReelsMin: 5,
     expectGuides: false,
     shotName: suffix === 'desktop' ? 'reels-search-bangkok-desktop.png' : null,
-  });
-  if (bangkok.scrollInfo.scrollWidth <= bangkok.scrollInfo.clientWidth) {
+    expectArrows: suffix === 'desktop' ? 'next-only-at-start' : undefined,
+  };
+  const bangkok = await assertQuery(page, 'Bangkok', bangkokOpts);
+  if (bangkok.scrollInfo.scrollWidth <= bangkok.scrollInfo.clientWidth + 1) {
     throw new Error(`Bangkok @ ${suffix}: track should scroll (${JSON.stringify(bangkok.scrollInfo)})`);
   }
   await assertQuery(page, 'SANDWICH', {
     expectReelsMin: 1,
     expectGuides: false,
     shotName: suffix === 'desktop' ? 'reels-search-sandwich-desktop.png' : null,
+    expectArrows: suffix === 'desktop' ? 'none' : undefined,
   });
   await assertQuery(page, 'sandwich', { expectReelsMin: 1, expectGuides: false });
   await assertQuery(page, 'Sukhumvit', { expectReelsMin: 1, expectGuides: false });
