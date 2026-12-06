@@ -35,7 +35,7 @@ interface MergedResult {
   categoria: string;
 }
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -51,12 +51,14 @@ const SLUG_BOOSTS: Record<string, string[]> = {
   kohlanta: ['guia-koh-lanta'],
 };
 
+const FUSE_MAX_SCORE = 0.3;
+
 function boostedSlugsForQuery(query: string): string[] {
   const compact = normalize(query).replace(/\s+/g, '');
   return SLUG_BOOSTS[compact] ?? [];
 }
 
-function expandQueryTypo(query: string): string {
+export function expandQueryTypo(query: string): string {
   let q = query.trim();
   const rules: Array<[RegExp, string]> = [
     [/ayutaya/gi, 'ayutthaya'],
@@ -71,21 +73,76 @@ function expandQueryTypo(query: string): string {
   return q;
 }
 
-function queryTerms(query: string): string[] {
+export function queryTerms(query: string): string[] {
   return normalize(expandQueryTypo(query))
     .split(/[\s-]+/)
     .filter((t) => t.length >= 2);
 }
 
-function titleContainsQueryTerms(title: string, query: string): boolean {
+function wordsIn(text: string): string[] {
+  return normalize(text).split(/[\s-]+/).filter(Boolean);
+}
+
+/** Minimum prefix length for stem / partial-word matching on a query term. */
+export function minPrefixLengthForTerm(term: string): number {
+  if (term.length < 3) return term.length;
+  return Math.max(4, Math.ceil(term.length * 0.7));
+}
+
+/** Whether a query term matches a single normalized word (whole word or valid prefix/stem). */
+export function termMatchesWord(term: string, word: string): boolean {
+  if (!term || !word) return false;
+  if (term === word) return true;
+
+  const minPrefix = minPrefixLengthForTerm(term);
+
+  if (term.length >= minPrefix && word.startsWith(term)) return true;
+  if (word.length >= minPrefix && term.startsWith(word)) return true;
+
+  let shared = 0;
+  const limit = Math.min(term.length, word.length);
+  while (shared < limit && term[shared] === word[shared]) shared += 1;
+  return shared >= minPrefix;
+}
+
+export function termMatchesInText(term: string, text: string): boolean {
+  const words = wordsIn(text);
+  if (words.some((word) => termMatchesWord(term, word))) return true;
+
+  const compact = normalize(text).replace(/\s+/g, '');
+  const minPrefix = minPrefixLengthForTerm(term);
+  if (term.length < minPrefix) return false;
+
+  if (compact === term || compact.startsWith(term)) return true;
+
+  const slugChunks = compact.split(/(?=[a-z])/);
+  return slugChunks.some((chunk) => termMatchesWord(term, chunk));
+}
+
+export function textMatchesQuery(text: string, query: string): boolean {
   const terms = queryTerms(query);
-  if (terms.length === 0) return true;
-  const normTitle = normalize(title);
-  return terms.some((term) => normTitle.includes(term));
+  if (terms.length === 0) return false;
+  return terms.every((term) => termMatchesInText(term, text));
+}
+
+function guideMetadataText(guide: GuideIndexEntry): string {
+  const slugAsWords = guide.slug.replace(/-/g, ' ');
+  return `${guide.title} ${slugAsWords} ${guide.categoria}`;
+}
+
+export function guideMatchesQueryMetadata(guide: GuideIndexEntry, query: string): boolean {
+  return textMatchesQuery(guideMetadataText(guide), query);
+}
+
+function titleContainsQueryTerms(title: string, query: string): boolean {
+  return textMatchesQuery(title, query);
 }
 
 function needsFuzzyFallback(pagefindResults: MergedResult[], query: string): boolean {
-  if (pagefindResults.length < 3) return true;
+  if (pagefindResults.length === 0) return true;
+  if (pagefindResults.length < 3) {
+    return !pagefindResults.some((r) => titleContainsQueryTerms(r.title, query));
+  }
   return !pagefindResults
     .slice(0, 5)
     .some((r) => titleContainsQueryTerms(r.title, query));
@@ -99,19 +156,25 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function highlightPlain(text: string, query: string): string {
+export function highlightPlain(text: string, query: string): string {
   const safe = escapeHtml(text);
-  const terms = [...new Set(queryTerms(query))].sort((a, b) => b.length - a.length);
-  let html = safe;
-  for (const term of terms) {
-    const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    html = html.replace(re, '<mark class="guias-search-mark">$1</mark>');
-  }
-  return html;
+  const terms = [...new Set(queryTerms(query))];
+  return safe.replace(/[\p{L}\p{N}-]+/gu, (word) => {
+    const normWord = normalize(word);
+    if (terms.some((term) => termMatchesWord(term, normWord))) {
+      return `<mark class="guias-search-mark">${word}</mark>`;
+    }
+    return word;
+  });
 }
 
 function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function mergedResultMatchesQuery(result: MergedResult, guide: GuideIndexEntry | undefined, query: string): boolean {
+  const parts = [result.title, stripTags(result.excerpt), guide?.description ?? ''].filter(Boolean);
+  return parts.some((part) => textMatchesQuery(part, query));
 }
 
 export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions): void {
@@ -147,27 +210,30 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   let pagefindModule: PagefindModule | null = null;
   let pagefindLoading: Promise<void> | null = null;
-  let fuse: Fuse<GuideIndexEntry & { compactTitle?: string }> | null = null;
+  let fuse: Fuse<GuideIndexEntry & { compactTitle: string; searchTags: string }> | null = null;
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 
   const indexByUrl = new Map(options.guidesIndex.map((g) => [g.url.replace(/\/$/, ''), g]));
 
-  function ensureFuse(): Fuse<GuideIndexEntry & { compactTitle?: string }> {
+  function ensureFuse(): Fuse<GuideIndexEntry & { compactTitle: string; searchTags: string }> {
     if (!fuse) {
       const fuseIndex = options.guidesIndex.map((g) => ({
         ...g,
         compactTitle: normalize(g.title).replace(/\s+/g, ''),
+        searchTags: normalize(`${g.slug.replace(/-/g, ' ')} ${g.categoria}`),
       }));
       fuse = new Fuse(fuseIndex, {
         keys: [
-          { name: 'title', weight: 0.65 },
-          { name: 'compactTitle', weight: 0.2 },
-          { name: 'description', weight: 0.15 },
+          { name: 'title', weight: 0.55 },
+          { name: 'slug', weight: 0.25 },
+          { name: 'searchTags', weight: 0.15 },
+          { name: 'compactTitle', weight: 0.05 },
         ],
-        threshold: 0.42,
+        threshold: 0.28,
         ignoreLocation: true,
-        minMatchCharLength: 2,
-      }) as Fuse<GuideIndexEntry & { compactTitle?: string }>;
+        minMatchCharLength: 3,
+        ignoreDiacritics: true,
+      });
     }
     return fuse;
   }
@@ -236,56 +302,70 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     await ensurePagefind();
     if (!pagefindModule) return [];
     const response = await pagefindModule.search(query);
-    const slice = response.results.slice(0, 12);
-    return Promise.all(
+    const slice = response.results.slice(0, 20);
+    const raw = await Promise.all(
       slice.map(async (result) => {
         const data = await result.data();
-        const url = data.url.replace(/\/$/, '') + '/';
-        const indexed = indexByUrl.get(data.url.replace(/\/$/, ''));
+        const urlKey = data.url.replace(/\/$/, '');
+        const url = `${urlKey}/`;
+        const indexed = indexByUrl.get(urlKey);
         return {
           url,
           title: data.meta.title || indexed?.title || stripTags(data.excerpt).slice(0, 80),
           excerpt: data.excerpt,
           categoria: indexed?.categoria || '',
+          indexed,
         };
       }),
     );
+
+    return raw
+      .filter((item) => mergedResultMatchesQuery(item, item.indexed, query))
+      .map(({ indexed: _indexed, ...item }) => item)
+      .slice(0, 12);
   }
 
-  function mergeWithFuzzy(pagefindResults: MergedResult[], query: string): MergedResult[] {
+  function fuzzyFallbackResults(query: string, pagefindResults: MergedResult[]): MergedResult[] {
     const searchQuery = expandQueryTypo(query);
-    let fuzzy = ensureFuse()
-      .search(searchQuery, { limit: 10 })
-      .map((hit) => hit.item);
-
     const boostSlugs = boostedSlugsForQuery(query);
-    if (boostSlugs.length > 0) {
-      const boosted = boostSlugs
-        .map((slug) => options.guidesIndex.find((g) => g.slug === slug))
-        .filter((g): g is GuideIndexEntry => Boolean(g));
-      const rest = fuzzy.filter((item) => !boostSlugs.includes(item.slug));
-      fuzzy = [...boosted, ...rest];
-    }
+
+    const boostedGuides = boostSlugs
+      .map((slug) => options.guidesIndex.find((g) => g.slug === slug))
+      .filter((g): g is GuideIndexEntry => Boolean(g));
+
+    const fuseHits = ensureFuse()
+      .search(searchQuery, { limit: 12 })
+      .filter((hit) => (hit.score ?? 1) <= FUSE_MAX_SCORE)
+      .map((hit) => hit.item)
+      .filter((item) => {
+        if (boostSlugs.includes(item.slug)) return true;
+        return guideMatchesQueryMetadata(item, searchQuery);
+      });
 
     const seen = new Set<string>();
     const merged: MergedResult[] = [];
 
-    for (const item of fuzzy) {
-      const url = item.url;
-      if (seen.has(url)) continue;
-      seen.add(url);
+    const addGuide = (guide: GuideIndexEntry): void => {
+      if (seen.has(guide.url)) return;
+      seen.add(guide.url);
       merged.push({
-        url,
-        title: item.title,
-        excerpt: highlightPlain(item.description, query),
-        categoria: item.categoria,
+        url: guide.url,
+        title: guide.title,
+        excerpt: highlightPlain(guide.description, query),
+        categoria: guide.categoria,
       });
-    }
+    };
+
+    for (const guide of boostedGuides) addGuide(guide);
+    for (const guide of fuseHits) addGuide(guide);
 
     for (const item of pagefindResults) {
       if (seen.has(item.url)) continue;
       seen.add(item.url);
-      merged.push(item);
+      merged.push({
+        ...item,
+        excerpt: highlightPlain(stripTags(item.excerpt), query),
+      });
     }
 
     return merged.slice(0, 12);
@@ -343,11 +423,16 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
     const expandedQuery = expandQueryTypo(query);
     const wasTypoExpanded = normalize(expandedQuery) !== normalize(query);
-    let pagefindResults = await fetchPagefindResults(expandedQuery);
+    const pagefindResults = await fetchPagefindResults(expandedQuery);
     let results = pagefindResults;
 
     if (wasTypoExpanded || needsFuzzyFallback(pagefindResults, expandedQuery)) {
-      results = mergeWithFuzzy(pagefindResults, expandedQuery);
+      results = fuzzyFallbackResults(query, pagefindResults);
+    } else {
+      results = pagefindResults.slice(0, 12).map((item) => ({
+        ...item,
+        excerpt: highlightPlain(stripTags(item.excerpt), query),
+      }));
     }
 
     renderGuideResults(results, query);
