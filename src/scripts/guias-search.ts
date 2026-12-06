@@ -34,9 +34,21 @@ type PagefindModule = {
   }>;
 };
 
-const PAGEFIND_GUIDE_FILTERS: PagefindFilters = {
+/** Pagefind queries for guides — separate from reels (reels use client-side token match). */
+export const PAGEFIND_GUIDE_TYPE_FILTERS: PagefindFilters = {
   type: ['guide'],
 };
+
+export const PAGEFIND_EXCLUDE_REEL_FILTERS: PagefindFilters = {
+  not: { type: ['reel'] },
+};
+
+const PAGEFIND_GUIDE_FILTER_STRATEGIES: PagefindFilters[] = [
+  PAGEFIND_GUIDE_TYPE_FILTERS,
+  PAGEFIND_EXCLUDE_REEL_FILTERS,
+];
+
+const PAGEFIND_GUIDE_SCAN_LIMIT = 250;
 
 export interface GuiasSearchOptions {
   guidesIndex: GuideIndexEntry[];
@@ -308,7 +320,7 @@ export function sanitizeGuideResults(
   return sanitized;
 }
 
-function mergedResultMatchesQuery(
+export function mergedResultMatchesQuery(
   result: MergedResult,
   guide: GuideIndexEntry | undefined,
   query: string,
@@ -324,6 +336,31 @@ function mergedResultMatchesQuery(
     .filter(Boolean)
     .join(' ');
   return textMatchesQuery(corpus, query);
+}
+
+/** Rank Pagefind hits into allowlisted guías (skips reels even in a mixed result list). */
+export function rankPagefindGuideHits(
+  hits: PagefindResultData[],
+  query: string,
+  guidesByUrl: Map<string, GuideIndexEntry>,
+  limit = 12,
+): MergedResult[] {
+  const out: MergedResult[] = [];
+  const seen = new Set<string>();
+
+  for (const data of hits) {
+    if (isReelPagefindRecord(data)) continue;
+    const guide = mapPagefindHitToGuide(data, guidesByUrl);
+    if (!guide) continue;
+    const indexed = guidesByUrl.get(guideUrlKey(guide.url));
+    if (!indexed || !mergedResultMatchesQuery(guide, indexed, query, data.content)) continue;
+    if (seen.has(guide.url)) continue;
+    seen.add(guide.url);
+    out.push(guide);
+    if (out.length >= limit) break;
+  }
+
+  return out;
 }
 
 export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions): void {
@@ -517,32 +554,34 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     scheduleReelsScrollButtonUpdate();
   }
 
+  async function loadPagefindHits(
+    pagefindQuery: string,
+    filters: PagefindFilters | undefined,
+    scanLimit: number,
+  ): Promise<PagefindResultData[]> {
+    if (!pagefindModule) return [];
+    const response = await pagefindModule.search(
+      pagefindQuery,
+      filters ? { filters } : {},
+    );
+    const slice = response.results.slice(0, scanLimit);
+    return Promise.all(slice.map(async (result) => result.data()));
+  }
+
   async function fetchPagefindResults(query: string): Promise<MergedResult[]> {
     await ensurePagefind();
     if (!pagefindModule) return [];
-    const pagefindQuery = pagefindSearchQuery(query);
-    const response = await pagefindModule.search(pagefindQuery, {
-      filters: PAGEFIND_GUIDE_FILTERS,
-    });
-    const slice = response.results.slice(0, 80);
-    const raw = await Promise.all(slice.map(async (result) => result.data()));
 
-    return raw
-      .map((data) => {
-        const guide = mapPagefindHitToGuide(data, indexByUrl);
-        if (!guide) return null;
-        const indexed = indexByUrl.get(guideUrlKey(guide.url));
-        return { guide, indexed, data };
-      })
-      .filter(
-        (item): item is { guide: MergedResult; indexed: GuideIndexEntry; data: PagefindResultData } =>
-          Boolean(item?.guide && item.indexed),
-      )
-      .filter((item) =>
-        mergedResultMatchesQuery(item.guide, item.indexed, query, item.data.content),
-      )
-      .map((item) => item.guide)
-      .slice(0, 12);
+    const pagefindQuery = pagefindSearchQuery(query);
+
+    for (const filters of PAGEFIND_GUIDE_FILTER_STRATEGIES) {
+      const raw = await loadPagefindHits(pagefindQuery, filters, PAGEFIND_GUIDE_SCAN_LIMIT);
+      const ranked = rankPagefindGuideHits(raw, query, indexByUrl);
+      if (ranked.length > 0) return ranked;
+    }
+
+    const raw = await loadPagefindHits(pagefindQuery, undefined, PAGEFIND_GUIDE_SCAN_LIMIT);
+    return rankPagefindGuideHits(raw, query, indexByUrl);
   }
 
   function fuzzyFallbackResults(query: string, pagefindResults: MergedResult[]): MergedResult[] {

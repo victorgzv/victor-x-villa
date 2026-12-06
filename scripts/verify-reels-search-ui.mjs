@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --experimental-strip-types
 /**
  * Verify reels carousel layout and guide-only search results on built dist.
  */
@@ -7,6 +7,12 @@ import { createServer } from 'http';
 import { readFileSync, mkdirSync } from 'fs';
 import { join, extname } from 'path';
 import { fileURLToPath } from 'url';
+import {
+  guideUrlKey,
+  pagefindSearchQuery,
+  PAGEFIND_GUIDE_TYPE_FILTERS,
+  rankPagefindGuideHits,
+} from '../src/scripts/guias-search.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -21,6 +27,11 @@ const MIME = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.pf_meta': 'application/octet-stream',
+  '.pf_index': 'application/octet-stream',
+  '.pf_filter': 'application/octet-stream',
+  '.pf_fragment': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 function startStaticServer() {
@@ -207,7 +218,68 @@ async function assertQuery(page, query, {
   return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows, peek };
 }
 
+/** Guides-only Pagefind pipeline (same ranking as live UI, without reels row). */
+async function guidesOnlyBaselineUrls(page, query, guidesByUrl) {
+  const pagefindQuery = pagefindSearchQuery(query);
+  const filterJson = JSON.stringify(PAGEFIND_GUIDE_TYPE_FILTERS);
+  const rawHits = await page.evaluate(
+    async ({ pq, filters }) => {
+      const m = await import('/_pagefind/pagefind.js');
+      await m.init();
+      const resp = await m.search(pq, { filters: JSON.parse(filters) });
+      return Promise.all(resp.results.map((r) => r.data()));
+    },
+    { pq: pagefindQuery, filters: filterJson },
+  );
+  return rankPagefindGuideHits(rawHits, query, guidesByUrl).map((g) => guideUrlKey(g.url));
+}
+
+async function uiGuideUrls(page) {
+  const urls = await page.locator('a.guias-search-card').evaluateAll((links) =>
+    links.map((a) => a.getAttribute('href') ?? '').map((u) => u.replace(/\/$/, '')),
+  );
+  return [...new Set(urls)].sort();
+}
+
+async function assertGuidesMatchGuidesOnlyBaseline(page, query, guidesByUrl, { expectGuidesMin = 1, shotName } = {}) {
+  await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
+  await page.locator('.guias-search-input').fill(query);
+  await page.waitForTimeout(800);
+
+  const emptyVisible = await page.locator('[data-empty-state]').isVisible();
+  const instagramInGuides = await page.locator('a.guias-search-card[href*="instagram.com"]').count();
+  if (instagramInGuides > 0) {
+    throw new Error(`${query}: guías must not include Instagram links`);
+  }
+
+  const uiUrls = await uiGuideUrls(page);
+  if (uiUrls.length < expectGuidesMin) {
+    throw new Error(
+      `${query}: expected >= ${expectGuidesMin} guides in UI, got ${uiUrls.length} (empty=${emptyVisible})`,
+    );
+  }
+
+  const baseline = (await guidesOnlyBaselineUrls(page, query, guidesByUrl)).sort();
+  if (JSON.stringify(uiUrls) !== JSON.stringify(baseline)) {
+    throw new Error(
+      `${query}: UI guide URLs differ from guides-only baseline.\nUI: ${uiUrls.join(', ')}\nBaseline: ${baseline.join(', ')}`,
+    );
+  }
+
+  const reelCount = await page.locator('.reel-card').count();
+  if (shotName && reelCount > 0) {
+    const reelsShot = page.locator('[data-reels-section]');
+    if (await reelsShot.isVisible()) {
+      await reelsShot.screenshot({ path: join(SHOTS, shotName) });
+    }
+  }
+
+  return { uiUrls, reelCount };
+}
+
 mkdirSync(SHOTS, { recursive: true });
+const guidesIndex = JSON.parse(readFileSync(join(ROOT, 'public/guides-search-index.json'), 'utf-8'));
+const guidesByUrl = new Map(guidesIndex.map((g) => [guideUrlKey(g.url), g]));
 const server = await startStaticServer();
 const browser = await chromium.launch();
 
@@ -268,6 +340,19 @@ for (const [viewport, suffix] of [
     if (!reelsSectionHidden) {
       const n = await page.locator('.reel-card').count();
       if (n > 0) throw new Error(`vacunas should return 0 reels, got ${n}`);
+    }
+
+    for (const query of ['aeropuerto', 'visado', 'ayutaya', 'bangkok']) {
+      const shot =
+        query === 'aeropuerto' ? 'reels-search-aeropuerto-desktop.png' : null;
+      const minGuides = query === 'bangkok' ? 3 : 1;
+      const { reelCount } = await assertGuidesMatchGuidesOnlyBaseline(page, query, guidesByUrl, {
+        expectGuidesMin: minGuides,
+        shotName: shot,
+      });
+      if (query === 'aeropuerto' && reelCount < 1) {
+        throw new Error('aeropuerto: expected matching reels in addition to guides');
+      }
     }
 
     for (const [q, min, max] of [

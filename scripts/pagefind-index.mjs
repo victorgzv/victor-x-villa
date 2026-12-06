@@ -54,7 +54,7 @@ async function indexReels(index) {
     await index.addCustomRecord({
       url: reel.permalink || `https://www.instagram.com/reel/${reel.id}/`,
       content: searchableContent,
-      language: 'es',
+        language: 'es-es',
       meta: {
         title,
         kind: 'reel',
