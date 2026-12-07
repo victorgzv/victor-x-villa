@@ -424,6 +424,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   const clearBtn = root.querySelector<HTMLButtonElement>('.guias-search-clear');
   const panel = root.querySelector<HTMLElement>('.guias-search-panel');
   const topicFilters = root.querySelector<HTMLElement>('[data-topic-filters]');
+  const topicFilterPanel = topicFilters;
   const reelsSection = root.querySelector<HTMLElement>('[data-reels-section]');
   const reelsCarousel = root.querySelector<HTMLElement>('.reels-carousel');
   const reelsGrid = root.querySelector<HTMLElement>('[data-reels-grid]');
@@ -473,6 +474,10 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   function updateTopicPillState(): void {
     if (!topicFilters) return;
+    const summaryLabel = topicFilters.querySelector<HTMLElement>('[data-topic-summary]');
+    if (summaryLabel) {
+      summaryLabel.textContent = activeTopic ? topicLabel(activeTopic) : 'Todos los temas';
+    }
     topicFilters.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
       const topic = btn.dataset.topic as TopicId | undefined;
       if (!topic) return;
@@ -483,11 +488,11 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   }
 
   function wireTopicFilters(): void {
-    if (!options.enableTopicFilters || !topicFilters) return;
-    if (topicFilters.dataset.wired === 'true') return;
-    topicFilters.dataset.wired = 'true';
+    if (!options.enableTopicFilters || !topicFilterPanel) return;
+    if (topicFilterPanel.dataset.wired === 'true') return;
+    topicFilterPanel.dataset.wired = 'true';
 
-    topicFilters.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
+    topicFilterPanel.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const topic = btn.dataset.topic as TopicId | undefined;
         if (!topic) return;
@@ -713,6 +718,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   }
 
   function fuzzyFallbackResults(query: string, pagefindResults: MergedResult[]): MergedResult[] {
+    const topic = activeTopic;
     const searchQuery = expandQueryTypo(query);
     const boostSlugs = boostedSlugsForQuery(query);
 
@@ -733,6 +739,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     const merged: MergedResult[] = [];
 
     const addGuide = (guide: GuideIndexEntry): void => {
+      if (topic && !guideMatchesTopic(guide, topic)) return;
       if (seen.has(guide.url)) return;
       seen.add(guide.url);
       merged.push({
@@ -744,7 +751,9 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     };
 
     for (const guide of boostedGuides) addGuide(guide);
-    for (const guide of fuseHits) addGuide(guide);
+    for (const guide of fuseHits.filter((g) => !topic || guideMatchesTopic(g, topic))) {
+      addGuide(guide);
+    }
 
     for (const item of pagefindResults) {
       const key = guideUrlKey(item.url);
