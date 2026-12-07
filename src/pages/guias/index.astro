@@ -14,11 +14,6 @@ const sortedGuias = allGuias.sort((a, b) =>
 const paises = await getCollection('paises');
 const categorias = await getCollection('categorias');
 
-const sortedPaises = paises.sort((a, b) => a.data.order - b.data.order);
-const sortedCategorias = categorias.sort((a, b) => 
-  a.data.title.localeCompare(b.data.title)
-);
-
 // Pagination
 const guidesPerPage = 12;
 const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
@@ -52,37 +47,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
 
   <section class="guides-content">
     <div class="container">
-      <GuiasSearch showReels hideSelectors={['#guides-grid', '#pagination', '#filters']} />
-
-      <div class="filters" id="filters">
-        <div class="filter-group">
-          <span class="filter-label muted">País:</span>
-          <div class="filter-chips" id="pais-filters">
-            <button class="chip active" data-filter="all" data-type="pais">
-              Todos
-            </button>
-            {sortedPaises.map((pais) => (
-              <button class="chip" data-filter={pais.id} data-type="pais">
-                {pais.data.title}
-              </button>
-            ))}
-          </div>
-        </div>
-        
-        <div class="filter-group">
-          <span class="filter-label muted">Categoría:</span>
-          <div class="filter-chips" id="categoria-filters">
-            <button class="chip active" data-filter="all" data-type="categoria">
-              Todas
-            </button>
-            {sortedCategorias.map((categoria) => (
-              <button class="chip" data-filter={categoria.id} data-type="categoria">
-                {categoria.data.title}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <GuiasSearch showReels enableTopicFilters hideSelectors={['#guides-grid', '#pagination']} />
 
       <div class="grid-2" id="guides-grid">
         {paginatedGuias.map((guia: any) => {
@@ -93,8 +58,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
             <a 
               href={`/guias/${pais?.data.slug}/${guia.id}`} 
               class="card guide-card"
-              data-pais={pais?.id}
-              data-categoria={categoria?.id}
+              data-filter-text={`${guia.data.title} ${guia.data.excerpt} ${guia.id} ${categoria?.data.title ?? ''}`.toLowerCase()}
             >
               <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
                 {categoria?.data.title}
@@ -156,59 +120,6 @@ const canonicalURL = Astro.url.origin + '/guias/';
     </div>
   </section>
 
-  <script is:inline>
-    let activePais = 'all';
-    let activeCategoria = 'all';
-
-    function filterGuides() {
-      const cards = document.querySelectorAll('.guide-card');
-      
-      cards.forEach((card) => {
-        const cardPais = card.dataset.pais;
-        const cardCategoria = card.dataset.categoria;
-        
-        const matchPais = activePais === 'all' || cardPais === activePais;
-        const matchCategoria = activeCategoria === 'all' || cardCategoria === activeCategoria;
-        
-        if (matchPais && matchCategoria) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    function setupFilters() {
-      const chips = document.querySelectorAll('.chip');
-      
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const type = chip.dataset.type;
-          const filter = chip.dataset.filter;
-          
-          if (!type || !filter) return;
-          
-          const container = type === 'pais' 
-            ? document.getElementById('pais-filters')
-            : document.getElementById('categoria-filters');
-          
-          container?.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-          
-          if (type === 'pais') {
-            activePais = filter;
-          } else {
-            activeCategoria = filter;
-          }
-          
-          filterGuides();
-        });
-      });
-    }
-
-    setupFilters();
-  </script>
-
   <style>
     .guides-header {
       padding: 2rem 0 1.5rem;
@@ -231,40 +142,6 @@ const canonicalURL = Astro.url.origin + '/guias/';
       }
     }
 
-    .filters {
-      margin-bottom: 2rem;
-    }
-    
-    @media (min-width: 768px) {
-      .filters {
-        margin-bottom: 3rem;
-      }
-    }
-    
-    .filter-group {
-      margin-bottom: 1.25rem;
-    }
-    
-    @media (min-width: 768px) {
-      .filter-group {
-        margin-bottom: 1.5rem;
-      }
-    }
-    
-    .filter-label {
-      display: block;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      margin-bottom: 0.625rem;
-    }
-    
-    @media (min-width: 768px) {
-      .filter-label {
-        font-size: 0.875rem;
-        margin-bottom: 0.75rem;
-      }
-    }
-    
     .guide-card {
       text-decoration: none;
       color: inherit;

@@ -29,8 +29,72 @@ TEMP_DIR = Path("/tmp/reels")
 # Comfortable within the 6h GitHub Actions job (134 × ~1 min transcription).
 MAX_BACKFILL_TRANSCRIPTIONS_PER_RUN = 150
 WHISPER_MODEL_NAME = "small"
+EXCLUSIONS_PATH = Path("scripts/reel-exclusions.json")
 
 _whisper_model: Optional[WhisperModel] = None
+_exclusion_config: Optional[Dict] = None
+
+
+def load_exclusion_config() -> Dict:
+    global _exclusion_config
+    if _exclusion_config is not None:
+        return _exclusion_config
+    try:
+        with open(EXCLUSIONS_PATH, encoding="utf-8") as f:
+            _exclusion_config = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        _exclusion_config = {
+            "shortcodes": [],
+            "ids": [],
+            "skipWhenNotSharedToFeed": True,
+        }
+    return _exclusion_config
+
+
+def reel_shortcode_from_permalink(permalink: str) -> str:
+    import re
+
+    match = re.search(r"/reel/([^/?#]+)", normalize_str(permalink), re.IGNORECASE)
+    return match.group(1) if match else ""
+
+
+def is_excluded_reel_record(reel: Dict) -> bool:
+    config = load_exclusion_config()
+    reel_id = normalize_str(reel.get("id"))
+    shortcode = reel_shortcode_from_permalink(reel.get("permalink", ""))
+
+    if reel_id.startswith("mock-reel"):
+        return True
+    if reel_id and reel_id in config.get("ids", []):
+        return True
+    for blocked in config.get("shortcodes", []):
+        if shortcode and blocked.lower() == shortcode.lower():
+            return True
+    return False
+
+
+def should_sync_reel_from_api(reel: Dict) -> bool:
+    """Trial-only reels often have is_shared_to_feed=false; also apply manual blocklist."""
+    if is_excluded_reel_record(reel):
+        return False
+    config = load_exclusion_config()
+    if config.get("skipWhenNotSharedToFeed") and reel.get("is_shared_to_feed") is False:
+        return False
+    return True
+
+
+def remove_reel_assets(reel_id: str) -> None:
+    """Drop JSON + thumbnail for reels that must not ship in search."""
+    reel_id = normalize_str(reel_id)
+    if not reel_id:
+        return
+    json_path = REELS_DIR / f"{reel_id}.json"
+    thumb_path = THUMBNAILS_DIR / f"{reel_id}.webp"
+    if json_path.is_file():
+        json_path.unlink()
+        print(f"🗑️  Removed excluded reel JSON {reel_id}")
+    if thumb_path.is_file():
+        thumb_path.unlink()
 
 
 def normalize_str(value, default: str = "") -> str:
@@ -93,7 +157,7 @@ def fetch_all_media(access_token: str) -> List[Dict]:
     all_items: List[Dict] = []
     url = f"{INSTAGRAM_API_BASE}/me/media"
     params = {
-        "fields": "id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp",
+        "fields": "id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp,is_shared_to_feed",
         "access_token": access_token,
         "limit": 100,
     }
@@ -289,6 +353,11 @@ def process_reel(
         print("⚠️  Skipping reel with missing id")
         return "skipped"
 
+    if not should_sync_reel_from_api(reel):
+        remove_reel_assets(reel_id)
+        print(f"⏭️  Excluding reel {reel_id} from sync (trial / blocklist)")
+        return "excluded"
+
     existing = existing_reels.get(reel_id)
     has_transcript = bool(normalize_str(existing.get("transcript")) if existing else False)
 
@@ -398,6 +467,10 @@ def main():
     for reel in reels:
         result = process_reel(reel, existing_reels, backfill_remaining=backfill_remaining)
         counts[result] += 1
+
+    for reel_id, data in list(existing_reels.items()):
+        if is_excluded_reel_record(data):
+            remove_reel_assets(reel_id)
 
     if TEMP_DIR.exists():
         for file in TEMP_DIR.glob("*"):

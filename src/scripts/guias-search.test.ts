@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { isExcludedReelRecord } from '../../scripts/reel-exclusions.mjs';
+import { guideMatchesTopic } from './topic-filters.ts';
 import {
   formatReelPublicationDate,
   guideUrlKey,
@@ -38,7 +40,16 @@ assert.equal(
   '24 dic 2025',
 );
 
-const reels = loadReels();
+assert.equal(
+  isExcludedReelRecord({
+    id: '17911135509599736',
+    permalink: 'https://www.instagram.com/reel/Dgncsd-hlJE/',
+  }),
+  true,
+);
+
+const reels = loadReels().filter((r) => !isExcludedReelRecord(r));
+assert.ok(!reels.some((r) => r.permalink?.includes('Dgncsd-hlJE')));
 const cnyQueries = [
   'Año Nuevo Chino Bangkok',
   'ano nuevo chino bangkok',
@@ -74,6 +85,11 @@ const guides = JSON.parse(
   readFileSync(join(ROOT, 'public/guides-search-index.json'), 'utf-8'),
 ) as GuideIndexEntry[];
 const guidesByUrl = new Map(guides.map((g) => [guideUrlKey(g.url), g]));
+
+const visadoGuide = guides.find((g) => g.slug === 'visado-tailandia-espanoles');
+assert.ok(visadoGuide, 'visado fixture');
+assert.equal(guideMatchesTopic(visadoGuide!, 'visados'), true);
+assert.equal(guideMatchesTopic(visadoGuide!, 'bangkok'), false);
 
 const aeropuertoUrl = '/guias/tailandia/aeropuerto-bangkok-al-centro/';
 const aeropuertoGuide = guidesByUrl.get(guideUrlKey(aeropuertoUrl));

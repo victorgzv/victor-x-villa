@@ -7,6 +7,7 @@
 import { createIndex } from 'pagefind';
 import { readdir, readFile } from 'fs/promises';
 import { join } from 'path';
+import { isExcludedReelRecord } from './reel-exclusions.mjs';
 
 const REELS_DIR = 'src/content/reels';
 const PAGEFIND_DIR = 'dist/_pagefind';
@@ -56,7 +57,9 @@ async function indexReels() {
 
     for (const file of jsonFiles) {
       const content = await readFile(join(REELS_DIR, file), 'utf-8');
-      const reel = normalizeReel(JSON.parse(content));
+      const raw = JSON.parse(content);
+      if (isExcludedReelRecord(raw)) continue;
+      const reel = normalizeReel(raw);
 
       if (!reel.id) {
         console.log(`⚠️  Skipping ${file}: missing id`);
