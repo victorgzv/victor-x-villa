@@ -72,19 +72,21 @@ const showReelsJson = showReels ? 'true' : 'false';
   data-topic-filters-enabled={enableTopicFilters ? 'true' : 'false'}
 >
   {enableTopicFilters && topicPills.length > 0 && (
-    <>
+    <div class="topic-filters-block" data-topic-filters>
       <p class="guias-search-lead muted">{searchLead}</p>
-      <details class="topic-filters-panel" data-topic-filters open>
-        <summary class="topic-filters-summary">
-          <span class="topic-filters-summary-label">Temas</span>
-          <span class="topic-filters-summary-value" data-topic-summary>Todos los temas</span>
-          <span class="topic-filters-chevron" aria-hidden="true"></span>
-        </summary>
-        <div class="topic-filters-track" role="toolbar" aria-label="Filtrar por tema">
+      <div class="topic-filters-scroll">
+        <div
+          class="filter-chips topic-filters-chips filter-chips--hscroll"
+          role="toolbar"
+          aria-label="Filtrar por tema"
+        >
+          <button type="button" class="chip" data-topic-reset aria-pressed="true">
+            Todos
+          </button>
           {topicPills.map((pill) => (
             <button
               type="button"
-              class="topic-chip"
+              class="chip"
               data-topic={pill.id}
               aria-pressed="false"
             >
@@ -92,8 +94,8 @@ const showReelsJson = showReels ? 'true' : 'false';
             </button>
           ))}
         </div>
-      </details>
-    </>
+      </div>
+    </div>
   )}
 
   <div class="guias-search-field">
@@ -210,140 +212,76 @@ const showReelsJson = showReels ? 'true' : 'false';
     overflow-x: clip;
   }
 
+  .topic-filters-block {
+    margin-bottom: 0.875rem;
+  }
+
   .guias-search-lead {
-    margin: 0 0 0.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.45;
+    margin: 0 0 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
     max-width: 36rem;
+  }
+
+  @media (max-width: 767px) {
+    .guias-search-lead {
+      display: none;
+    }
+
+    .topic-filters-block {
+      margin-bottom: 0.75rem;
+    }
   }
 
   @media (min-width: 768px) {
     .guias-search-lead {
-      font-size: 1rem;
-      margin-bottom: 0.875rem;
+      font-size: 0.9375rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .topic-filters-block {
+      margin-bottom: 1.125rem;
+    }
+
+    .topic-filters-chips {
+      flex-wrap: wrap;
+      overflow: visible;
+      padding-block: 0;
+      margin-bottom: 0;
     }
   }
 
-  .topic-filters-panel {
-    margin-bottom: 1rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-sm);
-    background: var(--white);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
+  .topic-filters-scroll {
+    position: relative;
+    max-width: 100%;
   }
 
-  .topic-filters-summary {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.65rem 0.85rem;
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-  }
+  @media (max-width: 767px) {
+    .topic-filters-scroll {
+      margin-inline: -0.5rem;
+      padding-inline: 0.5rem;
+    }
 
-  .topic-filters-summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .topic-filters-summary-label {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .topic-filters-summary-value {
-    flex: 1;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-align: right;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .topic-filters-chevron {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-right: 2px solid var(--muted);
-    border-bottom: 2px solid var(--muted);
-    transform: rotate(45deg);
-    transition: transform 0.2s var(--transition-ease);
-    flex-shrink: 0;
-  }
-
-  .topic-filters-panel[open] .topic-filters-chevron {
-    transform: rotate(-135deg);
-    margin-top: 0.2rem;
-  }
-
-  .topic-filters-track {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    padding: 0 0.85rem 0.85rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .topic-filters-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .topic-chip {
-    flex: 0 0 auto;
-    padding: 0.5rem 0.95rem;
-    border: 1.5px solid var(--hairline);
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    transition:
-      background 0.2s var(--transition-ease),
-      color 0.2s var(--transition-ease),
-      border-color 0.2s var(--transition-ease);
-    min-height: 38px;
-    white-space: nowrap;
-  }
-
-  .topic-chip:hover {
-    color: var(--blue);
-    border-color: color-mix(in srgb, var(--blue) 35%, var(--hairline));
-  }
-
-  .topic-chip.active {
-    color: var(--blue);
-    background: var(--blue-soft);
-    border-color: var(--blue);
-  }
-
-  .topic-chip:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
+    .topic-filters-scroll::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0.375rem;
+      width: 2.25rem;
+      pointer-events: none;
+      background: linear-gradient(270deg, var(--bg) 0%, transparent 100%);
+    }
   }
 
   @media (min-width: 768px) {
-    .topic-filters-panel {
-      margin-bottom: 1.15rem;
+    .topic-filters-scroll::after {
+      display: none;
     }
 
-    .topic-filters-track {
+    .filter-chips--hscroll.topic-filters-chips {
       flex-wrap: wrap;
-      overflow-x: visible;
-    }
-
-    .topic-chip {
-      font-size: 0.875rem;
-      padding: 0.55rem 1.05rem;
+      overflow: visible;
     }
   }
 

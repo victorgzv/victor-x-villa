@@ -474,9 +474,11 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
   function updateTopicPillState(): void {
     if (!topicFilters) return;
-    const summaryLabel = topicFilters.querySelector<HTMLElement>('[data-topic-summary]');
-    if (summaryLabel) {
-      summaryLabel.textContent = activeTopic ? topicLabel(activeTopic) : 'Todos los temas';
+    const resetBtn = topicFilters.querySelector<HTMLButtonElement>('[data-topic-reset]');
+    if (resetBtn) {
+      const all = !activeTopic;
+      resetBtn.classList.toggle('active', all);
+      resetBtn.setAttribute('aria-pressed', all ? 'true' : 'false');
     }
     topicFilters.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
       const topic = btn.dataset.topic as TopicId | undefined;
@@ -491,6 +493,14 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     if (!options.enableTopicFilters || !topicFilterPanel) return;
     if (topicFilterPanel.dataset.wired === 'true') return;
     topicFilterPanel.dataset.wired = 'true';
+
+    const resetBtn = topicFilterPanel.querySelector<HTMLButtonElement>('[data-topic-reset]');
+    resetBtn?.addEventListener('click', () => {
+      activeTopic = null;
+      updateTopicPillState();
+      applyTopicToGuideGrid(null);
+      void performSearch(searchInput.value);
+    });
 
     topicFilterPanel.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
       btn.addEventListener('click', () => {
