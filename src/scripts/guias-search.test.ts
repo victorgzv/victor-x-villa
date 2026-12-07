@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  formatReelPublicationDate,
   guideUrlKey,
   rankPagefindGuideHits,
+  parseReelTimestamp,
   reelMatchesQuery,
   significantSearchTerms,
   termMatchesWord,
@@ -25,6 +27,16 @@ function matchingReelIds(query: string, reels: ReelEntry[]): string[] {
   return reels.filter((r) => reelMatchesQuery(r, query)).map((r) => r.permalink);
 }
 
+
+assert.ok(parseReelTimestamp('2026-01-07T17:30:32+0000'));
+assert.equal(
+  formatReelPublicationDate('2026-02-12T11:50:00+0000', new Date('2026-12-07T12:00:00Z')),
+  '12 feb',
+);
+assert.equal(
+  formatReelPublicationDate('2025-12-23T18:18:59+0000', new Date('2026-12-07T12:00:00Z')),
+  '24 dic 2025',
+);
 
 const reels = loadReels();
 const cnyQueries = [

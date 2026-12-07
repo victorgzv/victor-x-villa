@@ -13,6 +13,54 @@ export interface ReelEntry {
   transcript: string;
   permalink: string;
   thumbnailPath: string;
+  timestamp?: string;
+}
+
+const REEL_DATE_TIME_ZONE = 'Asia/Bangkok';
+
+/** Parse Instagram API timestamps (may use `+0000` without a colon). */
+export function parseReelTimestamp(isoTimestamp: string): Date | null {
+  const raw = isoTimestamp.trim();
+  if (!raw) return null;
+  const normalized = raw.replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+  const ms = Date.parse(normalized);
+  if (Number.isNaN(ms)) return null;
+  return new Date(ms);
+}
+
+/**
+ * Spanish publication label for a reel cover card.
+ * Current calendar year in Asia/Bangkok: "12 feb"; older: "12 feb 2025".
+ */
+export function formatReelPublicationDate(
+  isoTimestamp: string,
+  referenceDate: Date = new Date(),
+): string {
+  const published = parseReelTimestamp(isoTimestamp);
+  if (!published) return '';
+
+  const yearFormatter = new Intl.DateTimeFormat('es', {
+    timeZone: REEL_DATE_TIME_ZONE,
+    year: 'numeric',
+  });
+  const publishedYear = Number(yearFormatter.format(published));
+  const currentYear = Number(yearFormatter.format(referenceDate));
+
+  const partsFormatter = new Intl.DateTimeFormat('es', {
+    timeZone: REEL_DATE_TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    ...(publishedYear !== currentYear ? { year: 'numeric' } : {}),
+  });
+
+  const segments = partsFormatter.formatToParts(published);
+  const day = segments.find((p) => p.type === 'day')?.value ?? '';
+  let month = segments.find((p) => p.type === 'month')?.value ?? '';
+  month = month.replace(/\./g, '').toLowerCase();
+  const year = segments.find((p) => p.type === 'year')?.value;
+
+  if (!day || !month) return '';
+  return year ? `${day} ${month} ${year}` : `${day} ${month}`;
 }
 
 type PagefindFilters = Record<string, unknown>;
@@ -532,6 +580,12 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
       .map((reel) => {
         const caption = reel.caption || 'Reel de Instagram';
         const altCaption = truncateByCodePoints(caption, 80);
+        const dateLabel = reel.timestamp ? formatReelPublicationDate(reel.timestamp) : '';
+        const dateIso = reel.timestamp ? parseReelTimestamp(reel.timestamp)?.toISOString() : '';
+        const dateMarkup =
+          dateLabel && dateIso
+            ? `<time class="reel-date" datetime="${escapeHtml(dateIso)}">${escapeHtml(dateLabel)}</time>`
+            : '';
         return `
           <a
             href="${escapeHtml(reel.permalink)}"
@@ -545,6 +599,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
               <div class="reel-play-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
               </div>
+              ${dateMarkup}
             </div>
             <p class="reel-caption">${escapeHtml(caption)}</p>
           </a>
