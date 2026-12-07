@@ -426,6 +426,10 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   const topicFilters = root.querySelector<HTMLElement>('[data-topic-filters]');
   const topicFilterPanel = topicFilters;
   const reelsSection = root.querySelector<HTMLElement>('[data-reels-section]');
+  const reelsToggle = root.querySelector<HTMLButtonElement>('[data-reels-toggle]');
+  const reelsToggleLabel = root.querySelector<HTMLElement>('[data-reels-toggle-label]');
+  const reelsBody = root.querySelector<HTMLElement>('[data-reels-body]');
+  const reelsResultsCount = root.querySelector<HTMLElement>('[data-reels-count]');
   const reelsCarousel = root.querySelector<HTMLElement>('.reels-carousel');
   const reelsGrid = root.querySelector<HTMLElement>('[data-reels-grid]');
   const reelsPrevBtn = root.querySelector<HTMLButtonElement>('[data-reels-prev]');
@@ -460,6 +464,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   let fuse: Fuse<GuideIndexEntry & { compactTitle: string; searchTags: string }> | null = null;
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;
   let activeTopic: TopicId | null = null;
+  let reelsExpanded = false;
 
   const indexByUrl = new Map(options.guidesIndex.map((g) => [g.url.replace(/\/$/, ''), g]));
 
@@ -655,15 +660,48 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     }
   }
 
-  function renderReels(reels: ReelEntry[]): void {
+  function formatResultsCount(count: number, query: string): string {
+    if (count === 0 || !query) return '';
+    const label = count === 1 ? 'resultado' : 'resultados';
+    return `${count} ${label} para “${query}”`;
+  }
+
+  function updateReelsCollapseUi(): void {
+    if (!reelsToggle) return;
+    reelsToggle.setAttribute('aria-expanded', reelsExpanded ? 'true' : 'false');
+    if (reelsBody) reelsBody.hidden = !reelsExpanded;
+    if (reelsToggleLabel) {
+      reelsToggleLabel.textContent = reelsExpanded
+        ? 'Ocultar reels relacionados'
+        : 'Ver reels relacionados';
+    }
+    if (reelsExpanded) scheduleReelsScrollButtonUpdate();
+  }
+
+  function wireReelsCollapse(): void {
+    if (!reelsToggle || reelsToggle.dataset.wired === 'true') return;
+    reelsToggle.dataset.wired = 'true';
+    reelsToggle.addEventListener('click', () => {
+      reelsExpanded = !reelsExpanded;
+      updateReelsCollapseUi();
+    });
+    updateReelsCollapseUi();
+  }
+
+  function renderReels(reels: ReelEntry[], queryLabel: string): void {
     if (!reelsSection || !reelsGrid) return;
     if (!options.showReels || reels.length === 0) {
       reelsSection.hidden = true;
       reelsGrid.innerHTML = '';
+      if (reelsResultsCount) reelsResultsCount.textContent = '';
       scheduleReelsScrollButtonUpdate();
       return;
     }
     reelsSection.hidden = false;
+    if (reelsResultsCount) {
+      reelsResultsCount.textContent = formatResultsCount(reels.length, queryLabel);
+    }
+    updateReelsCollapseUi();
     reelsGrid.innerHTML = reels
       .map((reel) => {
         const caption = reel.caption || 'Reel de Instagram';
@@ -793,8 +831,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     }
 
     searchEmptyState.hidden = true;
-    const label = count === 1 ? 'resultado' : 'resultados';
-    searchResultsCount.textContent = `${count} ${label} para “${query}”`;
+    searchResultsCount.textContent = formatResultsCount(count, query);
 
     searchResultsList.innerHTML = results
       .map((item) => {
@@ -822,15 +859,17 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
 
     if (!query && !activeTopic) {
       setSearching(false);
-      renderReels([]);
+      reelsExpanded = false;
+      renderReels([], '');
       renderGuideResults([], '');
       return;
     }
 
   setSearching(true);
 
+    const queryLabel = query || (activeTopic ? topicLabel(activeTopic) : '');
     const matchingReels = searchReels(query);
-    renderReels(matchingReels);
+    renderReels(matchingReels, queryLabel);
     wireReelsCarousel();
     scheduleReelsScrollButtonUpdate();
 
@@ -862,7 +901,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     }
 
     results = filterGuideResultsByTopic(sanitizeGuideResults(results, indexByUrl));
-    renderGuideResults(results, query || (activeTopic ? topicLabel(activeTopic) : ''));
+    renderGuideResults(results, queryLabel);
   }
 
   searchClearBtn.addEventListener('click', () => {
@@ -883,6 +922,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   });
 
   wireReelsCarousel();
+  wireReelsCollapse();
   wireTopicFilters();
   updateClearButton();
 }
