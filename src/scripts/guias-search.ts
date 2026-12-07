@@ -1,4 +1,11 @@
 import Fuse from 'fuse.js';
+import {
+  type TopicId,
+  guideMatchesTopic,
+  reelMatchesTopic,
+  textMatchesTopic,
+  topicLabel,
+} from './topic-filters.ts';
 
 export interface GuideIndexEntry {
   title: string;
@@ -103,6 +110,7 @@ export interface GuiasSearchOptions {
   reelsData?: ReelEntry[];
   showReels: boolean;
   hideSelectors: string[];
+  enableTopicFilters?: boolean;
 }
 
 interface MergedResult {
@@ -415,6 +423,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   const input = root.querySelector<HTMLInputElement>('.guias-search-input');
   const clearBtn = root.querySelector<HTMLButtonElement>('.guias-search-clear');
   const panel = root.querySelector<HTMLElement>('.guias-search-panel');
+  const topicFilters = root.querySelector<HTMLElement>('[data-topic-filters]');
   const reelsSection = root.querySelector<HTMLElement>('[data-reels-section]');
   const reelsCarousel = root.querySelector<HTMLElement>('.reels-carousel');
   const reelsGrid = root.querySelector<HTMLElement>('[data-reels-grid]');
@@ -449,8 +458,56 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   let pagefindLoading: Promise<void> | null = null;
   let fuse: Fuse<GuideIndexEntry & { compactTitle: string; searchTags: string }> | null = null;
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+  let activeTopic: TopicId | null = null;
 
   const indexByUrl = new Map(options.guidesIndex.map((g) => [g.url.replace(/\/$/, ''), g]));
+
+  function applyTopicToGuideGrid(topic: TopicId | null): void {
+    if (!options.enableTopicFilters) return;
+    document.querySelectorAll<HTMLElement>('.guide-card').forEach((card) => {
+      const haystack = card.dataset.filterText ?? '';
+      const show = !topic || textMatchesTopic(haystack, topic);
+      card.style.display = show ? 'flex' : 'none';
+    });
+  }
+
+  function updateTopicPillState(): void {
+    if (!topicFilters) return;
+    topicFilters.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
+      const topic = btn.dataset.topic as TopicId | undefined;
+      if (!topic) return;
+      const pressed = activeTopic === topic;
+      btn.classList.toggle('active', pressed);
+      btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    });
+  }
+
+  function wireTopicFilters(): void {
+    if (!options.enableTopicFilters || !topicFilters) return;
+    if (topicFilters.dataset.wired === 'true') return;
+    topicFilters.dataset.wired = 'true';
+
+    topicFilters.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const topic = btn.dataset.topic as TopicId | undefined;
+        if (!topic) return;
+        activeTopic = activeTopic === topic ? null : topic;
+        updateTopicPillState();
+        applyTopicToGuideGrid(activeTopic);
+        void performSearch(searchInput.value);
+      });
+    });
+    updateTopicPillState();
+  }
+
+  function filterGuideResultsByTopic(results: MergedResult[]): MergedResult[] {
+    const topic = activeTopic;
+    if (!topic) return results;
+    return results.filter((item) => {
+      const guide = indexByUrl.get(guideUrlKey(item.url));
+      return guide ? guideMatchesTopic(guide, topic) : false;
+    });
+  }
 
   function ensureFuse(): Fuse<GuideIndexEntry & { compactTitle: string; searchTags: string }> {
     if (!fuse) {
@@ -499,9 +556,25 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   }
 
   function searchReels(query: string): ReelEntry[] {
-    if (!options.showReels || !options.reelsData?.length || query.length < 2) return [];
-    if (significantSearchTerms(query).length === 0) return [];
-    return options.reelsData.filter((reel) => reelMatchesQuery(reel, query));
+    if (!options.showReels || !options.reelsData?.length) return [];
+
+    if (query.length < 2 && !activeTopic) return [];
+    if (query.length >= 2 && significantSearchTerms(query).length === 0 && !activeTopic) {
+      return [];
+    }
+
+    let results = options.reelsData;
+
+    if (query.length >= 2 && significantSearchTerms(query).length > 0) {
+      results = results.filter((reel) => reelMatchesQuery(reel, query));
+    }
+
+    const topic = activeTopic;
+    if (topic) {
+      results = results.filter((reel) => reelMatchesTopic(reel, topic));
+    }
+
+    return results;
   }
 
   const REELS_SCROLL_OVERFLOW_EPSILON = 1;
@@ -728,24 +801,36 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     const query = rawQuery.trim();
     updateClearButton();
 
-    if (!query) {
+    if (!query && !activeTopic) {
       setSearching(false);
       renderReels([]);
       renderGuideResults([], '');
       return;
     }
 
-    setSearching(true);
+  setSearching(true);
 
     const matchingReels = searchReels(query);
     renderReels(matchingReels);
     wireReelsCarousel();
     scheduleReelsScrollButtonUpdate();
 
-    const pagefindResults = await fetchPagefindResults(query);
+    const pagefindQuery = query || (activeTopic ? activeTopic : '');
+    const pagefindResults = pagefindQuery ? await fetchPagefindResults(pagefindQuery) : [];
     let results: MergedResult[];
 
-    if (pagefindResults.length === 0) {
+    const topicOnly = activeTopic;
+    if (!query && topicOnly) {
+      results = options.guidesIndex
+        .filter((guide) => guideMatchesTopic(guide, topicOnly))
+        .slice(0, 12)
+        .map((guide) => ({
+          url: guide.url,
+          title: guide.title,
+          excerpt: guide.description,
+          categoria: guide.categoria,
+        }));
+    } else if (pagefindResults.length === 0) {
       results = fuzzyFallbackResults(query, pagefindResults);
     } else {
       results = sanitizeGuideResults(
@@ -757,7 +842,8 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
       );
     }
 
-    renderGuideResults(sanitizeGuideResults(results, indexByUrl), query);
+    results = filterGuideResultsByTopic(sanitizeGuideResults(results, indexByUrl));
+    renderGuideResults(results, query || (activeTopic ? topicLabel(activeTopic) : ''));
   }
 
   searchClearBtn.addEventListener('click', () => {
@@ -778,5 +864,6 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   });
 
   wireReelsCarousel();
+  wireTopicFilters();
   updateClearButton();
 }
