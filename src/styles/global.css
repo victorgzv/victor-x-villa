@@ -521,9 +521,31 @@ li code {
 
 @media (max-width: 640px) {
   .chip {
-    padding: 0.75rem 1.25rem;
-    font-size: 0.9375rem;
+    padding: 0.5625rem 1rem;
+    font-size: 0.875rem;
+    min-height: 40px;
   }
+}
+
+/* Horizontal chip row (e.g. guías topic filters on narrow screens) */
+.filter-chips--hscroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-bottom: 0;
+  gap: 0.5rem;
+  padding-block: 0.125rem 0.375rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.filter-chips--hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chips--hscroll .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* Grid layouts */

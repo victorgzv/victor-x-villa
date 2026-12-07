@@ -39,15 +39,20 @@ const canonicalURL = Astro.url.origin + '/guias/';
     <div class="container">
       <span class="caps" style="color: var(--blue);">GUÍAS</span>
       <h1 class="display">Todo lo que necesitas saber</h1>
-      <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
-        Guías prácticas basadas en experiencia real viviendo en el Sudeste Asiático.
+      <p class="muted" style="font-size: 1.125rem; margin-top: 1rem; max-width: 36rem; margin-inline: auto;">
+        Guías prácticas de Tailandia, escritas desde Bangkok. Busca abajo o filtra por tema para ver guías y reels.
       </p>
     </div>
   </section>
 
   <section class="guides-content">
     <div class="container">
-      <GuiasSearch showReels enableTopicFilters hideSelectors={['#guides-grid', '#pagination']} />
+      <GuiasSearch
+        showReels
+        enableTopicFilters
+        hideSelectors={['#guides-grid', '#pagination']}
+        searchLead="Elige un tema o escribe en el buscador; los resultados incluyen guías y reels."
+      />
 
       <div class="grid-2" id="guides-grid">
         {paginatedGuias.map((guia: any) => {

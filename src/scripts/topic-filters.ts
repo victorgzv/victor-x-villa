@@ -10,10 +10,11 @@ export const TOPIC_PILLS = [
   { id: 'transporte', label: 'Transporte' },
   { id: 'visados', label: 'Visados' },
   { id: 'itinerarios', label: 'Itinerarios' },
-  { id: 'hoteles', label: 'Hoteles' },
+  { id: 'destinos', label: 'Destinos' },
 ] as const;
 
 export type TopicId = (typeof TOPIC_PILLS)[number]['id'];
+export type TopicPill = (typeof TOPIC_PILLS)[number];
 
 export function topicLabel(topic: TopicId): string {
   const pill = TOPIC_PILLS.find((p) => p.id === topic);
@@ -24,7 +25,7 @@ const CATEGORIA_BY_TOPIC: Partial<Record<TopicId, string[]>> = {
   transporte: ['transporte'],
   visados: ['visados y entrada'],
   itinerarios: ['itinerarios'],
-  hoteles: ['barrios y vivienda'],
+  destinos: ['destinos', 'islas y playas'],
 };
 
 const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
@@ -65,8 +66,42 @@ const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
   ],
   visados: ['visado', 'visa', 'tdac', 'inmigracion', 'entrada', 'pasaporte', 'dtv', 'prorroga'],
   itinerarios: ['itinerario', 'dias', 'semana', 'semanas', 'ruta', '10 dias', '3 semanas', '2 semanas'],
-  hoteles: ['hotel', 'aloj', 'hostal', 'airbnb', 'donde alojarse', 'barrio', 'vivienda', 'hosped', 'resort'],
+  destinos: [
+    'chiang mai',
+    'chiang rai',
+    'phuket',
+    'koh lanta',
+    'koh',
+    'pai',
+    'krabi',
+    'isla',
+    'playa',
+    'khao sok',
+    'ayutthaya',
+    'lanta',
+  ],
 };
+
+export interface TopicCatalogEntry {
+  caption?: string;
+  transcript?: string;
+}
+
+/**
+ * Pills backed by at least one guía. When `requireReels` is true, each pill must also match a reel.
+ */
+export function topicPillsForCatalog(
+  guides: GuideIndexEntry[],
+  reels: TopicCatalogEntry[],
+  requireReels = false,
+): TopicPill[] {
+  return TOPIC_PILLS.filter((pill) => {
+    const hasGuide = guides.some((g) => guideMatchesTopic(g, pill.id));
+    if (!hasGuide) return false;
+    if (!requireReels) return true;
+    return reels.some((r) => reelMatchesTopic(r, pill.id));
+  });
+}
 
 function guideHaystack(guide: GuideIndexEntry): string {
   return normalize(
