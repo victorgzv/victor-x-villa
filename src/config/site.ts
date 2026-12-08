@@ -3,7 +3,7 @@ export const SITE = {
   name: 'Explora Bangkok',
   nameHeader: 'EXPLORA BANGKOK',
   defaultDescription:
-    'Bangkok en español: qué está pasando, itinerarios, mapas y publicaciones para descubrir la ciudad.',
+    'Planifica tu viaje a Bangkok y Tailandia con el asistente IA de Explora Bangkok: itinerarios día a día, dudas prácticas y guías en español.',
   defaultOgImage: '/images/hero-explora-bangkok.jpg',
   author: 'Víctor',
   authorInstagram: 'https://www.instagram.com/victorxvilla/',

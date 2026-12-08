@@ -15,6 +15,8 @@ type Theme = 'light' | 'dark';
 interface TravelChatProps {
   strings: ChatDictionary;
   suggestedPrompts: string[];
+  /** Slightly shorter shell for hero placement above the fold. */
+  compact?: boolean;
 }
 
 const SESSION_KEY = 'explora-bangkok-chat-session';
@@ -43,7 +45,11 @@ function messageText(parts: Array<{ type: string; text?: string }> | undefined):
     .join('');
 }
 
-export default function TravelChat({ strings, suggestedPrompts }: TravelChatProps) {
+export default function TravelChat({
+  strings,
+  suggestedPrompts,
+  compact = false,
+}: TravelChatProps) {
   const [theme, setTheme] = useState<Theme>('light');
   const [input, setInput] = useState('');
   const [sessionId, setSessionId] = useState('ssr');
@@ -60,6 +66,17 @@ export default function TravelChat({ strings, suggestedPrompts }: TravelChatProp
     } catch {
       /* ignore */
     }
+  }, []);
+
+  useEffect(() => {
+    const focusInput = () => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus({ preventScroll: false });
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    window.addEventListener('explora:focus-chat', focusInput);
+    return () => window.removeEventListener('explora:focus-chat', focusInput);
   }, []);
 
   const transport = useMemo(
@@ -179,7 +196,10 @@ export default function TravelChat({ strings, suggestedPrompts }: TravelChatProp
   };
 
   return (
-    <div className={`tb-chat tb-chat--${theme}`} data-theme={theme}>
+    <div
+      className={`tb-chat tb-chat--${theme}${compact ? ' tb-chat--compact' : ''}`}
+      data-theme={theme}
+    >
       <div className="tb-chat__toolbar">
         <div className="tb-chat__toolbar-left">
           <span className="tb-chat__avatar" aria-hidden="true">
@@ -322,6 +342,11 @@ export default function TravelChat({ strings, suggestedPrompts }: TravelChatProp
           overflow: hidden;
           color: var(--tb-ink);
           animation: tb-fade-in 0.45s var(--transition-ease, cubic-bezier(0.4,0,0.2,1)) both;
+        }
+
+        .tb-chat--compact {
+          min-height: min(52vh, 480px);
+          max-height: 560px;
         }
 
         .tb-chat--dark {
@@ -644,6 +669,10 @@ export default function TravelChat({ strings, suggestedPrompts }: TravelChatProp
             min-height: 70vh;
             max-height: none;
             border-radius: 14px;
+          }
+
+          .tb-chat--compact {
+            min-height: min(58vh, 420px);
           }
 
           .tb-chat__composer {

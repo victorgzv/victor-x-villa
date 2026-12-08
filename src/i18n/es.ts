@@ -6,7 +6,7 @@ export const es: Dictionary = {
     sectionEyebrow: 'Planificador IA',
     sectionTitle: 'Planifica tu viaje a Bangkok',
     sectionIntro:
-      'Pregúntale al asistente de Explora Bangkok. Te ayuda a montar itinerarios día a día y a resolver dudas prácticas sobre la ciudad y Tailandia, con el tono de alguien que vive aquí.',
+      'Monta itinerarios día a día y resuelve dudas prácticas sobre Bangkok y Tailandia con el asistente de Explora Bangkok, con el tono de alguien que vive aquí.',
     suggestedPromptsLabel: 'Prueba con:',
     suggestedPrompts: [
       '3 días en Bangkok sin prisas: ¿qué harías?',

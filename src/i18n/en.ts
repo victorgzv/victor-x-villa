@@ -10,7 +10,7 @@ export const en: Dictionary = {
     sectionEyebrow: 'AI planner',
     sectionTitle: 'Plan your trip to Bangkok',
     sectionIntro:
-      "Ask Explora Bangkok's assistant. It helps with day-by-day itineraries and practical questions about the city and Thailand, in the voice of someone who lives here.",
+      "Build day-by-day itineraries and get practical answers about Bangkok and Thailand with Explora Bangkok's assistant, in the voice of someone who lives here.",
     suggestedPromptsLabel: 'Try:',
     suggestedPrompts: [
       '3 easy days in Bangkok — what would you do?',
