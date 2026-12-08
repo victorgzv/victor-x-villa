@@ -13,6 +13,10 @@ import {
   checkAndIncrementRateLimit,
   clientIpFromRequest,
 } from '../../agent/rateLimit.ts';
+import {
+  friendlyOpenAiErrorEs,
+  logOpenAiError,
+} from '../../agent/openaiErrors.ts';
 
 export const prerender = false;
 
@@ -97,9 +101,20 @@ export const POST: APIRoute = async ({ request }) => {
       messages: await convertToModelMessages(messages),
       maxOutputTokens: agentEnv.maxOutputTokens(),
       ...(tools ? { tools } : {}),
+      onError: ({ error }) => {
+        // Logs status/code/type/message only — never the API key.
+        logOpenAiError(error, 'streamText.onError');
+      },
     });
 
+    // AI SDK 7: `onError` on the UI stream is the message mapper (docs formerly: getErrorMessage).
+    const mapStreamError = (error: unknown) => {
+      logOpenAiError(error, 'toUIMessageStreamResponse.onError');
+      return friendlyOpenAiErrorEs(error);
+    };
+
     return result.toUIMessageStreamResponse({
+      onError: mapStreamError,
       headers: {
         'Cache-Control': 'no-store',
         'X-Session-Remaining': String(limit.sessionRemaining),
@@ -109,12 +124,11 @@ export const POST: APIRoute = async ({ request }) => {
       },
     });
   } catch (err) {
-    console.error('[api/chat] stream error', err);
-    return jsonError(
-      'Ha habido un problema al generar la respuesta. Inténtalo de nuevo en un momento.',
-      500,
-      { code: 'STREAM_ERROR' },
-    );
+    const category = logOpenAiError(err, 'POST catch');
+    return jsonError(friendlyOpenAiErrorEs(err), 500, {
+      code: 'STREAM_ERROR',
+      category,
+    });
   }
 };
 
