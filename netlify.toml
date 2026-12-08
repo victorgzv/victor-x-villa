@@ -12,9 +12,6 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# 404 fallback for unknown static paths. SSR/API routes from @astrojs/netlify
-# take precedence over this shadowed (status=404) rule.
-[[redirects]]
-  from = "/*"
-  to = "/404.html"
-  status = 404
+# No catch-all /* redirect: a shadowed 404 rule here still races the
+# @astrojs/netlify SSR function and can serve static 404.html for /api/*.
+# Astro already emits dist/404.html, which Netlify serves for unknown paths.
