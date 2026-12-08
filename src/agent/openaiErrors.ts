@@ -106,9 +106,12 @@ export function inspectProviderError(error: unknown): {
     category = 'invalid_key';
   } else if (
     code === 'insufficient_quota' ||
+    code === 'credit_balance_exhausted' ||
+    type === 'insufficient_quota' ||
     hay.includes('insufficient_quota') ||
-    hay.includes('exceeded your current quota') ||
-    hay.includes('billing')
+    hay.includes('credit_balance_exhausted') ||
+    hay.includes('no credits remaining') ||
+    hay.includes('exceeded your current quota')
   ) {
     category = 'quota';
   } else if (
@@ -147,13 +150,16 @@ export function friendlyOpenAiErrorEs(error: unknown): string {
 /** Log safe fields only — never API keys or Authorization headers. */
 export function logOpenAiError(error: unknown, where: string): OpenAiErrorCategory {
   const info = inspectProviderError(error);
-  console.error(`[api/chat] ${where}`, {
-    category: info.category,
-    statusCode: info.statusCode ?? null,
-    code: info.code ?? null,
-    type: info.type ?? null,
-    message: info.message,
-    name: error instanceof Error ? error.name : typeof error,
-  });
+  // Single-line JSON so Netlify function logs capture the fields reliably.
+  console.error(
+    `[api/chat] ${where} ${JSON.stringify({
+      category: info.category,
+      statusCode: info.statusCode ?? null,
+      code: info.code ?? null,
+      type: info.type ?? null,
+      message: info.message,
+      name: error instanceof Error ? error.name : typeof error,
+    })}`,
+  );
   return info.category;
 }
