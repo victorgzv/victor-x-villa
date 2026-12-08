@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../components/GuiasSearch.astro';
 import { getCollection } from 'astro:content';
+import { pageTitle } from '../../config/site.ts';
 
 const allGuias = await getCollection('guias', ({ data }) => {
   return import.meta.env.PROD ? !data.draft : true;
@@ -22,13 +23,12 @@ const startIndex = 0;
 const endIndex = guidesPerPage;
 const paginatedGuias = sortedGuias.slice(startIndex, endIndex);
 
-const pageTitle = 'Guías completas para vivir en el Sudeste Asiático - Victor Villa';
 const canonicalURL = Astro.url.origin + '/guias/';
 ---
 
 <BaseLayout
-  title={pageTitle}
-  description="Todas las guías sobre visados, dinero, transporte, vivienda y más. Información práctica para vivir en Tailandia y otros países."
+  title={pageTitle('Publicaciones sobre Bangkok y Tailandia')}
+  description="Publicaciones en español sobre Bangkok y Tailandia: visados, transporte, itinerarios, barrios y más."
 >
   <link slot="head" rel="canonical" href={canonicalURL} />
   {totalPages > 1 && (
@@ -37,10 +37,10 @@ const canonicalURL = Astro.url.origin + '/guias/';
 
   <section class="guides-header">
     <div class="container">
-      <span class="caps" style="color: var(--blue);">GUÍAS</span>
-      <h1 class="display">Todo lo que necesitas saber</h1>
+      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
+      <h1 class="display">Bangkok y Tailandia en español</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem; max-width: 36rem; margin-inline: auto;">
-        Guías prácticas de Tailandia, escritas desde Bangkok. Busca abajo o filtra por tema para ver guías y reels.
+        Busca o filtra por tema. Los resultados incluyen publicaciones y reels relacionados.
       </p>
     </div>
   </section>
@@ -51,7 +51,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
         showReels
         enableTopicFilters
         hideSelectors={['#guides-grid', '#pagination']}
-        searchLead="Elige un tema o escribe en el buscador; los resultados incluyen guías y reels."
+        searchLead="Elige un tema o escribe en el buscador; los resultados incluyen publicaciones y reels."
       />
 
       <div class="grid-2" id="guides-grid">
@@ -79,7 +79,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
       </div>
 
       {totalPages > 1 && (
-        <nav class="pagination" id="pagination" aria-label="Paginación de guías">
+        <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
           <div class="pagination-controls">
             
             <div class="pagination-numbers">

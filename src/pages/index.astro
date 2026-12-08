@@ -1,56 +1,180 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { SITE, pageTitle } from '../config/site.ts';
 
 const allGuias = await getCollection('guias', ({ data }) => {
   return import.meta.env.PROD ? !data.draft : true;
 });
 
-const latestGuias = allGuias
-  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
-  .slice(0, 6);
+const byDate = [...allGuias].sort(
+  (a, b) => b.data.published.getTime() - a.data.published.getTime(),
+);
 
 const paises = await getCollection('paises');
 const categorias = await getCollection('categorias');
+
+function guiaUrl(guia: (typeof allGuias)[number]) {
+  const pais = paises.find((p) => p.id === guia.data.pais.id);
+  return `/guias/${pais?.data.slug}/${guia.id}/`;
+}
+
+function guiaMeta(guia: (typeof allGuias)[number]) {
+  const categoria = categorias.find((c) => c.id === guia.data.categoria.id);
+  return { categoria: categoria?.data.title ?? '', url: guiaUrl(guia) };
+}
+
+const latestNews = byDate.slice(0, 3);
+const latestPublicaciones = byDate.slice(0, 6);
+
+const itineraryGuias = byDate
+  .filter((g) => g.data.categoria.id === 'itinerarios')
+  .slice(0, 3);
+
+const mapaSlugs = [
+  'moverse-por-bangkok-transporte',
+  'donde-alojarse-en-bangkok-barrios',
+  'guia-bangkok-primer-viaje',
+];
+const mapaGuias = mapaSlugs
+  .map((id) => allGuias.find((g) => g.id === id))
+  .filter((g): g is (typeof allGuias)[number] => Boolean(g));
 ---
 
 <BaseLayout
-  title="Victor Villa - Guías para vivir en Tailandia"
-  description="Guías completas para vivir en Tailandia y otros destinos del Sudeste Asiático. Por Victor Villa, creador español en Bangkok."
+  title={pageTitle('Bangkok en español')}
+  description={SITE.defaultDescription}
+  image={SITE.defaultOgImage}
+  homeSchema
 >
-  <section class="hero">
+  <section class="hero hero-visual">
+  <div class="hero-media">
+    <img
+      src="/images/hero-explora-bangkok.jpg"
+      alt="Vistas de Bangkok desde el cielo"
+      width="1600"
+      height="900"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero-overlay" aria-hidden="true"></div>
+  </div>
+  <div class="container hero-container">
+    <div class="hero-content">
+      <h1 class="display hero-title">Explora Bangkok</h1>
+      <p class="hero-dek">
+        Bangkok en español: qué está pasando, itinerarios, mapas y publicaciones para
+        descubrir la ciudad.
+      </p>
+      <div class="hero-actions">
+        <a href="/guias/" class="btn btn-primary">Ver publicaciones →</a>
+        <a href="#actualidad" class="btn hero-btn-ghost">Qué está pasando</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="home-section" id="actualidad">
     <div class="container">
-      <div class="hero-content">
-        <span class="caps" style="color: var(--blue);">Bienvenido</span>
-        <h1 class="display">Guías prácticas para Tailandia</h1>
-        <p class="hero-dek muted">
-          Todo lo que necesitas saber sobre visados, dinero, transporte, vivienda y más. 
-          Guías prácticas basadas en experiencia real.
+      <div class="section-intro">
+        <span class="caps" style="color: var(--blue);">Actualidad</span>
+        <h2>Qué está pasando</h2>
+        <p class="muted section-dek">
+          Novedades, eventos y temas de la ciudad que merece la pena tener en el radar.
+          Aquí irán noticias y actualizaciones; de momento, lo más reciente del archivo.
         </p>
-        <div class="hero-actions">
-          <a href="/guias" class="btn btn-primary">Ver todas las guías →</a>
-          <a href="/sobre-mi" class="btn">Sobre mí</a>
-        </div>
+      </div>
+      <div class="grid-2">
+        {latestNews.map((guia) => {
+          const { categoria, url } = guiaMeta(guia);
+          return (
+            <a href={url} class="card guide-card">
+              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                {categoria}
+              </span>
+              <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
+              <p class="muted" style="font-size: 0.9375rem; margin: 0;">
+                {guia.data.excerpt}
+              </p>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <section class="latest-guides">
+  <section class="home-section home-section-alt" id="itinerarios">
     <div class="container">
       <div class="section-header">
-        <h2>Últimas guías</h2>
-        <a href="/guias" class="btn">Ver todas →</a>
+        <div>
+          <span class="caps" style="color: var(--blue);">Itinerarios</span>
+          <h2 style="margin: 0.35rem 0 0;">Rutas y días en la ciudad</h2>
+        </div>
+        <a href="/guias/" class="btn">Todas las publicaciones →</a>
       </div>
-      
       <div class="grid-2">
-        {latestGuias.map(async (guia: any) => {
-          const categoria = categorias.find((c: any) => c.id === guia.data.categoria.id);
-          const pais = paises.find((p: any) => p.id === guia.data.pais.id);
-          
+        {itineraryGuias.map((guia) => {
+          const { categoria, url } = guiaMeta(guia);
           return (
-            <a href={`/guias/${pais?.data.slug}/${guia.id}`} class="card guide-card">
+            <a href={url} class="card guide-card">
               <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
-                {categoria?.data.title}
+                {categoria}
+              </span>
+              <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
+              <p class="muted" style="font-size: 0.9375rem; margin: 0;">
+                {guia.data.excerpt}
+              </p>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" id="mapas">
+    <div class="container">
+      <div class="section-intro">
+        <span class="caps" style="color: var(--blue);">Mapas</span>
+        <h2>Moverte y ubicarte</h2>
+        <p class="muted section-dek">
+          Barrios, transporte y orientación práctica para no perderte en Bangkok.
+        </p>
+      </div>
+      <div class="grid-2">
+        {mapaGuias.map((guia) => {
+          const { categoria, url } = guiaMeta(guia);
+          return (
+            <a href={url} class="card guide-card">
+              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                {categoria}
+              </span>
+              <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
+              <p class="muted" style="font-size: 0.9375rem; margin: 0;">
+                {guia.data.excerpt}
+              </p>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-section-alt" id="publicaciones">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="caps" style="color: var(--blue);">Publicaciones</span>
+          <h2 style="margin: 0.35rem 0 0;">Archivo en español</h2>
+        </div>
+        <a href="/guias/" class="btn">Buscar y filtrar →</a>
+      </div>
+      <div class="grid-2">
+        {latestPublicaciones.map((guia) => {
+          const { categoria, url } = guiaMeta(guia);
+          return (
+            <a href={url} class="card guide-card">
+              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+                {categoria}
               </span>
               <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
               <p class="muted" style="font-size: 0.9375rem; margin-bottom: 1rem;">
@@ -65,99 +189,158 @@ const categorias = await getCollection('categorias');
   </section>
 
   <style>
-    .hero {
-      padding: 2rem 0 3rem;
-      text-align: center;
+    .hero-visual {
+      position: relative;
+      padding: 0;
+      min-height: min(72vh, 640px);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
     }
-    
-    @media (min-width: 768px) {
-      .hero {
-        padding: 6rem 0;
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(26, 25, 25, 0.15) 0%,
+        rgba(26, 25, 25, 0.55) 55%,
+        rgba(26, 25, 25, 0.82) 100%
+      );
+    }
+
+    .hero-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 2.5rem 0 2.75rem;
+    }
+
+  @media (min-width: 768px) {
+      .hero-container {
+        padding: 4.5rem 0 4rem;
       }
     }
-    
+
     .hero-content {
-      max-width: 48rem;
-      margin: 0 auto;
+      max-width: 40rem;
+      margin: 0;
+      text-align: left;
+      color: #fff;
     }
-    
+
+    .hero-title {
+      color: #fff;
+      margin: 0 0 0.75rem;
+    }
+
     .hero-dek {
-      font-size: 1rem;
-      line-height: 1.65;
-      margin: 1rem 0 1.5rem;
-      max-width: 42rem;
-      margin-left: auto;
-      margin-right: auto;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      margin: 0 0 1.5rem;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 36rem;
     }
-    
+
     @media (min-width: 768px) {
       .hero-dek {
-        font-size: 1.125rem;
-        margin: 1.5rem auto 2rem;
+        font-size: 1.1875rem;
+        margin-bottom: 2rem;
       }
     }
-    
+
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
-      justify-content: center;
-      margin-top: 1.5rem;
     }
-    
+
+    .hero-btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .hero-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .home-section {
+      padding: 2.75rem 0;
+    }
+
+    .home-section-alt {
+      background: color-mix(in srgb, var(--white) 65%, var(--bg));
+    }
+
     @media (min-width: 768px) {
-      .hero-actions {
-        gap: 1rem;
-        margin-top: 2rem;
+      .home-section {
+        padding: 3.5rem 0;
       }
     }
-    
-    .latest-guides {
-      padding: 3rem 0;
+
+    .section-intro {
+      max-width: 40rem;
+      margin-bottom: 1.75rem;
     }
-    
-    @media (min-width: 768px) {
-      .latest-guides {
-        padding: 4rem 0;
-      }
+
+    .section-intro h2 {
+      margin: 0.35rem 0 0.75rem;
     }
-    
+
+    .section-dek {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
     .section-header {
       display: flex;
       flex-direction: column;
       gap: 1rem;
       margin-bottom: 1.5rem;
     }
-    
+
     @media (min-width: 640px) {
       .section-header {
         flex-direction: row;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-end;
         margin-bottom: 2rem;
       }
     }
-    
-    .section-header h2 {
-      margin: 0;
-    }
-    
+
     .guide-card {
       text-decoration: none;
       color: inherit;
       height: 100%;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
-    
+
     .guide-card h3 {
       transition: color 0.2s var(--transition-ease);
     }
-    
+
     .guide-card:hover h3 {
       color: var(--blue);
     }
-    
+
     .guide-card:focus-visible {
       outline: 2px solid var(--blue);
       outline-offset: 2px;

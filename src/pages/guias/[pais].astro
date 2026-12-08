@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../components/GuiasSearch.astro';
+import { pageTitle } from '../../config/site.ts';
 import SEO from '../../components/SEO.astro';
 import { getCollection } from 'astro:content';
 
@@ -39,7 +40,7 @@ const categorias = await getCollection('categorias');
 
 const breadcrumbs = [
   { name: 'Inicio', url: '/' },
-  { name: 'Guías', url: '/guias' },
+  { name: 'Publicaciones', url: '/guias' },
   { name: pais.data.title, url: `/guias/${pais.data.slug}` },
 ];
 
@@ -47,7 +48,7 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
 ---
 
 <BaseLayout
-  title={`Guías para vivir en ${pais.data.title} - Victor Villa`}
+  title={pageTitle(`Publicaciones sobre ${pais.data.title}`)}
   description={pais.data.intro}
 >
   <SEO breadcrumbs={breadcrumbs} />
@@ -66,14 +67,15 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
         ))}
       </nav>
       
-      <span class="caps" style="color: var(--blue);">GUÍAS</span>
+      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
       <h1 class="display">{pais.data.title}</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
         {pais.data.intro}
       </p>
       {totalGuias > 0 && (
         <p class="muted" style="font-size: 0.9375rem; margin-top: 0.5rem;">
-          {totalGuias} {totalGuias === 1 ? 'guía' : 'guías'} disponible{totalGuias === 1 ? '' : 's'}
+          {totalGuias} {totalGuias === 1 ? 'publicación' : 'publicaciones'} disponible
+          {totalGuias === 1 ? '' : 's'}
         </p>
       )}
     </div>
@@ -106,10 +108,10 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
       </div>
 
       {totalPages > 1 && (
-        <nav class="pagination" id="pagination" aria-label="Paginación de guías">
+        <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
           <div class="pagination-info">
             <p class="muted">
-              Mostrando {guias.length} de {totalGuias} guías
+              Mostrando {guias.length} de {totalGuias} publicaciones
             </p>
           </div>
         </nav>

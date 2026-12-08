@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pageTitle } from '../config/site.ts';
 ---
 
 <BaseLayout
-  title="Página no encontrada - Victor Villa"
+  title={pageTitle('Página no encontrada')}
   description="La página que buscas no existe."
 >
   <section class="error-page">
@@ -16,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </p>
         <div class="error-actions">
           <a href="/" class="btn btn-primary">Volver al inicio</a>
-          <a href="/guias" class="btn">Ver guías</a>
+          <a href="/guias" class="btn">Ver publicaciones</a>
         </div>
       </div>
     </div>

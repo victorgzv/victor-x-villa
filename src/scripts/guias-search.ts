@@ -825,7 +825,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     if (count === 0) {
       searchResultsCount.textContent = '';
       searchResultsList.innerHTML = '';
-      searchEmptyState.textContent = `No hay guías para “${query}”`;
+      searchEmptyState.textContent = `No hay publicaciones para “${query}”`;
       searchEmptyState.hidden = false;
       return;
     }

@@ -13,7 +13,7 @@ interface Props {
 const {
   showReels = false,
   enableTopicFilters = false,
-  searchLead = 'Guías y reels sobre Tailandia: elige un tema o busca por palabra.',
+  searchLead = 'Publicaciones y reels sobre Bangkok y Tailandia: elige un tema o busca.',
   hideSelectors = ['#guides-grid', '#pagination'],
 } = Astro.props;
 
@@ -113,7 +113,7 @@ const showReelsJson = showReels ? 'true' : 'false';
       type="search"
       class="guias-search-input"
       placeholder="Escribe aquí para buscar…"
-      aria-label="Buscar guías y reels"
+      aria-label="Buscar publicaciones y reels"
       autocomplete="off"
       enterkeyhint="search"
     />
@@ -171,7 +171,7 @@ const showReelsJson = showReels ? 'true' : 'false';
     )}
 
     <div class="guides-search-results" data-guides-section>
-      <h2 class="guias-search-section-title">Guías</h2>
+      <h2 class="guias-search-section-title">Publicaciones</h2>
       <p class="guias-search-meta muted" data-results-count></p>
       <div class="grid-2 guias-search-results-grid" data-results-list></div>
       <p class="guias-search-empty muted" data-empty-state hidden></p>

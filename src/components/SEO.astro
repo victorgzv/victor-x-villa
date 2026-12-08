@@ -1,4 +1,6 @@
 ---
+import { SITE } from '../config/site.ts';
+
 interface BreadcrumbItem {
   name: string;
   url: string;
@@ -69,8 +71,8 @@ const siteUrl = Astro.site?.toString() || 'https://victorxvilla.netlify.app';
       url: 'https://www.instagram.com/victorxvilla/',
     },
     publisher: {
-      '@type': 'Person',
-      name: 'Victor Villa',
+      '@type': 'Organization',
+      name: SITE.name,
       url: siteUrl,
     },
   })} />
