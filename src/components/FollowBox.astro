@@ -1,12 +1,12 @@
 ---
-// Social links for Victor Villa - Sam-inspired design
+import { SITE } from '../config/site.ts';
 ---
 
 <div class="follow-box">
   <div class="profile-photo">
     <img 
       src="/images/victor-photo.jpg" 
-      alt="Victor Villa"
+      alt={SITE.author}
       width="120"
       height="120"
       loading="lazy"
@@ -14,10 +14,11 @@
     />
   </div>
   
-  <h2 class="heading">Sígueme para más guías</h2>
+  <h2 class="heading">Sigue {SITE.name}</h2>
   
   <p class="description">
-    Nuevas guías y consejos sobre Tailandia y el Sudeste Asiático salen primero como videos. Los artículos completos llegan aquí.
+    Novedades de Bangkok en español: en redes salen primero los reels; las publicaciones completas
+    están aquí.
   </p>
   
   <div class="social-links">

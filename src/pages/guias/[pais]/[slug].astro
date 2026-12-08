@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SEO from '../../../components/SEO.astro';
+import { SITE, pageTitle } from '../../../config/site.ts';
 import FollowBox from '../../../components/FollowBox.astro';
 import MobileStepProgress from '../../../components/MobileStepProgress.astro';
 import GygBlock from '../../../components/GygBlock.astro';
@@ -49,7 +50,7 @@ const relatedGuias = allGuias
 
 const breadcrumbs = [
   { name: 'Inicio', url: '/' },
-  { name: 'Guías', url: '/guias' },
+  { name: 'Publicaciones', url: '/guias' },
   { name: pais.data.title, url: `/guias/${pais.data.slug}` },
   { name: guia.data.title, url: `/guias/${pais.data.slug}/${guia.id}` },
 ];
@@ -107,7 +108,7 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
 ---
 
 <BaseLayout
-  title={`${guia.data.title} - Victor Villa`}
+  title={pageTitle(guia.data.title)}
   description={guia.data.metaDescription || guia.data.excerpt}
   image={guia.data.cover}
   type="article"
@@ -124,7 +125,7 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
       description: guia.data.excerpt,
       published: guia.data.published,
       updated: guia.data.updated,
-      author: 'Victor Villa',
+      author: SITE.author,
       image: guia.data.cover,
     }}
   />
@@ -155,7 +156,7 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
               <div class="author-photo">
                 <img 
                   src="/images/victor-photo.jpg" 
-                  alt="Victor Villa"
+                  alt={SITE.author}
                   width="48"
                   height="48"
                   loading="eager"
@@ -163,7 +164,7 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
                 />
               </div>
               <div class="author-details">
-                <strong>Victor Villa</strong>
+                <strong>{SITE.author} · {SITE.name}</strong>
                 <a 
                   href="https://www.instagram.com/victorxvilla/" 
                   target="_blank" 

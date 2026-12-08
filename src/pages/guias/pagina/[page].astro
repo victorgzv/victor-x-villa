@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../../components/GuiasSearch.astro';
 import { getCollection } from 'astro:content';
+import { pageTitle as buildPageTitle } from '../../../config/site.ts';
 
 export async function getStaticPaths() {
   const allGuias = await getCollection('guias', ({ data }) => {
@@ -37,7 +38,7 @@ const { guias, currentPage, totalPages } = Astro.props;
 const paises = await getCollection('paises');
 const categorias = await getCollection('categorias');
 
-const pageTitle = `Guías de Tailandia — Página ${currentPage}`;
+const pageTitle = buildPageTitle(`Publicaciones — Página ${currentPage}`);
 const canonicalURL = `${Astro.url.origin}/guias/pagina/${currentPage}/`;
 const prevURL = currentPage === 2 ? `${Astro.url.origin}/guias/` : `${Astro.url.origin}/guias/pagina/${currentPage - 1}/`;
 const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${currentPage + 1}/` : null;
@@ -45,7 +46,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
 
 <BaseLayout
   title={pageTitle}
-  description="Todas las guías sobre visados, dinero, transporte, vivienda y más. Información práctica para vivir en Tailandia y otros países."
+  description="Publicaciones en español sobre Bangkok y Tailandia. Archivo paginado."
 >
   <link slot="head" rel="canonical" href={canonicalURL} />
   {currentPage > 1 && <link slot="head" rel="prev" href={prevURL} />}
@@ -53,10 +54,10 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
 
   <section class="guides-header">
     <div class="container">
-      <span class="caps" style="color: var(--blue);">GUÍAS</span>
-      <h1 class="display">Todo lo que necesitas saber</h1>
+      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
+      <h1 class="display">Bangkok y Tailandia en español</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
-        Guías prácticas basadas en experiencia real viviendo en el Sudeste Asiático. Página {currentPage} de {totalPages}.
+        Página {currentPage} de {totalPages}.
       </p>
     </div>
   </section>
@@ -89,7 +90,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
         })}
       </div>
 
-      <nav class="pagination" id="pagination" aria-label="Paginación de guías">
+      <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
         <div class="pagination-controls">
           {currentPage > 1 && (
             <a 

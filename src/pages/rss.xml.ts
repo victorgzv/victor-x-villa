@@ -1,6 +1,7 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
+import { SITE } from '../config/site.ts';
 
 export async function GET(context: APIContext) {
   const allGuias = await getCollection('guias', ({ data }) => !data.draft);
@@ -11,8 +12,8 @@ export async function GET(context: APIContext) {
   );
   
   return rss({
-    title: 'Victor Villa - Guías para vivir en Tailandia',
-    description: 'Guías completas para vivir en Tailandia y otros destinos del Sudeste Asiático. Por Victor Villa, creador español en Bangkok.',
+    title: `${SITE.name} — Publicaciones`,
+    description: SITE.defaultDescription,
     site: context.site?.toString() || 'https://victorxvilla.netlify.app',
     items: sortedGuias.map((guia: any) => {
       const pais = paises.find((p: any) => p.id === guia.data.pais.id);
