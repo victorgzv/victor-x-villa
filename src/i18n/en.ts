@@ -1,0 +1,42 @@
+import type { Dictionary } from './types.ts';
+
+/**
+ * English dictionary stub — ready for a future locale switch.
+ * UI currently ships Spain Spanish (`es.ts`) as the default.
+ */
+export const en: Dictionary = {
+  locale: 'en',
+  chat: {
+    sectionEyebrow: 'AI planner',
+    sectionTitle: 'Plan your trip to Bangkok',
+    sectionIntro:
+      "Ask Explora Bangkok's assistant. It helps with day-by-day itineraries and practical questions about the city and Thailand, in the voice of someone who lives here.",
+    suggestedPromptsLabel: 'Try:',
+    suggestedPrompts: [
+      '3 easy days in Bangkok — what would you do?',
+      'Where should I stay on a first visit?',
+      'How do I get from the airport to the centre?',
+      '10-day itinerary: Bangkok + the north',
+    ],
+    inputPlaceholder: 'Write your question…',
+    send: 'Send',
+    stop: 'Stop',
+    clear: 'New conversation',
+    typing: 'Typing…',
+    emptyState:
+      'Tell me how many days you have, your travel style, and what you fancy. We start from there.',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    errorTitle: 'Could not complete the reply',
+    limitReached:
+      'You have hit the message limit for now. Come back tomorrow or start a shorter conversation.',
+    missingKey:
+      'The planner is not configured yet (API key missing). Meanwhile, browse the guides on the site.',
+    genericError: 'Something went wrong generating the reply. Try again in a moment.',
+    assistantName: 'Explora Bangkok',
+    you: 'You',
+    charactersLeft: 'messages left in this conversation',
+  },
+};
+
+export default en;

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TravelPlannerSection from '../components/TravelPlannerSection.astro';
 import { getCollection } from 'astro:content';
 import { SITE, pageTitle } from '../config/site.ts';
 
@@ -67,12 +68,14 @@ const mapaGuias = mapaSlugs
         descubrir la ciudad.
       </p>
       <div class="hero-actions">
-        <a href="/guias/" class="btn btn-primary">Ver publicaciones →</a>
-        <a href="#actualidad" class="btn hero-btn-ghost">Qué está pasando</a>
+        <a href="#planificador" class="btn btn-primary">Planifica tu viaje →</a>
+        <a href="/guias/" class="btn hero-btn-ghost">Ver publicaciones</a>
       </div>
     </div>
   </div>
   </section>
+
+  <TravelPlannerSection />
 
   <section class="home-section" id="actualidad">
     <div class="container">
