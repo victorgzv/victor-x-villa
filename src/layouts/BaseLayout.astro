@@ -137,7 +137,7 @@ const ogImage = new URL(image, siteUrl).toString();
         <div class="nav-content">
           <a href="/" class="logo">{SITE.nameHeader}</a>
           <div class="nav-right">
-            <div class="nav-links">
+            <div class="nav-links" id="site-nav-menu" data-nav-menu>
               <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
               <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Publicaciones</a>
               <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre mí</a>
@@ -149,6 +149,16 @@ const ogImage = new URL(image, siteUrl).toString();
               aria-label="Oscuro"
             >
               <span data-theme-icon aria-hidden="true">☾</span>
+            </button>
+            <button
+              type="button"
+              class="nav-menu-toggle"
+              data-nav-toggle
+              aria-controls="site-nav-menu"
+              aria-expanded="false"
+              aria-label="Abrir menú"
+            >
+              <span class="nav-menu-toggle__bars" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -228,6 +238,59 @@ const ogImage = new URL(image, siteUrl).toString();
       if (typeof ResizeObserver !== 'undefined' && nav) {
         new ResizeObserver(syncNavHeight).observe(nav);
       }
+
+      const menuToggle = document.querySelector('[data-nav-toggle]');
+      const menu = document.querySelector('[data-nav-menu]');
+
+      function setMenuOpen(open: boolean) {
+        document.documentElement.classList.toggle('nav-menu-open', open);
+        menuToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuToggle?.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        syncNavHeight();
+      }
+
+      function closeMenu() {
+        setMenuOpen(false);
+      }
+
+      menuToggle?.addEventListener('click', () => {
+        const open = !document.documentElement.classList.contains('nav-menu-open');
+        setMenuOpen(open);
+      });
+
+      menu?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenu();
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!document.documentElement.classList.contains('nav-menu-open')) return;
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (nav?.contains(target)) return;
+        closeMenu();
+      });
+
+      window.addEventListener(
+        'resize',
+        () => {
+          if (window.matchMedia('(min-width: 768px)').matches) closeMenu();
+        },
+        { passive: true },
+      );
+
+      const chatOpenObs = new MutationObserver(() => {
+        if (document.documentElement.classList.contains('explora-chat-open')) {
+          closeMenu();
+        }
+      });
+      chatOpenObs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
       
       function handleScroll() {
         const currentScroll = window.pageYOffset;
@@ -246,6 +309,7 @@ const ogImage = new URL(image, siteUrl).toString();
               nav?.classList.remove('hidden');
             } else if (currentScroll > lastScroll && currentScroll > scrollThreshold) {
               nav?.classList.add('hidden');
+              closeMenu();
             } else if (currentScroll < lastScroll) {
               nav?.classList.remove('hidden');
             }
@@ -277,6 +341,10 @@ const ogImage = new URL(image, siteUrl).toString();
                     box-shadow 0.3s var(--transition-ease),
                     visibility 0.2s var(--transition-ease);
       }
+
+      .nav > .container {
+        position: relative;
+      }
       
       .nav.hidden {
         transform: translateY(-100%);
@@ -291,20 +359,23 @@ const ogImage = new URL(image, siteUrl).toString();
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1.25rem 0;
-        gap: 1rem;
+        padding: 0.85rem 0;
+        gap: 0.75rem;
         min-width: 0;
       }
 
       .nav-right {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-left: auto;
         min-width: 0;
-        flex-shrink: 1;
+        flex-shrink: 0;
       }
 
-      .nav-theme-toggle {
+      .nav-theme-toggle,
+      .nav-menu-toggle {
         flex-shrink: 0;
         width: 40px;
         height: 40px;
@@ -320,140 +391,164 @@ const ogImage = new URL(image, siteUrl).toString();
         place-items: center;
       }
 
-      .nav-theme-toggle:hover {
+      .nav-theme-toggle:hover,
+      .nav-menu-toggle:hover {
         border-color: color-mix(in srgb, var(--blue) 40%, var(--hairline));
         background: var(--blue-soft);
       }
 
-      /* Below ~414px the logo + pill links overflow; stack so the page never scrolls sideways */
-      @media (max-width: 413px) {
-        .nav-content {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 0.625rem;
-          padding: 0.75rem 0;
-        }
-
-        .logo {
-          align-self: center;
-          font-size: 0.9375rem;
-          letter-spacing: 0.04em;
-        }
-
-        .nav-right {
-          width: 100%;
-          gap: 0.45rem;
-        }
-
-        .nav-links {
-          width: 100%;
-          justify-content: space-between;
-          gap: 0.25rem;
-          padding: 0.2rem;
-        }
-
-        .nav-link {
-          flex: 1 1 0;
-          justify-content: center;
-          padding: 0.5rem 0.35rem;
-          font-size: 0.75rem;
-          min-height: 40px;
-        }
+      .nav-menu-toggle__bars,
+      .nav-menu-toggle__bars::before,
+      .nav-menu-toggle__bars::after {
+        display: block;
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform 0.2s var(--transition-ease), opacity 0.2s var(--transition-ease);
       }
-      
-      @media (min-width: 768px) {
-        .nav-content {
-          gap: 2rem;
-        }
+
+      .nav-menu-toggle__bars {
+        position: relative;
+      }
+
+      .nav-menu-toggle__bars::before,
+      .nav-menu-toggle__bars::after {
+        content: '';
+        position: absolute;
+        left: 0;
+      }
+
+      .nav-menu-toggle__bars::before {
+        top: -5px;
+      }
+
+      .nav-menu-toggle__bars::after {
+        top: 5px;
+      }
+
+      html.nav-menu-open .nav-menu-toggle__bars {
+        background: transparent;
+      }
+
+      html.nav-menu-open .nav-menu-toggle__bars::before {
+        top: 0;
+        transform: rotate(45deg);
+      }
+
+      html.nav-menu-open .nav-menu-toggle__bars::after {
+        top: 0;
+        transform: rotate(-45deg);
       }
       
       .logo {
-        font-size: 1.125rem;
+        font-size: clamp(0.95rem, 3.6vw, 1.25rem);
         font-weight: 800;
         color: var(--blue);
         text-decoration: none;
         letter-spacing: 0.06em;
         white-space: nowrap;
-        flex-shrink: 0;
+        flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         transition: color 0.2s var(--transition-ease);
       }
       
       .logo:hover {
         color: var(--blue-dark);
       }
-      
-      @media (min-width: 768px) {
-        .logo {
-          font-size: 1.375rem;
-        }
-      }
-      
-      /* Mobile: pill container for nav links */
+
+      /* Mobile: links in overlay panel under the bar */
       .nav-links {
-        display: flex;
-        gap: 0.5rem;
+        display: none;
+        flex-direction: column;
+        gap: 0.15rem;
+        position: absolute;
+        top: calc(100% + 0.35rem);
+        left: 0;
+        right: 0;
+        padding: 0.5rem;
         background: var(--white);
         border: 1px solid var(--hairline);
-        border-radius: 100px;
-        padding: 0.25rem;
-        flex-shrink: 1;
-        min-width: 0;
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-md);
+        z-index: 1;
       }
-      
-      /* Desktop: remove pill container, show plain links */
-      @media (min-width: 768px) {
-        .nav-links {
-          background: transparent;
-          border: none;
-          padding: 0;
-          gap: 2rem;
-          flex-shrink: 0;
-        }
+
+      html.nav-menu-open .nav-links {
+        display: flex;
       }
       
       .nav-link {
-        padding: 0.5rem 0.875rem;
-        border-radius: 100px;
-        font-size: 0.8125rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
         font-weight: 500;
         color: var(--ink);
         text-decoration: none;
-        transition: all 0.2s var(--transition-ease);
+        transition: background 0.2s var(--transition-ease), color 0.2s var(--transition-ease);
         white-space: nowrap;
         touch-action: manipulation;
         min-height: 44px;
-        display: inline-flex;
+        display: flex;
         align-items: center;
       }
-      
-      @media (min-width: 480px) {
-        .nav-link {
-          padding: 0.5rem 1rem;
-          font-size: 0.875rem;
-        }
-      }
-      
-      @media (min-width: 768px) {
-        .nav-link {
-          padding: 0.625rem 0;
-          font-size: 1rem;
-          border-radius: 0;
-          background: transparent;
-        }
-      }
-      
-      /* Mobile active state: light purple background */
+
       .nav-link.active {
-        background: #e8e7ff;
+        background: var(--blue-soft);
         color: var(--blue);
       }
-      
-      /* Desktop hover and active states */
+
+      .nav-link:hover {
+        color: var(--blue);
+      }
+
       @media (min-width: 768px) {
-        .nav-link:hover {
-          color: var(--blue);
+        .nav-content {
+          padding: 1.1rem 0;
+          gap: 1.5rem;
         }
-        
+
+        .nav-right {
+          gap: 0.35rem 1.25rem;
+        }
+
+        .nav-menu-toggle {
+          display: none;
+        }
+
+        .nav-links {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          position: static;
+          left: auto;
+          right: auto;
+          top: auto;
+          gap: 1.25rem;
+          padding: 0;
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+        }
+
+        .logo {
+          font-size: 1.375rem;
+          flex-shrink: 0;
+          overflow: visible;
+          text-overflow: unset;
+        }
+
+        .nav-link {
+          padding: 0.35rem 0;
+          min-height: 0;
+          border-radius: 0;
+          font-size: 0.95rem;
+          background: transparent;
+        }
+
         .nav-link.active {
           background: transparent;
           color: var(--blue);
