@@ -12,6 +12,8 @@ interface Props {
   keywords?: string[];
   gygScript?: boolean;
   homeSchema?: boolean;
+  /** Lock the page to one viewport (no document scroll). Used by the planner home. */
+  viewportLock?: boolean;
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   keywords,
   gygScript = false,
   homeSchema = false,
+  viewportLock = false,
 } = Astro.props;
 
 const siteUrl = Astro.site?.toString() || 'https://victorxvilla.netlify.app';
@@ -128,7 +131,7 @@ const ogImage = new URL(image, siteUrl).toString();
       },
     })} />
   </head>
-  <body>
+  <body class:list={[{ 'page-lock': viewportLock }]}>
     <nav class="nav" data-site-nav>
       <div class="container">
         <div class="nav-content">
@@ -156,16 +159,18 @@ const ogImage = new URL(image, siteUrl).toString();
       <slot />
     </main>
     
-    <footer class="footer">
-      <div class="container">
-        <div class="footer-content">
-          <p class="muted">© {new Date().getFullYear()} {SITE.name}. Bangkok en español.</p>
-          <div class="footer-links">
-            <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">Instagram</a>
+    {!viewportLock && (
+      <footer class="footer">
+        <div class="container">
+          <div class="footer-content">
+            <p class="muted">© {new Date().getFullYear()} {SITE.name}. Bangkok en español.</p>
+            <div class="footer-links">
+              <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    )}
     
     <script>
       // Hide on scroll down, show on scroll up (like Sam's site)
@@ -455,6 +460,32 @@ const ogImage = new URL(image, siteUrl).toString();
         }
       }
       
+      /* Planner home: exactly one screen, no document scroll (chat open or closed). */
+      html:has(body.page-lock) {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body.page-lock {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+
+      body.page-lock .nav {
+        flex-shrink: 0;
+      }
+
+      body.page-lock main {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
       .footer {
         margin-top: 6rem;
         padding: 3rem 0;
