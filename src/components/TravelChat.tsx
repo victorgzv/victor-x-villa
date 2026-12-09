@@ -128,6 +128,8 @@ export default function TravelChat({
 }: TravelChatProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [maximized, setMaximized] = useState(false);
+  /** Maximize only when the panel is not already full-bleed (desktop / wide). */
+  const [canMaximize, setCanMaximize] = useState(false);
   const [theme, setTheme] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
   const [input, setInput] = useState('');
@@ -163,6 +165,18 @@ export default function TravelChat({
 
   const toggleMaximize = useCallback(() => {
     setMaximized((value) => !value);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 641px)');
+    const sync = () => {
+      const wide = mq.matches;
+      setCanMaximize(wide);
+      if (!wide) setMaximized(false);
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
@@ -218,12 +232,13 @@ export default function TravelChat({
   }, [closePanel, openPanel]);
 
   useEffect(() => {
+    const isMaximized = open && maximized && canMaximize;
     document.documentElement.classList.toggle('explora-chat-open', open);
-    document.documentElement.classList.toggle('explora-chat-maximized', open && maximized);
+    document.documentElement.classList.toggle('explora-chat-maximized', isMaximized);
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (maximized) setMaximized(false);
+      if (maximized && canMaximize) setMaximized(false);
       else closePanel();
     };
     window.addEventListener('keydown', onKey);
@@ -236,7 +251,7 @@ export default function TravelChat({
       document.documentElement.classList.remove('explora-chat-open');
       document.documentElement.classList.remove('explora-chat-maximized');
     };
-  }, [closePanel, maximized, open]);
+  }, [canMaximize, closePanel, maximized, open]);
 
   const transport = useMemo(
     () =>
@@ -368,7 +383,7 @@ export default function TravelChat({
       <aside
         id="explora-chat-panel"
         ref={panelRef}
-        className={`tb-chat${open ? ' is-open' : ''}${maximized ? ' is-maximized' : ''}`}
+        className={`tb-chat${open ? ' is-open' : ''}${maximized && canMaximize ? ' is-maximized' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={strings.assistantName}
@@ -392,16 +407,18 @@ export default function TravelChat({
             <button type="button" className="tb-chat__text-btn" onClick={resetConversation}>
               {strings.clear}
             </button>
-            <button
-              type="button"
-              className="tb-chat__icon-btn"
-              onClick={toggleMaximize}
-              aria-label={maximized ? strings.restorePanel : strings.maximizePanel}
-              aria-pressed={maximized}
-              title={maximized ? strings.restorePanel : strings.maximizePanel}
-            >
-              {maximized ? '❐' : '⛶'}
-            </button>
+            {canMaximize && (
+              <button
+                type="button"
+                className="tb-chat__icon-btn tb-chat__maximize-btn"
+                onClick={toggleMaximize}
+                aria-label={maximized ? strings.restorePanel : strings.maximizePanel}
+                aria-pressed={maximized}
+                title={maximized ? strings.restorePanel : strings.maximizePanel}
+              >
+                {maximized ? '❐' : '⛶'}
+              </button>
+            )}
             <button
               type="button"
               className="tb-chat__icon-btn"
@@ -1172,6 +1189,14 @@ export default function TravelChat({
           .tb-chat {
             width: 100vw;
             border-left: none;
+          }
+
+          .tb-chat.is-maximized {
+            width: 100vw;
+          }
+
+          .tb-chat__maximize-btn {
+            display: none;
           }
 
           .tb-chat__composer {
