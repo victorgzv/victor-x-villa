@@ -2,74 +2,28 @@
 import TravelChat from './TravelChat.tsx';
 import { getDictionary } from '../i18n/index.ts';
 
-interface Props {
-  /** Compact hero placement: no outer section chrome, no external prompt list. */
-  variant?: 'hero' | 'section';
-}
-
-const { variant = 'hero' } = Astro.props;
 const dict = getDictionary('es');
 const { chat } = dict;
-const isHero = variant === 'hero';
 ---
 
-{
-  isHero ? (
-    <div class="planner-hero-chat" id="planificador" data-pagefind-ignore>
-      {/* SEO-relevant static intro kept server-rendered for crawlers */}
-      <div class="planner-seo-copy visually-hidden">
-        <h2>{chat.sectionTitle}</h2>
-        <p>{chat.sectionIntro}</p>
-      </div>
-      <TravelChat
-        client:load
-        strings={chat}
-        suggestedPrompts={chat.suggestedPrompts}
-        compact
-      />
+<section class="planner-section" id="planificador" data-pagefind-ignore>
+  <div class="container">
+    <div class="planner-intro">
+      <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
+      <h1 class="planner-title">{chat.sectionTitle}</h1>
+      <p class="muted planner-dek">{chat.sectionIntro}</p>
     </div>
-  ) : (
-    <section class="planner-section" id="planificador" data-pagefind-ignore>
-      <div class="container">
-        <div class="planner-intro">
-          <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
-          <h2>{chat.sectionTitle}</h2>
-          <p class="muted planner-dek">{chat.sectionIntro}</p>
-        </div>
-        <TravelChat
-          client:visible
-          strings={chat}
-          suggestedPrompts={chat.suggestedPrompts}
-        />
-      </div>
-    </section>
-  )
-}
+    <TravelChat
+      client:load
+      strings={chat}
+      suggestedPrompts={chat.suggestedPrompts}
+    />
+  </div>
+</section>
 
 <style>
-  .planner-hero-chat {
-    width: 100%;
-    max-width: 42rem;
-  }
-
-  .planner-seo-copy {
-    margin: 0;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .planner-section {
-    padding: 2.75rem 0 3rem;
+    padding: 2rem 0 2.5rem;
     background:
       linear-gradient(
         180deg,
@@ -81,7 +35,7 @@ const isHero = variant === 'hero';
 
   @media (min-width: 768px) {
     .planner-section {
-      padding: 3.5rem 0 4rem;
+      padding: 2.75rem 0 3.25rem;
     }
   }
 
@@ -90,12 +44,15 @@ const isHero = variant === 'hero';
     margin-bottom: 1.5rem;
   }
 
-  .planner-intro h2 {
+  .planner-title {
     margin: 0.35rem 0 0.75rem;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
   }
 
   .planner-dek {
-    margin: 0 0 1.25rem;
+    margin: 0;
     font-size: 1rem;
     line-height: 1.55;
   }

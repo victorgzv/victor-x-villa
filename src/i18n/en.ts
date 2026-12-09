@@ -36,6 +36,14 @@ export const en: Dictionary = {
     assistantName: 'Explora Bangkok',
     you: 'You',
     charactersLeft: 'messages left in this conversation',
+    offersTitle: 'Bookings & affiliates',
+    offerGyg: 'GetYourGuide',
+    offerAffiliate: 'Affiliate',
+    offerOpen: 'View offer',
+    offerCode: 'Code',
+    offerDiscount: 'Discount',
+    offerDisclosure:
+      'Some links are affiliate: if you book through them, Victor earns a commission at no extra cost to you.',
   },
 };
 

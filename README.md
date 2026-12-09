@@ -84,7 +84,7 @@ Variables útiles (todas opcionales salvo la clave):
 | `MAX_MESSAGES_PER_SESSION` | `20` | Tope por conversación |
 | `MAX_MESSAGES_PER_IP_PER_DAY` | `30` | Tope diario por IP (Netlify Blobs + fallback memoria) |
 | `MAX_OUTPUT_TOKENS` | `800` | Tope de tokens de salida |
-| `TOOLS_ENABLED` | `false` | Activa tool calling (`searchGuides`, etc.) |
+| `TOOLS_ENABLED` | `false` | Activa tools extra (`searchGuides`, `buildItinerary`). GetYourGuide + afiliados van siempre activos |
 | `RAG_ENABLED` | `false` | Activa recuperación pgvector |
 | `SUPABASE_URL` | — | Solo si `RAG_ENABLED=true` |
 | `SUPABASE_SERVICE_KEY` | — | Solo servidor; nunca en el cliente |

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import {
   convertToModelMessages,
+  stepCountIs,
   streamText,
   type UIMessage,
 } from 'ai';
@@ -100,7 +101,13 @@ export const POST: APIRoute = async ({ request }) => {
       system,
       messages: await convertToModelMessages(messages),
       maxOutputTokens: agentEnv.maxOutputTokens(),
-      ...(tools ? { tools } : {}),
+      ...(tools
+        ? {
+            tools,
+            // Allow tool call(s) + final text reply.
+            stopWhen: stepCountIs(4),
+          }
+        : {}),
       onError: ({ error }) => {
         // Logs status/code/type/message only — never the API key.
         logOpenAiError(error, 'streamText.onError');

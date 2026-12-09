@@ -22,6 +22,13 @@ export interface ChatDictionary {
   assistantName: string;
   you: string;
   charactersLeft: string;
+  offersTitle: string;
+  offerGyg: string;
+  offerAffiliate: string;
+  offerOpen: string;
+  offerCode: string;
+  offerDiscount: string;
+  offerDisclosure: string;
 }
 
 export interface Dictionary {

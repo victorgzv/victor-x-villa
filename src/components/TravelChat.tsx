@@ -15,8 +15,81 @@ type Theme = 'light' | 'dark';
 interface TravelChatProps {
   strings: ChatDictionary;
   suggestedPrompts: string[];
-  /** Slightly shorter shell for hero placement above the fold. */
-  compact?: boolean;
+}
+
+interface OfferCard {
+  id: string;
+  title: string;
+  url: string | null;
+  kind: 'getyourguide' | 'affiliate';
+  discount?: string | null;
+  code?: string | null;
+  category?: string;
+}
+
+function normalizeOffer(raw: Record<string, unknown>): OfferCard | null {
+  const title =
+    (typeof raw.title === 'string' && raw.title) ||
+    (typeof raw.name === 'string' && raw.name) ||
+    '';
+  if (!title) return null;
+  const url = typeof raw.url === 'string' && raw.url.trim() ? raw.url : null;
+  const kind =
+    raw.kind === 'getyourguide' ||
+    raw.provider === 'getyourguide' ||
+    (typeof raw.id === 'string' && raw.id.startsWith('gyg-'))
+      ? 'getyourguide'
+      : 'affiliate';
+  return {
+    id: typeof raw.id === 'string' ? raw.id : title,
+    title,
+    url,
+    kind,
+    discount: typeof raw.discount === 'string' ? raw.discount : null,
+    code: typeof raw.code === 'string' ? raw.code : null,
+    category: typeof raw.category === 'string' ? raw.category : undefined,
+  };
+}
+
+function offersFromParts(parts: Array<Record<string, unknown>> | undefined): OfferCard[] {
+  if (!parts?.length) return [];
+  const seen = new Set<string>();
+  const offers: OfferCard[] = [];
+
+  for (const part of parts) {
+    const type = typeof part.type === 'string' ? part.type : '';
+    const toolName =
+      typeof part.toolName === 'string'
+        ? part.toolName
+        : type.startsWith('tool-')
+          ? type.slice('tool-'.length)
+          : '';
+    if (
+      toolName !== 'searchGetYourGuide' &&
+      toolName !== 'suggestAffiliate' &&
+      type !== 'tool-searchGetYourGuide' &&
+      type !== 'tool-suggestAffiliate'
+    ) {
+      continue;
+    }
+    if (part.state !== 'output-available') continue;
+    const output = part.output as { results?: unknown[]; offer?: unknown } | undefined;
+    const rows: unknown[] = [];
+    if (Array.isArray(output?.results)) rows.push(...output.results);
+    if (output?.offer && typeof output.offer === 'object') rows.push(output.offer);
+
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue;
+      const offer = normalizeOffer(row as Record<string, unknown>);
+      if (!offer) continue;
+      const key = offer.url || offer.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      offers.push(offer);
+    }
+  }
+
+  return offers;
 }
 
 const SESSION_KEY = 'explora-bangkok-chat-session';
@@ -48,7 +121,6 @@ function messageText(parts: Array<{ type: string; text?: string }> | undefined):
 export default function TravelChat({
   strings,
   suggestedPrompts,
-  compact = false,
 }: TravelChatProps) {
   const [theme, setTheme] = useState<Theme>('light');
   const [input, setInput] = useState('');
@@ -196,10 +268,7 @@ export default function TravelChat({
   };
 
   return (
-    <div
-      className={`tb-chat tb-chat--${theme}${compact ? ' tb-chat--compact' : ''}`}
-      data-theme={theme}
-    >
+    <div className={`tb-chat tb-chat--${theme}`} data-theme={theme}>
       <div className="tb-chat__toolbar">
         <div className="tb-chat__toolbar-left">
           <span className="tb-chat__avatar" aria-hidden="true">
@@ -249,8 +318,17 @@ export default function TravelChat({
         )}
 
         {messages.map((message) => {
-          const text = messageText(message.parts);
-          if (!text && message.role === 'assistant' && busy) return null;
+          const text = messageText(message.parts as Array<{ type: string; text?: string }>);
+          const offers =
+            message.role === 'assistant'
+              ? offersFromParts(message.parts as Array<Record<string, unknown>>)
+              : [];
+          if (!text && offers.length === 0 && message.role === 'assistant' && busy) {
+            return null;
+          }
+          if (!text && offers.length === 0 && message.role === 'assistant') {
+            return null;
+          }
           return (
             <div
               key={message.id}
@@ -260,7 +338,60 @@ export default function TravelChat({
                 <span className="tb-chat__bubble-label">
                   {message.role === 'user' ? strings.you : strings.assistantName}
                 </span>
-                <div className="tb-chat__bubble-text">{text}</div>
+                {text ? <div className="tb-chat__bubble-text">{text}</div> : null}
+                {offers.length > 0 && (
+                  <div className="tb-chat__offers" aria-label={strings.offersTitle}>
+                    <p className="tb-chat__offers-title">{strings.offersTitle}</p>
+                    <ul className="tb-chat__offer-list">
+                      {offers.map((offer) => (
+                        <li key={offer.id} className="tb-chat__offer">
+                          <div className="tb-chat__offer-meta">
+                            <span
+                              className={`tb-chat__offer-badge tb-chat__offer-badge--${offer.kind}`}
+                            >
+                              {offer.kind === 'getyourguide'
+                                ? strings.offerGyg
+                                : strings.offerAffiliate}
+                            </span>
+                            <strong className="tb-chat__offer-name">{offer.title}</strong>
+                            {(offer.discount || offer.code) && (
+                              <p className="tb-chat__offer-perks">
+                                {offer.discount ? (
+                                  <span>
+                                    {strings.offerDiscount}: {offer.discount}
+                                  </span>
+                                ) : null}
+                                {offer.discount && offer.code ? ' · ' : null}
+                                {offer.code ? (
+                                  <span>
+                                    {strings.offerCode}: <code>{offer.code}</code>
+                                  </span>
+                                ) : null}
+                              </p>
+                            )}
+                          </div>
+                          {offer.url ? (
+                            <a
+                              className="tb-chat__offer-link"
+                              href={offer.url}
+                              target="_blank"
+                              rel="sponsored noopener noreferrer"
+                            >
+                              {strings.offerOpen}
+                            </a>
+                          ) : (
+                            <span className="tb-chat__offer-link tb-chat__offer-link--disabled">
+                              {offer.code
+                                ? `${strings.offerCode}: ${offer.code}`
+                                : strings.offerAffiliate}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="tb-chat__offer-disclosure">{strings.offerDisclosure}</p>
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -342,11 +473,6 @@ export default function TravelChat({
           overflow: hidden;
           color: var(--tb-ink);
           animation: tb-fade-in 0.45s var(--transition-ease, cubic-bezier(0.4,0,0.2,1)) both;
-        }
-
-        .tb-chat--compact {
-          min-height: min(52vh, 480px);
-          max-height: 560px;
         }
 
         .tb-chat--dark {
@@ -549,6 +675,108 @@ export default function TravelChat({
           font-size: 0.9375rem;
         }
 
+        .tb-chat__offers {
+          margin-top: 0.85rem;
+          padding-top: 0.75rem;
+          border-top: 1px solid var(--tb-line);
+        }
+
+        .tb-chat__offers-title {
+          margin: 0 0 0.55rem;
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--tb-muted);
+        }
+
+        .tb-chat__offer-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: grid;
+          gap: 0.55rem;
+        }
+
+        .tb-chat__offer {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.65rem 0.85rem;
+          padding: 0.7rem 0.8rem;
+          border: 1px solid var(--tb-line);
+          border-radius: 12px;
+          background: color-mix(in srgb, var(--tb-panel) 80%, transparent);
+        }
+
+        .tb-chat__offer-meta {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .tb-chat__offer-badge {
+          display: inline-block;
+          margin-bottom: 0.25rem;
+          font-size: 0.6875rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--tb-accent);
+        }
+
+        .tb-chat__offer-name {
+          display: block;
+          font-size: 0.9rem;
+          line-height: 1.35;
+        }
+
+        .tb-chat__offer-perks {
+          margin: 0.3rem 0 0;
+          font-size: 0.78rem;
+          color: var(--tb-muted);
+          line-height: 1.4;
+        }
+
+        .tb-chat__offer-perks code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: var(--tb-ink);
+        }
+
+        .tb-chat__offer-link {
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 36px;
+          padding: 0.4rem 0.85rem;
+          border-radius: 999px;
+          background: var(--tb-accent);
+          color: #fff;
+          text-decoration: none;
+          font-size: 0.8125rem;
+          font-weight: 600;
+        }
+
+        .tb-chat__offer-link:hover {
+          filter: brightness(1.05);
+        }
+
+        .tb-chat__offer-link--disabled {
+          background: transparent;
+          color: var(--tb-muted);
+          border: 1px solid var(--tb-line);
+        }
+
+        .tb-chat__offer-disclosure {
+          margin: 0.65rem 0 0;
+          font-size: 0.75rem;
+          line-height: 1.45;
+          color: var(--tb-muted);
+        }
+
         .tb-chat__typing {
           display: inline-flex;
           gap: 0.28rem;
@@ -669,10 +897,6 @@ export default function TravelChat({
             min-height: 70vh;
             max-height: none;
             border-radius: 14px;
-          }
-
-          .tb-chat--compact {
-            min-height: min(58vh, 420px);
           }
 
           .tb-chat__composer {

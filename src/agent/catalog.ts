@@ -58,12 +58,14 @@ export const AFFILIATE_CATALOG: AffiliateOffer[] = [
     id: 'getyourguide-bangkok',
     name: 'GetYourGuide Bangkok',
     category: 'activities',
-    description: 'Actividades y tours en Bangkok.',
-    url: 'https://www.getyourguide.com/bangkok-l45/',
+    description:
+      'Actividades y tours en Bangkok (y el resto de Tailandia). Usa searchGetYourGuide para devolver actividades concretas con enlace de afiliado.',
+    url: 'https://www.getyourguide.com/bangkok-l169/?partner_id=DFRNJSB&utm_medium=online_publisher&cmp=explora-bangkok-chat',
     discount: '5 % de descuento',
     code: 'VICTORXVILLA5',
     personalUseClaim: false,
-    whenToSuggest: 'Cuando quieren reservar actividades, tours o atracciones en Bangkok.',
+    whenToSuggest:
+      'Cuando quieren reservar actividades, tours o atracciones. Prefiere searchGetYourGuide para resultados concretos; este enlace es el fallback de destino.',
   },
   {
     id: '12go',
@@ -207,7 +209,12 @@ export function formatCatalogForPrompt(): string {
     (g) => `- ${g.title} → ${g.url} (temas: ${g.topics.join(', ')})`,
   ).join('\n');
 
-  return `## Catálogo de afiliados (máx. 1 sugerencia comercial por respuesta)
+  return `## Herramientas de ofertas (úsalas; el chat muestra tarjetas)
+- \`searchGetYourGuide\`: actividades/tours GetYourGuide con enlaces de afiliado (partner DFRNJSB, código VICTORXVILLA5).
+- \`suggestAffiliate\`: eSIM (Saily), seguro (IATI), tours en español (Tu Guía en Tailandia), 12Go, GetYourGuide genérico.
+Cuando el usuario pida tours, entradas, excursiones, eSIM, seguro o transporte entre ciudades, llama a la herramienta adecuada antes de responder. No inventes URLs fuera del catálogo.
+
+## Catálogo de afiliados
 ${affiliates}
 
 ## Guías del sitio (enlaza cuando encajen)
