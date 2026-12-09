@@ -127,6 +127,7 @@ export default function TravelChat({
   defaultOpen = false,
 }: TravelChatProps) {
   const [open, setOpen] = useState(defaultOpen);
+  const [maximized, setMaximized] = useState(false);
   const [theme, setTheme] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
   const [input, setInput] = useState('');
@@ -152,11 +153,16 @@ export default function TravelChat({
 
   const closePanel = useCallback(() => {
     setOpen(false);
+    setMaximized(false);
     try {
       window.localStorage.setItem(OPEN_KEY, '0');
     } catch {
       /* ignore */
     }
+  }, []);
+
+  const toggleMaximize = useCallback(() => {
+    setMaximized((value) => !value);
   }, []);
 
   useEffect(() => {
@@ -213,9 +219,12 @@ export default function TravelChat({
 
   useEffect(() => {
     document.documentElement.classList.toggle('explora-chat-open', open);
+    document.documentElement.classList.toggle('explora-chat-maximized', open && maximized);
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') closePanel();
+      if (e.key !== 'Escape') return;
+      if (maximized) setMaximized(false);
+      else closePanel();
     };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -225,8 +234,9 @@ export default function TravelChat({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
       document.documentElement.classList.remove('explora-chat-open');
+      document.documentElement.classList.remove('explora-chat-maximized');
     };
-  }, [closePanel, open]);
+  }, [closePanel, maximized, open]);
 
   const transport = useMemo(
     () =>
@@ -358,7 +368,7 @@ export default function TravelChat({
       <aside
         id="explora-chat-panel"
         ref={panelRef}
-        className={`tb-chat${open ? ' is-open' : ''}`}
+        className={`tb-chat${open ? ' is-open' : ''}${maximized ? ' is-maximized' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={strings.assistantName}
@@ -381,6 +391,16 @@ export default function TravelChat({
           <div className="tb-chat__toolbar-actions">
             <button type="button" className="tb-chat__text-btn" onClick={resetConversation}>
               {strings.clear}
+            </button>
+            <button
+              type="button"
+              className="tb-chat__icon-btn"
+              onClick={toggleMaximize}
+              aria-label={maximized ? strings.restorePanel : strings.maximizePanel}
+              aria-pressed={maximized}
+              title={maximized ? strings.restorePanel : strings.maximizePanel}
+            >
+              {maximized ? '❐' : '⛶'}
             </button>
             <button
               type="button"
@@ -640,7 +660,10 @@ export default function TravelChat({
 
         .tb-shell__backdrop {
           position: fixed;
-          inset: 0;
+          top: var(--explora-nav-height, 72px);
+          right: 0;
+          bottom: 0;
+          left: 0;
           z-index: 10001;
           background: rgba(10, 10, 12, 0.45);
           opacity: 0;
@@ -655,24 +678,31 @@ export default function TravelChat({
 
         .tb-chat {
           position: fixed;
-          top: 0;
+          top: var(--explora-nav-height, 72px);
           right: 0;
           z-index: 10003;
           display: flex;
           flex-direction: column;
           width: min(100vw, 440px);
-          height: 100dvh;
-          max-height: 100dvh;
+          height: calc(100dvh - var(--explora-nav-height, 72px));
+          max-height: calc(100dvh - var(--explora-nav-height, 72px));
           background: var(--tb-bg);
           border-left: 1px solid var(--tb-line);
           box-shadow: var(--tb-shadow);
           transform: translateX(104%);
-          transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+          transition:
+            transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+            width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
           color: var(--tb-ink);
         }
 
         .tb-chat.is-open {
           transform: translateX(0);
+        }
+
+        .tb-chat.is-maximized {
+          width: 100vw;
+          border-left: none;
         }
 
         @keyframes tb-fade-in {

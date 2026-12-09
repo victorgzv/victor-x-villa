@@ -31,6 +31,7 @@ html[data-theme='light'] {
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   --shadow-blue: 0 4px 16px rgba(23, 38, 240, 0.12);
   --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --explora-nav-height: 72px;
   color-scheme: light;
 }
 
@@ -52,11 +53,16 @@ html[data-theme='dark'] {
   color-scheme: dark;
 }
 
-/* Hide sticky header while the planner panel is open */
+/* Keep header visible and above the chat panel while planner is open */
 html.explora-chat-open .nav {
-  transform: translateY(-110%) !important;
-  pointer-events: none !important;
-  visibility: hidden;
+  transform: none !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 10010;
+}
+
+html.explora-chat-open .nav.hidden {
+  transform: none !important;
 }
 
 * {

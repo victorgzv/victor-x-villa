@@ -129,14 +129,24 @@ const ogImage = new URL(image, siteUrl).toString();
     })} />
   </head>
   <body>
-    <nav class="nav">
+    <nav class="nav" data-site-nav>
       <div class="container">
         <div class="nav-content">
           <a href="/" class="logo">{SITE.nameHeader}</a>
-          <div class="nav-links">
-            <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
-            <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Publicaciones</a>
-            <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre mí</a>
+          <div class="nav-right">
+            <div class="nav-links">
+              <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
+              <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Publicaciones</a>
+              <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre mí</a>
+            </div>
+            <button
+              type="button"
+              class="nav-theme-toggle"
+              data-theme-toggle
+              aria-label="Oscuro"
+            >
+              <span data-theme-icon aria-hidden="true">☾</span>
+            </button>
           </div>
         </div>
       </div>
@@ -163,30 +173,81 @@ const ogImage = new URL(image, siteUrl).toString();
       let ticking = false;
       const nav = document.querySelector('.nav');
       const scrollThreshold = 100;
+      const THEME_KEY = 'explora-bangkok-theme';
+
+      function currentTheme(): 'dark' | 'light' {
+        return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      }
+
+      function syncThemeToggle() {
+        const theme = currentTheme();
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          const icon = btn.querySelector('[data-theme-icon]');
+          if (theme === 'dark') {
+            btn.setAttribute('aria-label', 'Claro');
+            if (icon) icon.textContent = '☀';
+          } else {
+            btn.setAttribute('aria-label', 'Oscuro');
+            if (icon) icon.textContent = '☾';
+          }
+        });
+      }
+
+      function applyTheme(theme: 'dark' | 'light') {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch {
+          /* ignore */
+        }
+        window.dispatchEvent(new CustomEvent('explora:theme', { detail: { theme } }));
+        syncThemeToggle();
+      }
+
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+        });
+      });
+      syncThemeToggle();
+
+      function syncNavHeight() {
+        const el = document.querySelector('[data-site-nav]');
+        if (!(el instanceof HTMLElement)) return;
+        const h = Math.ceil(el.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--explora-nav-height', `${h}px`);
+      }
+
+      syncNavHeight();
+      window.addEventListener('resize', syncNavHeight, { passive: true });
+      if (typeof ResizeObserver !== 'undefined' && nav) {
+        new ResizeObserver(syncNavHeight).observe(nav);
+      }
       
       function handleScroll() {
         const currentScroll = window.pageYOffset;
+        const chatOpen = document.documentElement.classList.contains('explora-chat-open');
         
         if (!ticking) {
           window.requestAnimationFrame(() => {
-            // Add backdrop blur effect after scrolling past threshold
             if (currentScroll > scrollThreshold) {
               nav?.classList.add('scrolled');
             } else {
               nav?.classList.remove('scrolled');
             }
-            
-            // Hide on scroll down, show on scroll up
-            if (currentScroll > lastScroll && currentScroll > scrollThreshold) {
-              // Scrolling down - hide nav
+
+            // Keep header pinned while the planner panel is open.
+            if (chatOpen) {
+              nav?.classList.remove('hidden');
+            } else if (currentScroll > lastScroll && currentScroll > scrollThreshold) {
               nav?.classList.add('hidden');
             } else if (currentScroll < lastScroll) {
-              // Scrolling up - show nav
               nav?.classList.remove('hidden');
             }
             
             lastScroll = currentScroll;
             ticking = false;
+            syncNavHeight();
           });
           
           ticking = true;
@@ -200,7 +261,7 @@ const ogImage = new URL(image, siteUrl).toString();
       .nav {
         position: sticky;
         top: 0;
-        z-index: 100;
+        z-index: 10010;
         background: var(--nav-bg);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
@@ -230,6 +291,35 @@ const ogImage = new URL(image, siteUrl).toString();
         min-width: 0;
       }
 
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+
+      .nav-theme-toggle {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline);
+        background: var(--white);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .nav-theme-toggle:hover {
+        border-color: color-mix(in srgb, var(--blue) 40%, var(--hairline));
+        background: var(--blue-soft);
+      }
+
       /* Below ~414px the logo + pill links overflow; stack so the page never scrolls sideways */
       @media (max-width: 413px) {
         .nav-content {
@@ -243,6 +333,11 @@ const ogImage = new URL(image, siteUrl).toString();
           align-self: center;
           font-size: 0.9375rem;
           letter-spacing: 0.04em;
+        }
+
+        .nav-right {
+          width: 100%;
+          gap: 0.45rem;
         }
 
         .nav-links {

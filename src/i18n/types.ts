@@ -13,8 +13,6 @@ export interface ChatDictionary {
   clear: string;
   typing: string;
   emptyState: string;
-  themeLight: string;
-  themeDark: string;
   errorTitle: string;
   limitReached: string;
   missingKey: string;
@@ -32,6 +30,8 @@ export interface ChatDictionary {
   openPanel: string;
   closePanel: string;
   openCta: string;
+  maximizePanel: string;
+  restorePanel: string;
 }
 
 export interface Dictionary {

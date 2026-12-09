@@ -21,8 +21,6 @@ export const es: Dictionary = {
     typing: 'Escribiendo…',
     emptyState:
       'Cuéntame cuántos días tienes, tu estilo de viaje y qué te apetece. Empezamos por ahí.',
-    themeLight: 'Claro',
-    themeDark: 'Oscuro',
     errorTitle: 'No se pudo completar la respuesta',
     limitReached:
       'Has llegado al límite de mensajes por ahora. Vuelve mañana o empieza una conversación nueva más corta.',
@@ -43,6 +41,8 @@ export const es: Dictionary = {
     openPanel: 'Planificador IA',
     closePanel: 'Cerrar planificador',
     openCta: 'Abrir planificador →',
+    maximizePanel: 'Maximizar',
+    restorePanel: 'Restaurar',
   },
 };
 

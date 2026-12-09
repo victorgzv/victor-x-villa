@@ -9,18 +9,7 @@ const { chat } = dict;
 <section class="planner-section" id="planificador" data-pagefind-ignore>
   <div class="container planner-strip">
     <div class="planner-intro">
-      <div class="planner-top">
-        <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
-        <button
-          type="button"
-          class="theme-toggle"
-          data-theme-toggle
-          aria-label={chat.themeDark}
-        >
-          <span data-theme-icon aria-hidden="true">☾</span>
-          <span data-theme-label>{chat.themeDark}</span>
-        </button>
-      </div>
+      <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
       <h1 class="planner-title">{chat.sectionTitle}</h1>
       <p class="muted planner-dek">{chat.sectionIntro}</p>
       <button type="button" class="btn btn-primary" data-open-chat>
@@ -37,46 +26,6 @@ const { chat } = dict;
 </section>
 
 <script>
-  const THEME_KEY = 'explora-bangkok-theme';
-
-  function currentTheme(): 'dark' | 'light' {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  }
-
-  function applyTheme(theme: 'dark' | 'light') {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* ignore */
-    }
-    window.dispatchEvent(new CustomEvent('explora:theme', { detail: { theme } }));
-    syncToggleUi();
-  }
-
-  function syncToggleUi() {
-    const theme = currentTheme();
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      const icon = btn.querySelector('[data-theme-icon]');
-      const label = btn.querySelector('[data-theme-label]');
-      if (theme === 'dark') {
-        btn.setAttribute('aria-label', 'Claro');
-        if (icon) icon.textContent = '☀';
-        if (label) label.textContent = 'Claro';
-      } else {
-        btn.setAttribute('aria-label', 'Oscuro');
-        if (icon) icon.textContent = '☾';
-        if (label) label.textContent = 'Oscuro';
-      }
-    });
-  }
-
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
-    });
-  });
-
   document.querySelectorAll('[data-open-chat]').forEach((el) => {
     el.addEventListener('click', (event) => {
       event.preventDefault();
@@ -84,8 +33,6 @@ const { chat } = dict;
       window.dispatchEvent(new CustomEvent('explora:focus-chat'));
     });
   });
-
-  syncToggleUi();
 </script>
 
 <style>
@@ -118,37 +65,8 @@ const { chat } = dict;
     max-width: 40rem;
   }
 
-  .planner-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding: 0.35rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: var(--white);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.8125rem;
-    font-weight: 650;
-    cursor: pointer;
-  }
-
-  .theme-toggle:hover {
-    border-color: color-mix(in srgb, var(--blue) 40%, var(--hairline));
-    background: var(--blue-soft);
-  }
-
   .planner-title {
-    margin: 0 0 0.75rem;
+    margin: 0.35rem 0 0.75rem;
     font-size: clamp(1.75rem, 4.5vw, 2.5rem);
     letter-spacing: -0.03em;
     line-height: 1.12;
