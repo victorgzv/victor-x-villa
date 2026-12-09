@@ -576,10 +576,10 @@ export default function TravelChat({
           --tb-code-bg: #eef0ff;
           --tb-code-fg: #1726f0;
           --tb-shadow: 0 12px 40px rgba(0,0,0,.18);
-          --tb-fab-bottom: max(1rem, env(safe-area-inset-bottom));
+          --tb-fab-bottom: max(1.25rem, env(safe-area-inset-bottom));
           --tb-fab-right: max(1rem, env(safe-area-inset-right));
           position: relative;
-          z-index: 80;
+          z-index: 110;
           color: var(--tb-ink);
         }
 
@@ -603,7 +603,7 @@ export default function TravelChat({
           position: fixed;
           right: var(--tb-fab-right);
           bottom: var(--tb-fab-bottom);
-          z-index: 85;
+          z-index: 130;
           display: inline-flex;
           align-items: center;
           gap: 0.65rem;
@@ -639,7 +639,7 @@ export default function TravelChat({
         .tb-shell__backdrop {
           position: fixed;
           inset: 0;
-          z-index: 90;
+          z-index: 140;
           background: rgba(10, 10, 12, 0.45);
           opacity: 0;
           pointer-events: none;
@@ -655,7 +655,7 @@ export default function TravelChat({
           position: fixed;
           top: 0;
           right: 0;
-          z-index: 95;
+          z-index: 150;
           display: flex;
           flex-direction: column;
           width: min(100vw, 440px);

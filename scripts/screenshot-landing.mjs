@@ -6,6 +6,25 @@ const BASE = process.env.LANDING_SCREENSHOT_URL || 'http://localhost:8888';
 const OUT = join(process.cwd(), 'docs/screenshots/landing');
 const ARTIFACTS = '/opt/cursor/artifacts';
 
+async function hideNetlifyChrome(page) {
+  await page.addStyleTag({
+    content: `
+      [data-netlify-deploy-id], iframe[title="Netlify Drawer"] {
+        display: none !important;
+        pointer-events: none !important;
+      }
+    `,
+  });
+}
+
+async function openPanel(page) {
+  await hideNetlifyChrome(page);
+  await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent('explora:open-chat'));
+  });
+  await page.waitForSelector('.tb-chat.is-open', { timeout: 10000 });
+}
+
 async function shot(page, name) {
   const destDocs = join(OUT, `${name}.png`);
   const destArt = join(ARTIFACTS, `${name}.png`);
@@ -23,11 +42,11 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.tb-shell__fab', { timeout: 20000 });
+    await hideNetlifyChrome(page);
     await page.waitForTimeout(400);
     await shot(page, 'landing-desktop-light');
 
-    await page.click('.tb-shell__fab');
-    await page.waitForSelector('.tb-chat.is-open', { timeout: 10000 });
+    await openPanel(page);
     await page.waitForTimeout(400);
     await shot(page, 'landing-desktop-panel');
     await page.close();
@@ -41,11 +60,11 @@ async function main() {
     });
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.tb-shell__fab', { timeout: 20000 });
+    await hideNetlifyChrome(page);
     await page.waitForTimeout(400);
     await shot(page, 'landing-mobile');
 
-    await page.click('.tb-shell__fab');
-    await page.waitForSelector('.tb-chat.is-open', { timeout: 10000 });
+    await openPanel(page);
     await page.waitForTimeout(400);
     await shot(page, 'landing-mobile-panel');
     await page.close();
