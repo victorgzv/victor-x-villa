@@ -29,6 +29,9 @@ export interface ChatDictionary {
   offerCode: string;
   offerDiscount: string;
   offerDisclosure: string;
+  openPanel: string;
+  closePanel: string;
+  openCta: string;
 }
 
 export interface Dictionary {

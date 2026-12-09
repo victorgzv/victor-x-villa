@@ -40,6 +40,9 @@ export const es: Dictionary = {
     offerDiscount: 'Descuento',
     offerDisclosure:
       'Algunos enlaces son de afiliado: si reservas a través de ellos, Víctor recibe una comisión sin coste extra para ti.',
+    openPanel: 'Planificador IA',
+    closePanel: 'Cerrar planificador',
+    openCta: 'Abrir planificador →',
   },
 };
 

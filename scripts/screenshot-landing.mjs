@@ -22,9 +22,14 @@ async function main() {
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('.tb-chat', { timeout: 20000 });
-    await page.waitForTimeout(500);
+    await page.waitForSelector('.tb-shell__fab', { timeout: 20000 });
+    await page.waitForTimeout(400);
     await shot(page, 'landing-desktop-light');
+
+    await page.click('.tb-shell__fab');
+    await page.waitForSelector('.tb-chat.is-open', { timeout: 10000 });
+    await page.waitForTimeout(400);
+    await shot(page, 'landing-desktop-panel');
     await page.close();
   }
 
@@ -35,9 +40,14 @@ async function main() {
       hasTouch: true,
     });
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('.tb-chat', { timeout: 20000 });
-    await page.waitForTimeout(500);
+    await page.waitForSelector('.tb-shell__fab', { timeout: 20000 });
+    await page.waitForTimeout(400);
     await shot(page, 'landing-mobile');
+
+    await page.click('.tb-shell__fab');
+    await page.waitForSelector('.tb-chat.is-open', { timeout: 10000 });
+    await page.waitForTimeout(400);
+    await shot(page, 'landing-mobile-panel');
     await page.close();
   }
 

@@ -7,52 +7,68 @@ const { chat } = dict;
 ---
 
 <section class="planner-section" id="planificador" data-pagefind-ignore>
-  <div class="container">
+  <div class="container planner-strip">
     <div class="planner-intro">
       <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
       <h1 class="planner-title">{chat.sectionTitle}</h1>
       <p class="muted planner-dek">{chat.sectionIntro}</p>
+      <button type="button" class="btn btn-primary" data-open-chat>
+        {chat.openCta}
+      </button>
     </div>
-    <TravelChat
-      client:load
-      strings={chat}
-      suggestedPrompts={chat.suggestedPrompts}
-    />
   </div>
+
+  <TravelChat
+    client:load
+    strings={chat}
+    suggestedPrompts={chat.suggestedPrompts}
+  />
 </section>
+
+<script>
+  document.querySelectorAll('[data-open-chat]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent('explora:open-chat'));
+      window.dispatchEvent(new CustomEvent('explora:focus-chat'));
+    });
+  });
+</script>
 
 <style>
   .planner-section {
-    padding: 2rem 0 2.5rem;
+    padding: 1.75rem 0 1.25rem;
     background:
       linear-gradient(
         180deg,
-        color-mix(in srgb, var(--blue) 4%, var(--bg)) 0%,
-        var(--bg) 48%,
-        color-mix(in srgb, var(--white) 55%, var(--bg)) 100%
+        color-mix(in srgb, var(--blue) 5%, var(--bg)) 0%,
+        var(--bg) 70%
       );
   }
 
   @media (min-width: 768px) {
     .planner-section {
-      padding: 2.75rem 0 3.25rem;
+      padding: 2.5rem 0 1.75rem;
     }
+  }
+
+  .planner-strip {
+    max-width: 48rem;
   }
 
   .planner-intro {
     max-width: 40rem;
-    margin-bottom: 1.5rem;
   }
 
   .planner-title {
     margin: 0.35rem 0 0.75rem;
-    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    font-size: clamp(1.65rem, 4vw, 2.25rem);
     letter-spacing: -0.03em;
     line-height: 1.15;
   }
 
   .planner-dek {
-    margin: 0;
+    margin: 0 0 1.15rem;
     font-size: 1rem;
     line-height: 1.55;
   }

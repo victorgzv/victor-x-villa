@@ -44,6 +44,9 @@ export const en: Dictionary = {
     offerDiscount: 'Discount',
     offerDisclosure:
       'Some links are affiliate: if you book through them, Victor earns a commission at no extra cost to you.',
+    openPanel: 'AI planner',
+    closePanel: 'Close planner',
+    openCta: 'Open planner →',
   },
 };
 
