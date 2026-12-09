@@ -8,6 +8,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import type { ChatDictionary } from '../i18n/types.ts';
 import ChatMarkdown from './ChatMarkdown.tsx';
 
@@ -127,6 +128,7 @@ export default function TravelChat({
 }: TravelChatProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [theme, setTheme] = useState<Theme>('light');
+  const [mounted, setMounted] = useState(false);
   const [input, setInput] = useState('');
   const [sessionId, setSessionId] = useState('ssr');
   const [bannerError, setBannerError] = useState<string | null>(null);
@@ -134,6 +136,10 @@ export default function TravelChat({
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const openPanel = useCallback(() => {
     setOpen(true);
@@ -156,8 +162,8 @@ export default function TravelChat({
   useEffect(() => {
     setSessionId(getOrCreateSessionId());
     try {
-      const savedTheme = window.localStorage.getItem('explora-bangkok-chat-theme');
-      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      const siteTheme = document.documentElement.getAttribute('data-theme');
+      if (siteTheme === 'dark' || siteTheme === 'light') setTheme(siteTheme);
       const hashOpen =
         window.location.hash === '#planificador' ||
         window.location.hash === '#chat';
@@ -168,6 +174,25 @@ export default function TravelChat({
       /* ignore */
     }
   }, [defaultOpen]);
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const siteTheme = document.documentElement.getAttribute('data-theme');
+      setTheme(siteTheme === 'dark' ? 'dark' : 'light');
+    };
+    const onTheme = (event: Event) => {
+      const detail = (event as CustomEvent<{ theme?: string }>).detail;
+      if (detail?.theme === 'dark' || detail?.theme === 'light') setTheme(detail.theme);
+      else syncTheme();
+    };
+    window.addEventListener('explora:theme', onTheme);
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      window.removeEventListener('explora:theme', onTheme);
+      obs.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const onOpen = () => openPanel();
@@ -187,6 +212,7 @@ export default function TravelChat({
   }, [closePanel, openPanel]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('explora-chat-open', open);
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') closePanel();
@@ -198,6 +224,7 @@ export default function TravelChat({
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
+      document.documentElement.classList.remove('explora-chat-open');
     };
   }, [closePanel, open]);
 
@@ -262,18 +289,6 @@ export default function TravelChat({
     if (error?.message) setBannerError(error.message);
   }, [error]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      try {
-        window.localStorage.setItem('explora-bangkok-chat-theme', next);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }, []);
-
   const submitText = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
@@ -317,7 +332,7 @@ export default function TravelChat({
     inputRef.current?.focus();
   };
 
-  return (
+  const shell = (
     <div className={`tb-shell tb-shell--${theme}`} data-theme={theme}>
       {!open && (
         <button
@@ -364,14 +379,6 @@ export default function TravelChat({
             </div>
           </div>
           <div className="tb-chat__toolbar-actions">
-            <button
-              type="button"
-              className="tb-chat__icon-btn"
-              onClick={toggleTheme}
-              aria-label={theme === 'light' ? strings.themeDark : strings.themeLight}
-            >
-              {theme === 'light' ? '☾' : '☀'}
-            </button>
             <button type="button" className="tb-chat__text-btn" onClick={resetConversation}>
               {strings.clear}
             </button>
@@ -439,65 +446,60 @@ export default function TravelChat({
                     <div className="tb-chat__offers" aria-label={strings.offersTitle}>
                       <p className="tb-chat__offers-title">{strings.offersTitle}</p>
                       <ul className="tb-chat__offer-list">
-                        {offers.map((offer) => (
-                          <li key={offer.id} className="tb-chat__offer">
-                            <div className="tb-chat__offer-meta">
-                              <span
-                                className={`tb-chat__offer-badge tb-chat__offer-badge--${offer.kind}`}
-                              >
-                                {offer.kind === 'getyourguide'
-                                  ? strings.offerGyg
-                                  : strings.offerAffiliate}
-                              </span>
-                              {offer.url ? (
+                        {offers.map((offer) => {
+                          const href =
+                            typeof offer.url === 'string' && /^https?:\/\//i.test(offer.url)
+                              ? offer.url
+                              : null;
+                          return (
+                            <li key={offer.id} className="tb-chat__offer">
+                              <div className="tb-chat__offer-meta">
+                                <span
+                                  className={`tb-chat__offer-badge tb-chat__offer-badge--${offer.kind}`}
+                                >
+                                  {offer.kind === 'getyourguide'
+                                    ? strings.offerGyg
+                                    : strings.offerAffiliate}
+                                </span>
+                                <strong className="tb-chat__offer-name">{offer.title}</strong>
+                                {(offer.discount || offer.code) && (
+                                  <p className="tb-chat__offer-perks">
+                                    {offer.discount ? (
+                                      <span>
+                                        {strings.offerDiscount}: {offer.discount}
+                                      </span>
+                                    ) : null}
+                                    {offer.discount && offer.code ? (
+                                      <span className="tb-chat__offer-sep">·</span>
+                                    ) : null}
+                                    {offer.code ? (
+                                      <span className="tb-chat__offer-code-wrap">
+                                        {strings.offerCode}:{' '}
+                                        <code className="tb-chat__offer-code">{offer.code}</code>
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                )}
+                              </div>
+                              {href ? (
                                 <a
-                                  className="tb-chat__offer-name"
-                                  href={offer.url}
+                                  className="tb-chat__offer-link"
+                                  href={href}
                                   target="_blank"
                                   rel="sponsored noopener noreferrer"
                                 >
-                                  {offer.title}
+                                  {strings.offerOpen}
                                 </a>
                               ) : (
-                                <strong className="tb-chat__offer-name">{offer.title}</strong>
+                                <span className="tb-chat__offer-link tb-chat__offer-link--disabled">
+                                  {offer.code
+                                    ? `${strings.offerCode}: ${offer.code}`
+                                    : strings.offerAffiliate}
+                                </span>
                               )}
-                              {(offer.discount || offer.code) && (
-                                <p className="tb-chat__offer-perks">
-                                  {offer.discount ? (
-                                    <span>
-                                      {strings.offerDiscount}: {offer.discount}
-                                    </span>
-                                  ) : null}
-                                  {offer.discount && offer.code ? (
-                                    <span className="tb-chat__offer-sep">·</span>
-                                  ) : null}
-                                  {offer.code ? (
-                                    <span className="tb-chat__offer-code-wrap">
-                                      {strings.offerCode}:{' '}
-                                      <code className="tb-chat__offer-code">{offer.code}</code>
-                                    </span>
-                                  ) : null}
-                                </p>
-                              )}
-                            </div>
-                            {offer.url ? (
-                              <a
-                                className="tb-chat__offer-link"
-                                href={offer.url}
-                                target="_blank"
-                                rel="sponsored noopener noreferrer"
-                              >
-                                {strings.offerOpen}
-                              </a>
-                            ) : (
-                              <span className="tb-chat__offer-link tb-chat__offer-link--disabled">
-                                {offer.code
-                                  ? `${strings.offerCode}: ${offer.code}`
-                                  : strings.offerAffiliate}
-                              </span>
-                            )}
-                          </li>
-                        ))}
+                            </li>
+                          );
+                        })}
                       </ul>
                       <p className="tb-chat__offer-disclosure">{strings.offerDisclosure}</p>
                     </div>
@@ -579,7 +581,7 @@ export default function TravelChat({
           --tb-fab-bottom: max(1.25rem, env(safe-area-inset-bottom));
           --tb-fab-right: max(1rem, env(safe-area-inset-right));
           position: relative;
-          z-index: 110;
+          z-index: 10000;
           color: var(--tb-ink);
         }
 
@@ -603,7 +605,7 @@ export default function TravelChat({
           position: fixed;
           right: var(--tb-fab-right);
           bottom: var(--tb-fab-bottom);
-          z-index: 130;
+          z-index: 10002;
           display: inline-flex;
           align-items: center;
           gap: 0.65rem;
@@ -639,7 +641,7 @@ export default function TravelChat({
         .tb-shell__backdrop {
           position: fixed;
           inset: 0;
-          z-index: 140;
+          z-index: 10001;
           background: rgba(10, 10, 12, 0.45);
           opacity: 0;
           pointer-events: none;
@@ -655,7 +657,7 @@ export default function TravelChat({
           position: fixed;
           top: 0;
           right: 0;
-          z-index: 150;
+          z-index: 10003;
           display: flex;
           flex-direction: column;
           width: min(100vw, 440px);
@@ -1185,4 +1187,7 @@ export default function TravelChat({
       `}</style>
     </div>
   );
+
+  if (!mounted) return null;
+  return createPortal(shell, document.body);
 }

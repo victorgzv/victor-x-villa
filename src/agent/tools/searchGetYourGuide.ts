@@ -9,15 +9,15 @@ export const searchGetYourGuideInputSchema = z.object({
     .describe(
       'Destino o actividad en español (p. ej. «templos Bangkok», «Chiang Mai», «Ayutthaya», «Chinatown»)',
     ),
-  limit: z.number().int().min(1).max(6).optional().default(4),
+  limit: z.number().int().min(1).max(3).optional().default(3),
 });
 
 /** Search Victor's GetYourGuide affiliate activity list. Always available. */
 export const searchGetYourGuide = tool({
   description:
-    'Busca actividades y tours de GetYourGuide con enlaces de afiliado de Explora Bangkok. Úsala cuando el usuario pide tours, entradas, excursiones o actividades.',
+    'Busca 2–3 actividades GetYourGuide muy relevantes a la consulta (enlaces de afiliado). Si piden food tours, solo comida; no mezcles templos u otros destinos.',
   inputSchema: searchGetYourGuideInputSchema,
-  execute: async ({ query, limit = 4 }) => {
+  execute: async ({ query, limit = 3 }) => {
     const results = searchGygActivities(query, limit).map((a) => ({
       id: a.id,
       title: a.title,

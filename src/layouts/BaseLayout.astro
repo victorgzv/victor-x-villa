@@ -53,6 +53,17 @@ const ogImage = new URL(image, siteUrl).toString();
       <meta name="keywords" content={keywords.join(', ')} />
     )}
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('explora-bangkok-theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
     {gygScript && (
       <script
         is:inline
@@ -190,14 +201,15 @@ const ogImage = new URL(image, siteUrl).toString();
         position: sticky;
         top: 0;
         z-index: 100;
-        background: rgba(242, 242, 237, 0.85);
+        background: var(--nav-bg);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         border-bottom: 1px solid var(--hairline);
         transform: translateY(0);
         transition: transform 0.3s var(--transition-ease), 
                     background 0.3s var(--transition-ease),
-                    box-shadow 0.3s var(--transition-ease);
+                    box-shadow 0.3s var(--transition-ease),
+                    visibility 0.2s var(--transition-ease);
       }
       
       .nav.hidden {
@@ -205,7 +217,7 @@ const ogImage = new URL(image, siteUrl).toString();
       }
       
       .nav.scrolled {
-        background: rgba(242, 242, 237, 0.95);
+        background: var(--nav-bg-scrolled);
         box-shadow: var(--shadow-sm);
       }
       

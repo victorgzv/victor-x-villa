@@ -305,31 +305,133 @@ export const GYG_ACTIVITIES: GygActivity[] = [
   },
 ];
 
-export function searchGygActivities(query: string, limit = 4): GygActivity[] {
-  const tokens = query
+const STOPWORDS = new Set([
+  'para',
+  'por',
+  'con',
+  'una',
+  'uno',
+  'las',
+  'los',
+  'del',
+  'que',
+  'the',
+  'and',
+  'tour',
+  'tours',
+  'quiero',
+  'busca',
+  'buscar',
+  'recomienda',
+  'recomendacion',
+  'actividad',
+  'actividades',
+]);
+
+const INTENT_GROUPS: Array<{ keys: string[]; boost: string[] }> = [
+  {
+    keys: ['comida', 'gastro', 'gastronomico', 'food', 'street', 'callejera', 'michelin', 'comer'],
+    boost: ['comida', 'gastro', 'gastronomico', 'food', 'street', 'chinatown', 'yaowarat', 'mercado', 'callejera', 'michelin'],
+  },
+  {
+    keys: ['templo', 'templos', 'wat', 'palace', 'palacio', 'buddha', 'buda'],
+    boost: ['templo', 'wat', 'palace', 'palacio', 'pho', 'arun', 'buda'],
+  },
+  {
+    keys: ['mercado', 'market', 'chatuchak', 'flotante'],
+    boost: ['mercado', 'market', 'chatuchak', 'flotante', 'tren'],
+  },
+];
+
+const DESTINATIONS = [
+  'bangkok',
+  'chinatown',
+  'ayutthaya',
+  'chiang',
+  'mai',
+  'rai',
+  'phuket',
+  'krabi',
+  'pai',
+  'lanta',
+  'sok',
+  'mahanakhon',
+];
+
+function normalize(text: string): string {
+  return text
     .toLowerCase()
     .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+    .replace(/\p{M}/gu, '');
+}
+
+function tokenize(query: string): string[] {
+  return normalize(query)
     .split(/[^a-z0-9áéíóúñü]+/i)
     .map((t) => t.trim())
-    .filter((t) => t.length > 2);
+    .filter((t) => t.length > 2 && !STOPWORDS.has(t));
+}
+
+/**
+ * Rank GetYourGuide offers tightly to the query.
+ * Prefers 2–3 strong matches over a long list of weak/generic ones.
+ */
+export function searchGygActivities(query: string, limit = 3): GygActivity[] {
+  const capped = Math.min(Math.max(limit, 1), 3);
+  const tokens = tokenize(query);
 
   if (tokens.length === 0) {
     return GYG_ACTIVITIES.filter((a) =>
-      a.topics.some((t) => t.includes('bangkok')),
-    ).slice(0, limit);
+      normalize(a.title).includes('bangkok') && /tour|actividades|visita|entradas/i.test(a.title),
+    ).slice(0, capped);
   }
 
-  return GYG_ACTIVITIES.map((activity) => {
-    const hay = `${activity.title} ${activity.topics.join(' ')}`
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '');
-    const score = tokens.reduce((acc, t) => (hay.includes(t) ? acc + 1 : acc), 0);
+  const activeIntents = INTENT_GROUPS.filter((g) =>
+    g.keys.some((k) => tokens.some((t) => t.includes(normalize(k)) || normalize(k).includes(t))),
+  );
+  const askedDestinations = DESTINATIONS.filter((d) => tokens.includes(d));
+
+  const scored = GYG_ACTIVITIES.map((activity) => {
+    const hay = normalize(`${activity.title} ${activity.topics.join(' ')}`);
+    let score = 0;
+
+    for (const token of tokens) {
+      if (hay.includes(token)) score += 2;
+      if (normalize(activity.title).includes(token)) score += 2;
+    }
+
+    for (const intent of activeIntents) {
+      const hits = intent.boost.filter((b) => hay.includes(normalize(b))).length;
+      if (hits === 0) score -= 8; // hard penalty: wrong category
+      else score += hits * 3;
+    }
+
+    if (askedDestinations.length > 0) {
+      const destHits = askedDestinations.filter((d) => hay.includes(d)).length;
+      if (destHits === 0) score -= 10;
+      else score += destHits * 4;
+      // Disambiguate Chiang Mai vs Chiang Rai when the query is specific.
+      if (askedDestinations.includes('mai') && !hay.includes('mai')) score -= 12;
+      if (askedDestinations.includes('rai') && !hay.includes('rai')) score -= 12;
+    }
+
+    // Soft-penalize ultra-generic destination dumps when the query is specific.
+    if (
+      (activeIntents.length > 0 || askedDestinations.length > 0) &&
+      /^(tours y actividades|actividades en)\b/i.test(activity.title)
+    ) {
+      score -= 4;
+    }
+
     return { activity, score };
   })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.activity);
+    .sort((a, b) => b.score - a.score);
+
+  if (scored.length === 0) return [];
+
+  const top = scored[0].score;
+  // Keep only near-top matches so food tours don't drag in temples, etc.
+  const relevant = scored.filter((x) => x.score >= Math.max(3, top - 4));
+  return relevant.slice(0, capped).map((x) => x.activity);
 }
