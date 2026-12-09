@@ -809,7 +809,7 @@ export default function TravelChat({
         }
 
         .tb-chat__empty {
-          margin: auto 0;
+          margin: 0;
           color: var(--tb-muted);
           animation: tb-fade-in 0.4s ease both;
         }
