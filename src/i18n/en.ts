@@ -31,7 +31,7 @@ export const en: Dictionary = {
     missingKey:
       'The planner is not configured yet (API key missing). Meanwhile, browse the guides on the site.',
     genericError: 'Something went wrong generating the reply. Try again in a moment.',
-    assistantName: 'Explora Bangkok',
+    assistantName: 'Victor',
     you: 'You',
     charactersLeft: 'messages left in this conversation',
     offersTitle: 'Bookings & affiliates',

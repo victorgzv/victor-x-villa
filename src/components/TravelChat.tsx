@@ -368,7 +368,7 @@ export default function TravelChat({
           aria-controls="explora-chat-panel"
         >
           <span className="tb-shell__fab-dot" aria-hidden="true">
-            EB
+            V
           </span>
           <span className="tb-shell__fab-label">{strings.openPanel}</span>
         </button>
@@ -392,7 +392,7 @@ export default function TravelChat({
         <div className="tb-chat__toolbar">
           <div className="tb-chat__toolbar-left">
             <span className="tb-chat__avatar" aria-hidden="true">
-              EB
+              V
             </span>
             <div>
               <p className="tb-chat__assistant">{strings.assistantName}</p>

@@ -27,7 +27,7 @@ export const es: Dictionary = {
     missingKey:
       'El planificador no está configurado todavía (falta la clave de la API). Mientras tanto, echa un vistazo a las guías del sitio.',
     genericError: 'Ha habido un problema al generar la respuesta. Inténtalo de nuevo en un momento.',
-    assistantName: 'Explora Bangkok',
+    assistantName: 'Víctor',
     you: 'Tú',
     charactersLeft: 'mensajes restantes en esta conversación',
     offersTitle: 'Reservas y afiliados',
