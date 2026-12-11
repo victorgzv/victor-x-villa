@@ -4,10 +4,11 @@ Sitio web de guías en español para vivir en Tailandia y otros destinos del Sud
 
 ## 🚀 Stack Tecnológico
 
-- **Framework**: Astro 7.4 (SSG)
+- **Framework**: Astro 7.4 (SSG + API on-demand con `@astrojs/netlify`)
 - **CMS**: Sveltia CMS (compatible con Decap/Netlify CMS)
 - **Estilos**: CSS nativo con variables
 - **Fuente**: Inter Variable (self-hosted)
+- **IA**: Vercel AI SDK (`ai`, `@ai-sdk/openai`, `@ai-sdk/react`) + React island en la home
 - **Deployment**: Netlify (recomendado)
 
 ## 📁 Estructura del Proyecto
@@ -47,6 +48,48 @@ npm run dev          # Servidor de desarrollo en http://localhost:4321
 npm run build        # Build de producción
 npm run preview      # Preview del build
 ```
+
+### Planificador IA (chat)
+
+El chat de la home (`#planificador`) llama a `POST /api/chat` (ruta Astro con `prerender = false`, modelo `gpt-4o-mini`, streaming).
+
+1. Copia las variables de entorno:
+
+```bash
+cp .env.example .env
+```
+
+2. Pon tu clave de OpenAI (solo servidor, nunca `PUBLIC_`):
+
+```bash
+OPENAI_API_KEY=sk-...
+```
+
+3. Arranca en local:
+
+```bash
+npm run dev
+# o, para emular Blobs / funciones de Netlify:
+npx netlify dev
+```
+
+4. Abre `http://localhost:4321/#planificador`. Sin `OPENAI_API_KEY`, el API responde un error amable en español (no tumba el sitio).
+
+Variables útiles (todas opcionales salvo la clave):
+
+| Variable | Default | Notas |
+|----------|---------|--------|
+| `OPENAI_API_KEY` | — | **Obligatoria** en Netlify para que el chat responda |
+| `OPENAI_BASE_URL` | API de OpenAI | Compatible con Netlify AI Gateway si inyecta base URL |
+| `MAX_MESSAGES_PER_SESSION` | `20` | Tope por conversación |
+| `MAX_MESSAGES_PER_IP_PER_DAY` | `30` | Tope diario por IP (Netlify Blobs + fallback memoria) |
+| `MAX_OUTPUT_TOKENS` | `800` | Tope de tokens de salida |
+| `TOOLS_ENABLED` | `false` | Activa tools extra (`searchGuides`, `buildItinerary`). GetYourGuide + afiliados van siempre activos |
+| `RAG_ENABLED` | `false` | Activa recuperación pgvector |
+| `SUPABASE_URL` | — | Solo si `RAG_ENABLED=true` |
+| `SUPABASE_SERVICE_KEY` | — | Solo servidor; nunca en el cliente |
+
+Migración SQL del RAG: `src/agent/migrations/001_documents.sql`.
 
 ### Editar contenido localmente
 
@@ -127,12 +170,22 @@ git push -u origin main
 - Publish directory: `dist`
 - Node version: 20
 
-### 3. Configurar variable de entorno (opcional)
+### 3. Configurar variables de entorno
 
-En Netlify → Site settings → Environment variables:
+En Netlify → Site settings → Environment variables (o CLI `netlify env:set`):
 
-- **Variable**: `PUBLIC_SITE_URL`
-- **Value**: `https://tu-dominio.netlify.app` (o tu dominio custom)
+| Variable | ¿Obligatoria? | Notas |
+|----------|---------------|--------|
+| `OPENAI_API_KEY` | Sí (para el chat) | Solo servidor. Scopes: Functions (+ Builds si hace falta en build). Nunca `PUBLIC_` |
+| `PUBLIC_SITE_URL` | Recomendada | `https://tu-dominio.netlify.app` (o dominio custom) |
+| `MAX_MESSAGES_PER_SESSION` | No | Default `20` |
+| `MAX_MESSAGES_PER_IP_PER_DAY` | No | Default `30` |
+| `MAX_OUTPUT_TOKENS` | No | Default `800` |
+| `TOOLS_ENABLED` | No | Default `false` |
+| `RAG_ENABLED` | No | Default `false` |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_KEY` | Solo con RAG | Credenciales de servicio de Supabase |
+
+Tras cambiar env vars en Netlify, **redeploy** para que Functions las vean.
 
 ### 4. Configurar Sveltia CMS con GitHub OAuth
 

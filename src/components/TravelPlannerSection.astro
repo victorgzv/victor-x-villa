@@ -1,0 +1,101 @@
+---
+import TravelChat from './TravelChat.tsx';
+import { getDictionary } from '../i18n/index.ts';
+
+const dict = getDictionary('es');
+const { chat } = dict;
+---
+
+<section class="planner-section" id="planificador" data-pagefind-ignore>
+  <div class="container planner-strip">
+    <div class="planner-intro">
+      <span class="caps" style="color: var(--blue);">{chat.sectionEyebrow}</span>
+      <h1 class="planner-title">{chat.sectionTitle}</h1>
+      <p class="muted planner-dek">{chat.sectionIntro}</p>
+      <button type="button" class="btn btn-primary" data-open-chat>
+        {chat.openCta}
+      </button>
+    </div>
+  </div>
+
+  <TravelChat
+    client:load
+    strings={chat}
+    suggestedPrompts={chat.suggestedPrompts}
+  />
+</section>
+
+<script>
+  document.querySelectorAll('[data-open-chat]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent('explora:open-chat'));
+      window.dispatchEvent(new CustomEvent('explora:focus-chat'));
+    });
+  });
+</script>
+
+<style>
+  .planner-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 1.25rem 0;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--blue) 6%, var(--bg)) 0%,
+        var(--bg) 55%,
+        var(--bg) 100%
+      );
+  }
+
+  @media (min-width: 768px) {
+    .planner-section {
+      padding: 1.5rem 0;
+    }
+  }
+
+  .planner-strip {
+    width: 100%;
+    max-width: 44rem;
+  }
+
+  .planner-intro {
+    max-width: 40rem;
+  }
+
+  .planner-title {
+    margin: 0.35rem 0 0.75rem;
+    font-size: clamp(1.5rem, 4.2vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .planner-dek {
+    margin: 0 0 1.25rem;
+    font-size: clamp(0.92rem, 2.4vw, 1.02rem);
+    line-height: 1.5;
+  }
+
+  @media (max-height: 700px) {
+    .planner-section {
+      padding: 0.85rem 0;
+    }
+
+    .planner-title {
+      margin: 0.25rem 0 0.5rem;
+      font-size: clamp(1.35rem, 3.8vw, 2rem);
+    }
+
+    .planner-dek {
+      margin: 0 0 0.9rem;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+  }
+</style>

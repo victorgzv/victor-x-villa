@@ -10,7 +10,8 @@
   }
 }
 
-:root {
+:root,
+html[data-theme='light'] {
   --bg: #f2f2ed;
   --ink: #111;
   --muted: #5b5b57;
@@ -19,6 +20,8 @@
   --blue-soft: #e4e6fd;
   --hairline: #dedcd3;
   --white: #fff;
+  --nav-bg: rgba(242, 242, 237, 0.85);
+  --nav-bg-scrolled: rgba(242, 242, 237, 0.95);
   --radius: 16px;
   --radius-sm: 12px;
   --radius-lg: 20px;
@@ -28,6 +31,38 @@
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   --shadow-blue: 0 4px 16px rgba(23, 38, 240, 0.12);
   --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --explora-nav-height: 72px;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --bg: #121214;
+  --ink: #f4f4f0;
+  --muted: #a7a7a0;
+  --blue: #8b93ff;
+  --blue-dark: #aab0ff;
+  --blue-soft: rgba(139, 147, 255, 0.16);
+  --hairline: #2f2f36;
+  --white: #1a1a1e;
+  --nav-bg: rgba(18, 18, 20, 0.88);
+  --nav-bg-scrolled: rgba(18, 18, 20, 0.96);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-blue: 0 4px 16px rgba(139, 147, 255, 0.2);
+  color-scheme: dark;
+}
+
+/* Keep header visible and above the chat panel while planner is open */
+html.explora-chat-open .nav {
+  transform: none !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 10010;
+}
+
+html.explora-chat-open .nav.hidden {
+  transform: none !important;
 }
 
 * {
