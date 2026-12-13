@@ -489,6 +489,11 @@ const ogImage = new URL(image, siteUrl).toString();
         opacity: 0.82;
       }
 
+      html[data-theme='dark'] .logo img,
+      html[data-theme='dark'] .footer-logo img {
+        filter: brightness(0) invert(1);
+      }
+
       /* Mobile: links in overlay panel under the bar */
       .nav-links {
         display: none;
