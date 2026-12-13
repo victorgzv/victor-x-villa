@@ -15,9 +15,9 @@ html[data-theme='light'] {
   --bg: #f2f2ed;
   --ink: #111;
   --muted: #5b5b57;
-  --blue: #1726f0;
-  --blue-dark: #1019b4;
-  --blue-soft: #e4e6fd;
+  --blue: #2457D6;
+  --blue-dark: #1D46AB;
+  --blue-soft: #E5EBFA;
   --hairline: #dedcd3;
   --white: #fff;
   --nav-bg: rgba(242, 242, 237, 0.85);
@@ -29,7 +29,7 @@ html[data-theme='light'] {
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-  --shadow-blue: 0 4px 16px rgba(23, 38, 240, 0.12);
+  --shadow-blue: 0 4px 16px color-mix(in srgb, var(--blue) 12%, transparent);
   --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --explora-nav-height: 72px;
   color-scheme: light;
@@ -39,9 +39,9 @@ html[data-theme='dark'] {
   --bg: #121214;
   --ink: #f4f4f0;
   --muted: #a7a7a0;
-  --blue: #8b93ff;
-  --blue-dark: #aab0ff;
-  --blue-soft: rgba(139, 147, 255, 0.16);
+  --blue: #7192E4;
+  --blue-dark: #93AAED;
+  --blue-soft: rgba(113, 146, 228, 0.16);
   --hairline: #2f2f36;
   --white: #1a1a1e;
   --nav-bg: rgba(18, 18, 20, 0.88);
@@ -49,7 +49,7 @@ html[data-theme='dark'] {
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
-  --shadow-blue: 0 4px 16px rgba(139, 147, 255, 0.2);
+  --shadow-blue: 0 4px 16px color-mix(in srgb, var(--blue) 20%, transparent);
   color-scheme: dark;
 }
 
@@ -152,7 +152,7 @@ h2 {
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 2px 8px rgba(23, 38, 240, 0.2);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--blue) 20%, transparent);
 }
 
 @media (max-width: 767px) {
@@ -372,7 +372,7 @@ body::after {
   transform: translateX(-50%);
   width: 600px;
   height: 400px;
-  background: radial-gradient(circle, rgba(23, 38, 240, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--blue) 8%, transparent) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -436,7 +436,7 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-  background: rgba(23, 38, 240, 0.02);
+  background: color-mix(in srgb, var(--blue) 2%, transparent);
 }
 
 /* Code blocks */
@@ -498,7 +498,7 @@ li code {
   border-radius: 50%;
   font-weight: 700;
   font-size: 1.125rem;
-  box-shadow: 0 2px 8px rgba(23, 38, 240, 0.2);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--blue) 20%, transparent);
 }
 
 .step-content {

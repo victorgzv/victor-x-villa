@@ -607,13 +607,13 @@ export default function TravelChat({
           --tb-ink: #111111;
           --tb-muted: #5b5b57;
           --tb-line: #dedcd3;
-          --tb-accent: var(--blue, #1726f0);
-          --tb-accent-soft: var(--blue-soft, #e4e6fd);
-          --tb-user-bg: var(--blue, #1726f0);
+          --tb-accent: var(--blue, #2457D6);
+          --tb-accent-soft: var(--blue-soft, #E5EBFA);
+          --tb-user-bg: var(--blue, #2457D6);
           --tb-user-fg: #fff;
           --tb-bot-bg: #ffffff;
-          --tb-code-bg: #eef0ff;
-          --tb-code-fg: #1726f0;
+          --tb-code-bg: var(--blue-soft, #E5EBFA);
+          --tb-code-fg: var(--blue, #2457D6);
           --tb-shadow: 0 12px 40px rgba(0,0,0,.18);
           --tb-fab-bottom: max(1.25rem, env(safe-area-inset-bottom));
           --tb-fab-right: max(1rem, env(safe-area-inset-right));
@@ -628,13 +628,13 @@ export default function TravelChat({
           --tb-ink: #f4f4f0;
           --tb-muted: #a7a7a0;
           --tb-line: #2f2f36;
-          --tb-accent: #8b93ff;
-          --tb-accent-soft: rgba(139, 147, 255, 0.16);
-          --tb-user-bg: #3d4bff;
+          --tb-accent: var(--blue);
+          --tb-accent-soft: var(--blue-soft);
+          --tb-user-bg: var(--blue);
           --tb-user-fg: #fff;
           --tb-bot-bg: #1c1c22;
-          --tb-code-bg: rgba(139, 147, 255, 0.22);
-          --tb-code-fg: #e8eaff;
+          --tb-code-bg: var(--blue-soft);
+          --tb-code-fg: var(--blue);
           --tb-shadow: 0 16px 48px rgba(0,0,0,.55);
         }
 
