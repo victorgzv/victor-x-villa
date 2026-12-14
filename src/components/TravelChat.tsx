@@ -623,19 +623,19 @@ export default function TravelChat({
         }
 
         .tb-shell--dark {
-          --tb-bg: #1e2126;
-          --tb-panel: #2a2e36;
+          --tb-bg: #2b2f36;
+          --tb-panel: #363b44;
           --tb-ink: #eceff3;
           --tb-muted: #a7adb6;
-          --tb-line: #3d434c;
+          --tb-line: #4a515c;
           --tb-accent: var(--blue, #2457D6);
           --tb-accent-soft: var(--blue-soft);
           --tb-user-bg: var(--blue, #2457D6);
           --tb-user-fg: #fff;
-          --tb-bot-bg: #2a2e36;
+          --tb-bot-bg: #363b44;
           --tb-code-bg: var(--blue-soft);
           --tb-code-fg: var(--blue, #2457D6);
-          --tb-shadow: 0 16px 48px rgba(0,0,0,.4);
+          --tb-shadow: 0 16px 48px rgba(0,0,0,.36);
         }
 
         .tb-shell__fab {
