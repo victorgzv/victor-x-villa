@@ -5,6 +5,8 @@ import { SITE, pageTitle } from '../../../config/site.ts';
 import FollowBox from '../../../components/FollowBox.astro';
 import MobileStepProgress from '../../../components/MobileStepProgress.astro';
 import GygBlock from '../../../components/GygBlock.astro';
+import AdUnit from '../../../components/AdUnit.astro';
+import { ADSENSE_SLOT_ENV } from '../../../lib/adsense.ts';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -213,6 +215,13 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
           <div class="prose content" data-pagefind-body>
             <Content />
           </div>
+
+          {/* End of article — below content, above affiliate/follow blocks */}
+          <AdUnit
+            slotEnv={ADSENSE_SLOT_ENV.article}
+            format="display"
+            label="Publicidad en la guía"
+          />
 
           {guia.data.gyg && (
             <GygBlock

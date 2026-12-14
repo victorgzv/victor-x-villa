@@ -1,0 +1,76 @@
+---
+/**
+ * Loads the AdSense script only after cookie consent, and only when
+ * PUBLIC_ADSENSE_CLIENT is set. Also fills any [data-ad-unit] slots on the page.
+ */
+import { getAdSenseClient } from '../lib/adsense.ts';
+
+const client = getAdSenseClient();
+---
+
+{
+  client && (
+    <script is:inline define:vars={{ client }}>
+      (function () {
+        var CONSENT_KEY = 'explora-bangkok-cookie-consent';
+        var SCRIPT_ID = 'explora-adsense-script';
+        var loaded = false;
+
+        function hasConsent() {
+          try {
+            return localStorage.getItem(CONSENT_KEY) === 'accepted';
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function fillUnits() {
+          if (!hasConsent()) return;
+          var units = document.querySelectorAll('[data-ad-unit]:not([data-ad-filled])');
+          units.forEach(function (unit) {
+            var ins = unit.querySelector('ins.adsbygoogle');
+            if (!ins) return;
+            unit.hidden = false;
+            unit.setAttribute('data-ad-filled', '1');
+            try {
+              (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) {
+              /* ignore */
+            }
+          });
+        }
+
+        function loadScript() {
+          if (!hasConsent()) return;
+          if (document.getElementById(SCRIPT_ID)) {
+            loaded = true;
+            fillUnits();
+            return;
+          }
+          if (loaded) {
+            fillUnits();
+            return;
+          }
+          loaded = true;
+          var s = document.createElement('script');
+          s.id = SCRIPT_ID;
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src =
+            'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+            encodeURIComponent(client);
+          s.onload = function () {
+            fillUnits();
+          };
+          document.head.appendChild(s);
+        }
+
+        if (hasConsent()) loadScript();
+        window.addEventListener('explora:cookie-consent', function (ev) {
+          var consent = ev && ev.detail && ev.detail.consent;
+          if (consent === 'accepted') loadScript();
+        });
+      })();
+    </script>
+  )
+}

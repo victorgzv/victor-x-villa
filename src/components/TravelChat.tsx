@@ -386,21 +386,6 @@ export default function TravelChat({
 
   const shell = (
     <div className={`tb-shell tb-shell--${theme}`} data-theme={theme}>
-      {!open && (
-        <button
-          type="button"
-          className="tb-shell__fab"
-          onClick={openPanel}
-          aria-expanded={false}
-          aria-controls="explora-chat-panel"
-        >
-          <span className="tb-shell__fab-dot" aria-hidden="true">
-            V
-          </span>
-          <span className="tb-shell__fab-label">{strings.openPanel}</span>
-        </button>
-      )}
-
       <div
         className={`tb-shell__backdrop${open ? ' is-open' : ''}`}
         onClick={closePanel}
@@ -668,8 +653,6 @@ export default function TravelChat({
           --tb-code-bg: var(--blue-soft, #E5EBFA);
           --tb-code-fg: var(--blue, #2457D6);
           --tb-shadow: 0 12px 40px rgba(0,0,0,.18);
-          --tb-fab-bottom: max(1.25rem, env(safe-area-inset-bottom));
-          --tb-fab-right: max(1rem, env(safe-area-inset-right));
           position: relative;
           z-index: 10000;
           color: var(--tb-ink);
@@ -689,43 +672,6 @@ export default function TravelChat({
           --tb-code-bg: var(--blue-soft);
           --tb-code-fg: var(--blue, #2457D6);
           --tb-shadow: 0 16px 48px rgba(0,0,0,.36);
-        }
-
-        .tb-shell__fab {
-          position: fixed;
-          right: var(--tb-fab-right);
-          bottom: var(--tb-fab-bottom);
-          z-index: 10002;
-          display: inline-flex;
-          align-items: center;
-          gap: 0.65rem;
-          min-height: 52px;
-          padding: 0.55rem 1rem 0.55rem 0.55rem;
-          border: none;
-          border-radius: 999px;
-          background: var(--tb-accent);
-          color: #fff;
-          font: inherit;
-          font-weight: 650;
-          font-size: 0.9rem;
-          box-shadow: var(--tb-shadow);
-          cursor: pointer;
-        }
-
-        .tb-shell__fab-dot {
-          width: 2.25rem;
-          height: 2.25rem;
-          border-radius: 999px;
-          display: grid;
-          place-items: center;
-          background: rgba(255,255,255,.18);
-          font-size: 0.72rem;
-          font-weight: 800;
-        }
-
-        .tb-shell__fab-label {
-          padding-right: 0.2rem;
-          white-space: nowrap;
         }
 
         .tb-shell__backdrop {
@@ -1291,12 +1237,6 @@ export default function TravelChat({
 
           .tb-chat__text-btn {
             display: none;
-          }
-
-          .tb-shell__fab-label {
-            max-width: 9.5rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
           }
         }
 

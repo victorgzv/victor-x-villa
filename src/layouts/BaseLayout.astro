@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { SITE } from '../config/site.ts';
 import CookieConsent from '../components/CookieConsent.astro';
 import Analytics from '../components/Analytics.astro';
+import AdSenseLoader from '../components/AdSenseLoader.astro';
 
 interface Props {
   title: string;
@@ -138,6 +139,7 @@ const year = new Date().getFullYear();
       },
     })} />
     <Analytics />
+    <AdSenseLoader />
   </head>
   <body class:list={[{ 'page-lock': viewportLock }]}>
     <nav class="nav" data-site-nav>
