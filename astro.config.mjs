@@ -7,7 +7,14 @@ import { rehypeGyg } from './src/lib/rehype-gyg.ts';
 
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || 'https://victorxvilla.netlify.app',
-  integrations: [sitemap(), react()],
+  integrations: [
+    sitemap({
+      filter: (page) =>
+        !page.includes('/admin') &&
+        !page.includes('/api/'),
+    }),
+    react(),
+  ],
   // Static by default; API routes opt into SSR with `export const prerender = false`.
   output: 'static',
   adapter: netlify(),

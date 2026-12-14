@@ -154,14 +154,18 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
             
             <div class="author-info">
               <div class="author-photo">
-                <img 
-                  src="/images/victor-photo.jpg" 
-                  alt={SITE.author}
-                  width="48"
-                  height="48"
-                  loading="eager"
-                  decoding="async"
-                />
+                <picture>
+                  <source srcset="/images/victor-photo.avif" type="image/avif" />
+                  <source srcset="/images/victor-photo.webp" type="image/webp" />
+                  <img
+                    src="/images/victor-photo.jpg"
+                    alt={`Foto de ${SITE.authorFullName}`}
+                    width="48"
+                    height="48"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </picture>
               </div>
               <div class="author-details">
                 <strong>{SITE.author} · {SITE.name}</strong>

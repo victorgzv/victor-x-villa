@@ -1,6 +1,8 @@
 # Allow all bots
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 
 # Allow AI crawlers explicitly
 User-agent: GPTBot

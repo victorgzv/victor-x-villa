@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, pageTitle } from '../config/site.ts';
+---
+
+<BaseLayout
+  title={pageTitle('Términos y condiciones')}
+  description="Términos de uso de Explora Bangkok, divulgación de afiliados y aviso sobre cambios en la información."
+>
+  <article class="legal-page">
+    <div class="container legal-wrap">
+      <span class="caps" style="color: var(--blue);">LEGAL</span>
+      <h1 class="display">Términos y condiciones</h1>
+      <p class="muted legal-updated">Última actualización: 14 de diciembre de 2026</p>
+
+      <div class="prose legal-prose">
+        <p>
+          Al usar <strong>{SITE.name}</strong> (sitio web y planificador IA) aceptas estos términos.
+          El proyecto es personal de <strong>Víctor González</strong>. No hay empresa, NIF ni
+          domicilio comercial inventados asociados a este sitio.
+        </p>
+
+        <h2>1. Objeto del sitio</h2>
+        <p>
+          Explora Bangkok ofrece guías, publicaciones y un asistente de planificación de viajes a
+          Bangkok y Tailandia en español. El contenido es orientativo y basado en la experiencia de
+          quien vive en Bangkok; no sustituye asesoramiento oficial, legal, médico ni migratorio.
+        </p>
+
+        <h2>2. Divulgación de afiliados</h2>
+        <p>
+          Algunos enlaces del sitio, de las guías y del planificador son de
+          <strong> afiliado</strong>. Si reservas o compras a través de ellos, Víctor puede recibir
+          una comisión <strong>sin coste extra para ti</strong>. Socios habituales (lista no
+          exhaustiva):
+        </p>
+        <ul>
+          <li>GetYourGuide (actividades y tours)</li>
+          <li>IATI (seguros de viaje)</li>
+          <li>Saily (eSIM)</li>
+          <li>12Go (transporte)</li>
+          <li>Otros colaboradores puntuales mencionados en el contenido</li>
+        </ul>
+        <p>
+          Las opiniones buscan ser útiles; la presencia de un enlace de afiliado no implica que sea
+          la única opción del mercado. Los precios, disponibilidad y condiciones los fijan los
+          socios.
+        </p>
+
+        <h2>3. Información que puede cambiar</h2>
+        <p>
+          Visados, tasas, horarios, precios en baht/euros, normas de templos y datos prácticos
+          <strong>cambian con frecuencia</strong>. Verifica siempre la información oficial (embajadas,
+          inmigración, webs de atracciones) antes de viajar. Explora Bangkok no garantiza exactitud
+          absoluta ni asume responsabilidad por decisiones tomadas solo con base en el sitio o el
+          chat.
+        </p>
+
+        <h2>4. Planificador IA</h2>
+        <p>
+          Las respuestas del asistente son generadas automáticamente y pueden contener errores. No
+          uses el chat para emergencias. Hay límites de uso por sesión e IP para evitar abusos. No
+          envíes datos sensibles (pasaportes, datos bancarios, historial médico).
+        </p>
+
+        <h2>5. Propiedad intelectual</h2>
+        <p>
+          Textos, marca «Explora Bangkok», logotipo y fotografías propias están protegidos. Puedes
+          enlazar al sitio; no copies contenidos a escala comercial sin permiso. Los reels y
+          materiales de terceros siguen sus licencias.
+        </p>
+
+        <h2>6. Conducta</h2>
+        <p>
+          No uses el sitio para spam, scraping agresivo, intentos de intrusión ni para generar
+          contenido ilegal. Nos reservamos el derecho a limitar el acceso al planificador.
+        </p>
+
+        <h2>7. Enlaces externos</h2>
+        <p>
+          Los sitios de terceros (Instagram, GetYourGuide, etc.) tienen sus propios términos y
+          privacidad. Explora Bangkok no controla esos servicios.
+        </p>
+
+        <h2>8. Limitación de responsabilidad</h2>
+        <p>
+          En la medida permitida por la ley aplicable, Víctor González no responde de daños
+          indirectos, pérdida de datos o perjuicios derivados del uso del sitio, del chat o de
+          reservas hechas con terceros.
+        </p>
+
+        <h2>9. Contacto</h2>
+        <p>
+          Consultas sobre estos términos:
+          <a href={SITE.authorInstagram} target="_blank" rel="noopener noreferrer">@victorxvilla</a>
+          en Instagram.
+          <!-- TODO(victor): email de contacto -->
+          <span class="todo-marker">TODO — email de contacto pendiente</span>
+        </p>
+
+        <h2>10. Ley aplicable</h2>
+        <p>
+          Estos términos se interpretan de acuerdo con la legislación española, sin perjuicio de
+          normas imperativas de protección al consumidor que te correspondan por tu residencia.
+        </p>
+
+        <p class="legal-see-also">
+          Ver también la
+          <a href="/privacidad/">Política de privacidad</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding: 2rem 0 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .legal-page {
+      padding: 3rem 0 5rem;
+    }
+  }
+
+  .legal-wrap {
+    max-width: 42rem;
+  }
+
+  .legal-wrap h1 {
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .legal-updated {
+    margin-bottom: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .legal-prose h2 {
+    margin-top: 2.25rem;
+  }
+
+  .todo-marker {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, #c45c26 18%, var(--white));
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .legal-see-also {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+</style>

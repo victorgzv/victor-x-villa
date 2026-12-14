@@ -135,10 +135,14 @@ export default function TravelChat({
   const [input, setInput] = useState('');
   const [sessionId, setSessionId] = useState('ssr');
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [sessionRemaining, setSessionRemaining] = useState<number | null>(null);
+  /** Honeypot — bots fill this; humans never see it. */
+  const [honeypot, setHoneypot] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const MAX_MESSAGE_CHARS = 2000;
 
   useEffect(() => {
     setMounted(true);
@@ -267,6 +271,7 @@ export default function TravelChat({
             trigger,
             messageId,
             sessionId,
+            website: honeypot,
           },
         }),
         fetch: async (url, init) => {
@@ -294,7 +299,7 @@ export default function TravelChat({
           return res;
         },
       }),
-    [sessionId, strings.genericError, strings.limitReached, strings.missingKey],
+    [honeypot, sessionId, strings.genericError, strings.limitReached, strings.missingKey],
   );
 
   const { messages, sendMessage, status, stop, setMessages, error, clearError } = useChat({
@@ -317,13 +322,35 @@ export default function TravelChat({
   const submitText = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (!trimmed || busy) return;
+      if (busy) return;
+      if (honeypot.trim()) {
+        setFieldError(strings.validationSpam);
+        return;
+      }
+      if (!trimmed) {
+        setFieldError(strings.validationEmpty);
+        inputRef.current?.focus();
+        return;
+      }
+      if (trimmed.length > MAX_MESSAGE_CHARS) {
+        setFieldError(strings.validationTooLong);
+        return;
+      }
+      setFieldError(null);
       setBannerError(null);
       clearError();
       setInput('');
       await sendMessage({ text: trimmed });
     },
-    [busy, clearError, sendMessage],
+    [
+      busy,
+      clearError,
+      honeypot,
+      sendMessage,
+      strings.validationEmpty,
+      strings.validationSpam,
+      strings.validationTooLong,
+    ],
   );
 
   const onSubmit = (e: { preventDefault: () => void }) => {
@@ -388,6 +415,8 @@ export default function TravelChat({
         aria-modal="true"
         aria-label={strings.assistantName}
         aria-hidden={!open}
+        // Prevent focus into the closed panel (Lighthouse aria-hidden-focus).
+        {...(!open ? ({ inert: true } as React.HTMLAttributes<HTMLElement>) : {})}
       >
         <div className="tb-chat__toolbar">
           <div className="tb-chat__toolbar-left">
@@ -567,10 +596,23 @@ export default function TravelChat({
           </div>
         )}
 
-        <form className="tb-chat__composer" onSubmit={onSubmit}>
+        <form className="tb-chat__composer" onSubmit={onSubmit} noValidate>
           <label className="visually-hidden" htmlFor="tb-chat-input">
             {strings.inputPlaceholder}
           </label>
+          {/* Honeypot: leave empty. Hidden from assistive tech and sighted users. */}
+          <div className="tb-chat__hp" aria-hidden="true">
+            <label htmlFor="tb-chat-website">Sitio web</label>
+            <input
+              id="tb-chat-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
           <textarea
             id="tb-chat-input"
             ref={inputRef}
@@ -578,10 +620,21 @@ export default function TravelChat({
             rows={2}
             value={input}
             placeholder={strings.inputPlaceholder}
-            onChange={(e) => setInput(e.target.value)}
+            maxLength={MAX_MESSAGE_CHARS + 50}
+            aria-invalid={fieldError ? true : undefined}
+            aria-describedby={fieldError ? 'tb-chat-field-error' : undefined}
+            onChange={(e) => {
+              setInput(e.target.value);
+              if (fieldError) setFieldError(null);
+            }}
             onKeyDown={onKeyDown}
             disabled={busy && status === 'submitted'}
           />
+          {fieldError && (
+            <p id="tb-chat-field-error" className="tb-chat__field-error" role="alert">
+              {fieldError}
+            </p>
+          )}
           <div className="tb-chat__composer-actions">
             {busy ? (
               <button
@@ -592,7 +645,7 @@ export default function TravelChat({
                 {strings.stop}
               </button>
             ) : (
-              <button type="submit" className="tb-chat__send" disabled={!input.trim()}>
+              <button type="submit" className="tb-chat__send">
                 {strings.send}
               </button>
             )}
@@ -1124,6 +1177,15 @@ export default function TravelChat({
           background: color-mix(in srgb, var(--tb-panel) 92%, transparent);
         }
 
+        .tb-chat__hp {
+          position: absolute;
+          left: -10000px;
+          top: auto;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+        }
+
         .tb-chat__input {
           width: 100%;
           resize: none;
@@ -1142,6 +1204,22 @@ export default function TravelChat({
         .tb-chat__input:focus {
           outline: 2px solid color-mix(in srgb, var(--tb-accent) 55%, transparent);
           outline-offset: 1px;
+        }
+
+        .tb-chat__input[aria-invalid='true'] {
+          border-color: #b42318;
+        }
+
+        .tb-chat__field-error {
+          grid-column: 1 / -1;
+          margin: 0;
+          font-size: 0.8125rem;
+          color: #b42318;
+          line-height: 1.4;
+        }
+
+        .tb-shell--dark .tb-chat__field-error {
+          color: #f5a8a0;
         }
 
         .tb-chat__composer-actions {

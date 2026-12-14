@@ -1,19 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { pageTitle } from '../config/site.ts';
+import { SITE, pageTitle } from '../config/site.ts';
 ---
 
 <BaseLayout
   title={pageTitle('Página no encontrada')}
-  description="La página que buscas no existe."
+  description="Esta página no existe en Explora Bangkok. Vuelve al inicio o explora las publicaciones."
 >
   <section class="error-page">
     <div class="container">
       <div class="error-content">
+        <picture>
+          <source srcset={SITE.logo} type="image/webp" />
+          <img
+            class="error-logo"
+            src={SITE.logoPng}
+            alt="Logotipo de Explora Bangkok"
+            width={SITE.logoWidth}
+            height={SITE.logoHeight}
+            decoding="async"
+          />
+        </picture>
         <span class="error-code">404</span>
         <h1 class="display">Página no encontrada</h1>
         <p class="muted" style="font-size: 1.125rem; margin-bottom: 2rem;">
-          Lo sentimos, la página que buscas no existe o ha sido movida.
+          Esta ruta no existe en Explora Bangkok (o se ha movido). Prueba el inicio o las
+          publicaciones sobre Bangkok.
         </p>
         <div class="error-actions">
           <a href="/" class="btn btn-primary">Volver al inicio</a>
@@ -36,6 +48,18 @@ import { pageTitle } from '../config/site.ts';
     .error-content {
       max-width: 36rem;
       margin: 0 auto;
+    }
+
+    .error-logo {
+      height: 48px;
+      width: auto;
+      max-width: 200px;
+      margin: 0 auto 1.25rem;
+      object-fit: contain;
+    }
+
+    html[data-theme='dark'] .error-logo {
+      filter: brightness(0) invert(1);
     }
     
     .error-code {

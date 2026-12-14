@@ -4,14 +4,18 @@ import { SITE } from '../config/site.ts';
 
 <div class="follow-box">
   <div class="profile-photo">
-    <img 
-      src="/images/victor-photo.jpg" 
-      alt={SITE.author}
-      width="120"
-      height="120"
-      loading="lazy"
-      decoding="async"
-    />
+    <picture>
+      <source srcset="/images/victor-photo.avif" type="image/avif" />
+      <source srcset="/images/victor-photo.webp" type="image/webp" />
+      <img
+        src="/images/victor-photo.jpg"
+        alt={`Retrato de ${SITE.authorFullName}, creador de Explora Bangkok`}
+        width="120"
+        height="120"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
   </div>
   
   <h2 class="heading">Sigue {SITE.name}</h2>

@@ -704,8 +704,8 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     updateReelsCollapseUi();
     reelsGrid.innerHTML = reels
       .map((reel) => {
-        const caption = reel.caption || 'Reel de Instagram';
-        const altCaption = truncateByCodePoints(caption, 80);
+        const caption = reel.caption || 'Reel de Instagram de Explora Bangkok';
+        const altCaption = `Miniatura del reel: ${truncateByCodePoints(caption, 80)}`;
         const dateLabel = reel.timestamp ? formatReelPublicationDate(reel.timestamp) : '';
         const dateIso = reel.timestamp ? parseReelTimestamp(reel.timestamp)?.toISOString() : '';
         const dateMarkup =

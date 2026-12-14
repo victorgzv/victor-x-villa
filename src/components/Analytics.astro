@@ -1,0 +1,94 @@
+---
+/**
+ * Privacy-friendly analytics loader. Scripts run only after cookie consent
+ * and when PUBLIC_ANALYTICS_* env vars are set. No accounts are created here.
+ *
+ * Victor can enable one of:
+ * - PUBLIC_ANALYTICS_PROVIDER=plausible + PUBLIC_ANALYTICS_DOMAIN=victorxvilla.netlify.app
+ *   (optional PUBLIC_ANALYTICS_SRC, default https://plausible.io/js/script.js)
+ * - PUBLIC_ANALYTICS_PROVIDER=umami + PUBLIC_ANALYTICS_SRC + PUBLIC_ANALYTICS_WEBSITE_ID
+ * - PUBLIC_ANALYTICS_PROVIDER=ga4 + PUBLIC_GA4_MEASUREMENT_ID=G-XXXXXXXX
+ */
+const provider = (import.meta.env.PUBLIC_ANALYTICS_PROVIDER || '').toLowerCase().trim();
+const plausibleDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN || '';
+const analyticsSrc = import.meta.env.PUBLIC_ANALYTICS_SRC || '';
+const umamiId = import.meta.env.PUBLIC_ANALYTICS_WEBSITE_ID || '';
+const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID || '';
+
+const configured =
+  (provider === 'plausible' && Boolean(plausibleDomain)) ||
+  (provider === 'umami' && Boolean(analyticsSrc) && Boolean(umamiId)) ||
+  (provider === 'ga4' && Boolean(ga4Id));
+---
+
+{
+  configured && (
+    <script
+      is:inline
+      define:vars={{
+        provider,
+        plausibleDomain,
+        analyticsSrc,
+        umamiId,
+        ga4Id,
+      }}
+    >
+      (function () {
+        var CONSENT_KEY = 'explora-bangkok-cookie-consent';
+        var loaded = false;
+
+        function hasConsent() {
+          try {
+            return localStorage.getItem(CONSENT_KEY) === 'accepted';
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function loadPlausible() {
+          var s = document.createElement('script');
+          s.defer = true;
+          s.setAttribute('data-domain', plausibleDomain);
+          s.src = analyticsSrc || 'https://plausible.io/js/script.js';
+          document.head.appendChild(s);
+        }
+
+        function loadUmami() {
+          var s = document.createElement('script');
+          s.defer = true;
+          s.src = analyticsSrc;
+          s.setAttribute('data-website-id', umamiId);
+          document.head.appendChild(s);
+        }
+
+        function loadGa4() {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id);
+          document.head.appendChild(s);
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', ga4Id, { anonymize_ip: true });
+        }
+
+        function loadAnalytics() {
+          if (loaded || !hasConsent()) return;
+          loaded = true;
+          if (provider === 'plausible') loadPlausible();
+          else if (provider === 'umami') loadUmami();
+          else if (provider === 'ga4') loadGa4();
+        }
+
+        if (hasConsent()) loadAnalytics();
+        window.addEventListener('explora:cookie-consent', function (ev) {
+          var consent = ev && ev.detail && ev.detail.consent;
+          if (consent === 'accepted') loadAnalytics();
+        });
+      })();
+    </script>
+  )
+}

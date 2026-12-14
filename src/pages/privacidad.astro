@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, pageTitle } from '../config/site.ts';
+---
+
+<BaseLayout
+  title={pageTitle('Privacidad')}
+  description="Política de privacidad de Explora Bangkok: qué datos se recogen, para qué se usan y cómo ejercer tus derechos."
+>
+  <article class="legal-page">
+    <div class="container legal-wrap">
+      <span class="caps" style="color: var(--blue);">LEGAL</span>
+      <h1 class="display">Privacidad</h1>
+      <p class="muted legal-updated">Última actualización: 14 de diciembre de 2026</p>
+
+      <div class="prose legal-prose">
+        <p>
+          Esta política describe cómo <strong>{SITE.name}</strong>, un proyecto personal de
+          <strong> Víctor González</strong> (persona física, sin sociedad mercantil asociada a este
+          sitio), trata la información cuando visitas este sitio web.
+        </p>
+
+        <h2>1. Responsable</h2>
+        <ul>
+          <li><strong>Titular:</strong> Víctor González (persona física)</li>
+          <li><strong>Proyecto:</strong> {SITE.name}</li>
+          <li>
+            <strong>Contacto:</strong> Instagram
+            <a href={SITE.authorInstagram} target="_blank" rel="noopener noreferrer">@victorxvilla</a>
+          </li>
+          <li>
+            <!-- TODO(victor): sustituir por un email de contacto real cuando lo facilite -->
+            <strong>Email:</strong>
+            <span class="todo-marker">TODO — pendiente de facilitar por Víctor</span>
+          </li>
+        </ul>
+        <p>
+          No inventamos NIF, domicilio fiscal ni razón social: el sitio lo opera Víctor como
+          particular. Si necesitas más datos identificativos para ejercer derechos, escríbele por
+          Instagram (o al email cuando esté publicado).
+        </p>
+
+        <h2>2. Qué datos se recogen</h2>
+        <h3>2.1 Datos que nos envías tú</h3>
+        <ul>
+          <li>
+            <strong>Planificador IA (chat):</strong> el texto de tus mensajes, un identificador de
+            sesión técnico y, en el servidor, la dirección IP aproximada para limitar abusos. No
+            pedimos nombre, email ni cuenta.
+          </li>
+          <li>
+            <strong>Formularios futuros:</strong> si en algún momento hay un formulario de contacto
+            o suscripción (Netlify Forms u otro), se tratarán solo los campos que indiques
+            explícitamente.
+          </li>
+        </ul>
+
+        <h3>2.2 Datos técnicos y cookies</h3>
+        <ul>
+          <li>
+            <strong>Preferencias locales:</strong> tema claro/oscuro y estado del planificador en
+            <code>localStorage</code> (estrictamente necesarias para la experiencia).
+          </li>
+          <li>
+            <strong>Consentimiento de cookies:</strong> guardamos tu elección (aceptar / rechazar
+            no esenciales) en el navegador.
+          </li>
+          <li>
+            <strong>Analítica (opcional):</strong> solo si das consentimiento y Víctor configura un
+            proveedor (p. ej. Plausible, Umami o GA4). Puede incluir páginas vistas, referrer,
+            país/idioma aproximado y datos del dispositivo, según el servicio.
+          </li>
+          <li>
+            <strong>Cookies de terceros en widgets:</strong> en algunas guías se carga el widget de
+            GetYourGuide, que puede establecer cookies propias al interactuar.
+          </li>
+        </ul>
+
+        <h3>2.3 Enlaces de afiliado</h3>
+        <p>
+          El sitio y el planificador pueden mostrar enlaces de afiliado (GetYourGuide, IATI, Saily,
+          12Go y otros). Al hacer clic, el socio puede registrar la visita (cookies o parámetros
+          UTM) para atribuir una comisión. Explora Bangkok no recibe el detalle de tu compra más
+          allá de lo que el programa de afiliados agregue.
+        </p>
+
+        <h2>3. Finalidades y bases legales</h2>
+        <ul>
+          <li>
+            <strong>Prestar el servicio del sitio y del planificador</strong> (interés legítimo /
+            ejecución de la solicitud que tú inicias).
+          </li>
+          <li>
+            <strong>Seguridad y límites de uso</strong> (rate limiting por sesión e IP; interés
+            legítimo).
+          </li>
+          <li>
+            <strong>Medición de audiencia agregada</strong> solo con tu consentimiento (cuando la
+            analítica esté activa).
+          </li>
+          <li>
+            <strong>Comisiones de afiliado</strong> (interés legítimo; divulgación en Términos).
+          </li>
+        </ul>
+
+        <h2>4. Conservación</h2>
+        <p>
+          Los mensajes del chat se procesan para generar la respuesta; los contadores de límite se
+          conservan el tiempo mínimo necesario para aplicar cupos (sesión / día). Las preferencias
+          del navegador permanecen hasta que las borres. Los registros de afiliados los conservan
+          los socios según sus políticas.
+        </p>
+
+        <h2>5. Encargados y transferencias</h2>
+        <p>
+          Para el planificador se usa un proveedor de IA (OpenAI u otro compatible vía puerta de
+          enlace del hosting). El sitio se aloja en Netlify. Si activas analítica, el proveedor
+          elegido tratará datos según su política. Algunos proveedores pueden tratar datos fuera
+          del EEE con garantías adecuadas (cláusulas tipo, etc.).
+        </p>
+
+        <h2>6. Tus derechos (RGPD / LOPDGDD)</h2>
+        <p>
+          Si te encuentras en el Espacio Económico Europeo o en España, puedes solicitar acceso,
+          rectificación, supresión, limitación, oposición y portabilidad, y retirar el
+          consentimiento de cookies no esenciales en cualquier momento (banner o borrando datos del
+          sitio en el navegador). También puedes reclamar ante la
+          <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer"
+            >Agencia Española de Protección de Datos (AEPD)</a
+          >.
+        </p>
+        <p>
+          Para ejercer derechos: contacta por Instagram
+          <a href={SITE.authorInstagram} target="_blank" rel="noopener noreferrer">@victorxvilla</a>
+          <!-- TODO(victor): email de privacidad -->
+          o por el email de contacto cuando esté disponible.
+        </p>
+
+        <h2>7. Menores</h2>
+        <p>
+          El contenido está pensado para adultos que planifican viajes. No está dirigido a menores
+          de 14 años.
+        </p>
+
+        <h2>8. Cambios</h2>
+        <p>
+          Podemos actualizar esta política. La fecha de «última actualización» indica la versión
+          vigente. El uso continuado del sitio tras un cambio relevante implica que has podido
+          revisarla.
+        </p>
+
+        <p class="legal-see-also">
+          Ver también los
+          <a href="/terminos/">Términos y condiciones</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding: 2rem 0 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .legal-page {
+      padding: 3rem 0 5rem;
+    }
+  }
+
+  .legal-wrap {
+    max-width: 42rem;
+  }
+
+  .legal-wrap h1 {
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .legal-updated {
+    margin-bottom: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .legal-prose h2 {
+    margin-top: 2.25rem;
+  }
+
+  .legal-prose h3 {
+    margin-top: 1.25rem;
+    font-size: 1.05rem;
+  }
+
+  .todo-marker {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, #c45c26 18%, var(--white));
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .legal-see-also {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+</style>
