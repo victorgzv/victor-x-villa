@@ -15,7 +15,7 @@ export async function getStaticPaths() {
     b.data.published.getTime() - a.data.published.getTime()
   );
 
-  const guidesPerPage = 12;
+  const guidesPerPage = 4;
   const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
 
   // Generate paths for pages 2 onwards (page 1 is at /guias/)

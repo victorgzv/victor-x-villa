@@ -18,7 +18,7 @@ const paises = await getCollection('paises');
 const categorias = await getCollection('categorias');
 
 // Pagination
-const guidesPerPage = 12;
+const guidesPerPage = 4;
 const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
 const currentPage = 1;
 const startIndex = 0;

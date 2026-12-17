@@ -12,7 +12,7 @@ const viewports = [
 ];
 
 const shortPages = ['/', '/sobre-mi/'];
-const shotPages = ['/', '/sobre-mi/', '/guias/'];
+const shotPages = ['/', '/sobre-mi/', '/guias/', '/guias/pagina/2/'];
 const longPages = ['/guias/', '/privacidad/', '/terminos/'];
 
 function rgbOf(color) {
@@ -25,20 +25,20 @@ function near(a, b, tol = 8) {
   return Math.abs(a - b) <= tol;
 }
 
-async function measure(page, path) {
-  await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
-  // Dismiss cookie banner so it doesn't affect layout perception
+async function dismissChrome(page) {
   await page.evaluate(() => {
     try {
       localStorage.setItem('explora-bangkok-cookie-consent', 'rejected');
     } catch {}
-    document.querySelector('[data-cookie-banner]')?.setAttribute('hidden', '');
     document.querySelector('.cookie-banner')?.setAttribute('hidden', '');
   });
+}
+
+async function measure(page, path) {
+  await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
+  await dismissChrome(page);
   await page.reload({ waitUntil: 'networkidle' });
-  await page.evaluate(() => {
-    document.querySelector('.cookie-banner')?.setAttribute('hidden', '');
-  });
+  await dismissChrome(page);
 
   return page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
@@ -56,9 +56,13 @@ async function setTheme(page, theme) {
   }, theme);
 }
 
+function pathSlug(path) {
+  if (path === '/') return 'home';
+  return path.replace(/^\/+|\/+$/g, '').replace(/\//g, '-') || 'home';
+}
+
 async function main() {
   const browser = await chromium.launch();
-  const results = [];
   let failed = false;
 
   for (const vp of viewports) {
@@ -71,32 +75,60 @@ async function main() {
     for (const path of shortPages) {
       const m = await measure(page, path);
       const ok = m.scrollHeight <= m.innerHeight;
-      const row = {
-        check: 'no-scroll',
-        viewport: vp.name,
-        path,
-        ...m,
-        ok,
-      };
-      results.push(row);
       console.log(
         `${ok ? 'PASS' : 'FAIL'} no-scroll ${vp.name} ${path}: scrollHeight=${m.scrollHeight} innerHeight=${m.innerHeight}`,
       );
       if (!ok) failed = true;
     }
 
-    // Longer pages should still be allowed to scroll
     for (const path of longPages) {
       const m = await measure(page, path);
       const ok = m.scrollHeight > m.innerHeight;
-      results.push({ check: 'allows-scroll', viewport: vp.name, path, ...m, ok });
       console.log(
         `${ok ? 'PASS' : 'WARN'} allows-scroll ${vp.name} ${path}: scrollHeight=${m.scrollHeight} innerHeight=${m.innerHeight}`,
       );
-      // Only fail if guias somehow doesn't scroll on desktop (content-heavy)
       if (path === '/guias/' && vp.name.startsWith('desktop') && !ok) failed = true;
     }
 
+    await context.close();
+  }
+
+  // Pagination: 4 cards + page numbers
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/guias/`, { waitUntil: 'networkidle' });
+    await dismissChrome(page);
+    const listing = await page.evaluate(() => {
+      const cards = document.querySelectorAll('#guides-grid .guide-card').length;
+      const nums = [...document.querySelectorAll('.pagination-number')].map((el) =>
+        el.textContent.trim(),
+      );
+      const footerH = document.querySelector('.footer')?.getBoundingClientRect().height ?? 0;
+      return { cards, nums, footerH };
+    });
+    const cardsOk = listing.cards === 4;
+    const pagesOk = listing.nums.length >= 2 && listing.nums[0] === '1';
+    console.log(
+      `${cardsOk ? 'PASS' : 'FAIL'} /guias/ shows ${listing.cards} cards (want 4); pages=${listing.nums.join(',')}`,
+    );
+    console.log(`${pagesOk ? 'PASS' : 'FAIL'} pagination controls present`);
+    console.log(`INFO footer height on /guias/: ${Math.round(listing.footerH)}px`);
+    if (!cardsOk || !pagesOk) failed = true;
+
+    await page.goto(`${BASE}/guias/pagina/2/`, { waitUntil: 'networkidle' });
+    await dismissChrome(page);
+    const page2 = await page.evaluate(() => ({
+      cards: document.querySelectorAll('#guides-grid .guide-card').length,
+      active: document.querySelector('.pagination-number.active')?.textContent.trim(),
+      hasPrev: !!document.querySelector('.pagination-prev'),
+      hasNext: !!document.querySelector('.pagination-next'),
+    }));
+    const p2Ok = page2.cards === 4 && page2.active === '2' && page2.hasPrev && page2.hasNext;
+    console.log(
+      `${p2Ok ? 'PASS' : 'FAIL'} /guias/pagina/2/ cards=${page2.cards} active=${page2.active} prev=${page2.hasPrev} next=${page2.hasNext}`,
+    );
+    if (!p2Ok) failed = true;
     await context.close();
   }
 
@@ -115,17 +147,11 @@ async function main() {
 
       for (const path of shotPages) {
         await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle', timeout: 30000 });
-        await page.evaluate(() => {
-          try {
-            localStorage.setItem('explora-bangkok-cookie-consent', 'rejected');
-          } catch {}
-          document.querySelector('.cookie-banner')?.setAttribute('hidden', '');
-        });
+        await dismissChrome(page);
         await setTheme(page, theme);
         await page.waitForTimeout(150);
 
-        const slug = path === '/' ? 'home' : path.replace(/\//g, '').replace(/-$/, '') || 'home';
-        const file = `${OUT}/ui-polish-${slug}-${vp.name}-${theme}.png`;
+        const file = `${OUT}/ui-polish-${pathSlug(path)}-${vp.name}-${theme}.png`;
         await page.screenshot({ path: file, fullPage: false });
         console.log(`SHOT ${file}`);
 
@@ -134,17 +160,15 @@ async function main() {
             const caps = document.querySelector('.guides-header .caps, .caps');
             const btn = document.querySelector('.guide-card .btn, .btn:not(.btn-primary)');
             const cs = (el) => (el ? getComputedStyle(el).color : null);
-            const bc = (el) => (el ? getComputedStyle(el).borderColor : null);
             return {
               caps: cs(caps),
               btn: cs(btn),
-              btnBorder: bc(btn),
               blueInk: getComputedStyle(document.documentElement).getPropertyValue('--blue-ink').trim(),
               blue: getComputedStyle(document.documentElement).getPropertyValue('--blue').trim(),
             };
           });
 
-          const expected = [147, 180, 255]; // #93b4ff
+          const expected = [147, 180, 255];
           const capsRgb = rgbOf(colors.caps);
           const btnRgb = rgbOf(colors.btn);
           const capsOk = capsRgb && expected.every((v, i) => near(capsRgb[i], v));
@@ -153,14 +177,8 @@ async function main() {
           console.log(`${capsOk ? 'PASS' : 'FAIL'} PUBLICACIONES caps uses --blue-ink #93b4ff`);
           console.log(`${btnOk ? 'PASS' : 'FAIL'} LEER button uses --blue-ink #93b4ff`);
           if (!capsOk || !btnOk) failed = true;
-          if (colors.blueInk.toLowerCase() !== '#93b4ff') {
-            console.log(`FAIL --blue-ink token is ${colors.blueInk}, expected #93b4ff`);
-            failed = true;
-          }
-          if (colors.blue.toLowerCase() !== '#2457d6') {
-            console.log(`FAIL --blue fill token is ${colors.blue}, expected #2457D6`);
-            failed = true;
-          }
+          if (colors.blueInk.toLowerCase() !== '#93b4ff') failed = true;
+          if (colors.blue.toLowerCase() !== '#2457d6') failed = true;
         }
       }
 
@@ -169,7 +187,6 @@ async function main() {
   }
 
   await browser.close();
-  console.log('\nSummary rows:', results.length);
   if (failed) {
     console.error('\n❌ Verification failed');
     process.exit(1);
