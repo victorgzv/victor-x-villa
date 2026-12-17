@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../components/GuiasSearch.astro';
+import AdUnit from '../../components/AdUnit.astro';
+import { ADSENSE_SLOT_ENV } from '../../lib/adsense.ts';
 import { getCollection } from 'astro:content';
 import { pageTitle } from '../../config/site.ts';
 
@@ -52,6 +54,13 @@ const canonicalURL = Astro.url.origin + '/guias/';
         enableTopicFilters
         hideSelectors={['#guides-grid', '#pagination']}
         searchLead="Elige un tema o escribe en el buscador; los resultados incluyen publicaciones y reels."
+      />
+
+      {/* After intro/search — not above the home CTA. Hidden until cookie consent + env slots. */}
+      <AdUnit
+        slotEnv={ADSENSE_SLOT_ENV.listing}
+        format="in-feed"
+        label="Publicidad en publicaciones"
       />
 
       <div class="grid-2" id="guides-grid">
@@ -138,12 +147,12 @@ const canonicalURL = Astro.url.origin + '/guias/';
     }
     
     .guides-content {
-      padding: 1.5rem 0 5rem;
+      padding: 1.5rem 0 2rem;
     }
     
     @media (min-width: 768px) {
       .guides-content {
-        padding: 2rem 0 6rem;
+        padding: 2rem 0 2.5rem;
       }
     }
 
@@ -212,7 +221,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
 
     .pagination-btn:hover {
       background: var(--blue);
-      color: var(--white);
+      color: var(--on-blue);
       border-color: var(--blue);
     }
 
@@ -247,13 +256,13 @@ const canonicalURL = Astro.url.origin + '/guias/';
 
     .pagination-number:hover {
       background: var(--blue);
-      color: var(--white);
+      color: var(--on-blue);
       border-color: var(--blue);
     }
 
     .pagination-number.active {
       background: var(--blue);
-      color: var(--white);
+      color: var(--on-blue);
       border-color: var(--blue);
       pointer-events: none;
     }

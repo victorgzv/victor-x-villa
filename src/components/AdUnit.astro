@@ -1,0 +1,101 @@
+---
+/**
+ * Responsive AdSense unit. Renders nothing unless client + slot are configured.
+ * Hidden until cookie consent (activated by AdSenseLoader).
+ */
+import { getAdSenseClient, getAdSenseSlot } from '../lib/adsense.ts';
+
+interface Props {
+  /** Env var name for the slot ID, e.g. PUBLIC_ADSENSE_SLOT_LISTING */
+  slotEnv: string;
+  /** Optional label for screen readers */
+  label?: string;
+  /** Visual format hint for reserved height */
+  format?: 'in-feed' | 'display';
+}
+
+const { slotEnv, label = 'Publicidad', format = 'display' } = Astro.props;
+const client = getAdSenseClient();
+const slot = getAdSenseSlot(slotEnv);
+const enabled = Boolean(client && slot);
+const minHeight = format === 'in-feed' ? '120px' : '100px';
+---
+
+{
+  enabled && (
+    <aside
+      class:list={['ad-unit', `ad-unit--${format}`]}
+      data-ad-unit
+      data-ad-format={format}
+      aria-label={label}
+      hidden
+      style={`--ad-min-h: ${minHeight}`}
+    >
+      <p class="ad-unit__label" aria-hidden="true">Publicidad</p>
+      <div class="ad-unit__frame">
+        <ins
+          class="adsbygoogle"
+          style={`display:block;min-height:${minHeight}`}
+          data-ad-client={client}
+          data-ad-slot={slot}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .ad-unit {
+    margin: 1.75rem 0;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    background: transparent;
+  }
+
+  .ad-unit[hidden] {
+    display: none !important;
+  }
+
+  .ad-unit__label {
+    margin: 0 0 0.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .ad-unit__frame {
+    min-height: var(--ad-min-h, 100px);
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--hairline) 35%, var(--bg));
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ad-unit__frame :global(ins.adsbygoogle) {
+    width: 100%;
+  }
+
+  html[data-theme='dark'] .ad-unit__frame {
+    background: color-mix(in srgb, var(--hairline) 45%, var(--bg));
+  }
+
+  @media (min-width: 768px) {
+    .ad-unit--display .ad-unit__frame {
+      min-height: 110px;
+    }
+
+    .ad-unit--in-feed .ad-unit__frame {
+      min-height: 130px;
+    }
+  }
+</style>

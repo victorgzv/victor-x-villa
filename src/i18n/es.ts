@@ -43,6 +43,9 @@ export const es: Dictionary = {
     openCta: 'Abrir planificador →',
     maximizePanel: 'Maximizar',
     restorePanel: 'Restaurar',
+    validationEmpty: 'Escribe una pregunta antes de enviar.',
+    validationTooLong: 'El mensaje es demasiado largo (máximo 2000 caracteres).',
+    validationSpam: 'No se pudo enviar el mensaje. Recarga la página e inténtalo de nuevo.',
   },
 };
 

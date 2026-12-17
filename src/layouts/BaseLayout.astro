@@ -1,6 +1,10 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../config/site.ts';
+import CookieConsent from '../components/CookieConsent.astro';
+import Analytics from '../components/Analytics.astro';
+import AdSenseLoader from '../components/AdSenseLoader.astro';
+import ThemeToggleIcon from '../components/ThemeToggleIcon.astro';
 
 interface Props {
   title: string;
@@ -32,6 +36,7 @@ const {
 const siteUrl = Astro.site?.toString() || 'https://victorxvilla.netlify.app';
 const canonicalURL = new URL(Astro.url.pathname, siteUrl).toString();
 const ogImage = new URL(image, siteUrl).toString();
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -40,13 +45,19 @@ const ogImage = new URL(image, siteUrl).toString();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
-    <!-- Resource Hints -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Resource Hints (no Google Fonts CDN — Inter is self-hosted via fontsource) -->
     <link rel="dns-prefetch" href="https://www.instagram.com" />
     <link rel="dns-prefetch" href="https://www.tiktok.com" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />
+    {gygScript && <link rel="dns-prefetch" href="https://widget.getyourguide.com" />}
     
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={SITE.brandBlue} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="canonical" href={canonicalURL} />
     
@@ -97,24 +108,22 @@ const ogImage = new URL(image, siteUrl).toString();
       <>
         {published && <meta property="article:published_time" content={published.toISOString()} />}
         {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
-        <meta property="article:author" content={SITE.author} />
+        <meta property="article:author" content={SITE.authorFullName} />
       </>
     )}
+
+    <slot name="head" />
     
     {homeSchema && (
       <script type="application/ld+json" set:html={JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: SITE.name,
+        '@type': 'Person',
+        name: SITE.authorFullName,
+        alternateName: SITE.author,
         url: siteUrl,
-        logo: new URL('/favicon.svg', siteUrl).toString(),
-        description: SITE.defaultDescription,
-        founder: {
-          '@type': 'Person',
-          name: SITE.author,
-          url: SITE.authorInstagram,
-        },
-        sameAs: [SITE.authorInstagram],
+        image: new URL('/images/victor-photo.jpg', siteUrl).toString(),
+        jobTitle: 'Creador de Explora Bangkok',
+        sameAs: [SITE.authorInstagram, SITE.authorTikTok, SITE.authorYouTube],
       })} />
     )}
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -125,17 +134,28 @@ const ogImage = new URL(image, siteUrl).toString();
       description: SITE.defaultDescription,
       inLanguage: 'es-ES',
       publisher: {
-        '@type': 'Organization',
-        name: SITE.name,
-        url: siteUrl,
+        '@type': 'Person',
+        name: SITE.authorFullName,
+        url: SITE.authorInstagram,
       },
     })} />
+    <Analytics />
+    <AdSenseLoader />
   </head>
   <body class:list={[{ 'page-lock': viewportLock }]}>
     <nav class="nav" data-site-nav>
       <div class="container">
         <div class="nav-content">
-          <a href="/" class="logo">{SITE.nameHeader}</a>
+          <a href="/" class="logo">
+            <img
+              src={SITE.logoNav}
+              alt="Logotipo de Explora Bangkok"
+              width={SITE.logoNavWidth}
+              height={SITE.logoNavHeight}
+              decoding="async"
+              fetchpriority="high"
+            />
+          </a>
           <div class="nav-right">
             <div class="nav-links" id="site-nav-menu" data-nav-menu>
               <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
@@ -146,9 +166,9 @@ const ogImage = new URL(image, siteUrl).toString();
               type="button"
               class="nav-theme-toggle"
               data-theme-toggle
-              aria-label="Oscuro"
+              aria-label="Activar modo oscuro"
             >
-              <span data-theme-icon aria-hidden="true">☾</span>
+              <ThemeToggleIcon />
             </button>
             <button
               type="button"
@@ -169,18 +189,43 @@ const ogImage = new URL(image, siteUrl).toString();
       <slot />
     </main>
     
-    {!viewportLock && (
+    {viewportLock ? (
+      <div class="home-legal" data-pagefind-ignore>
+        <a href="/privacidad/">Privacidad</a>
+        <span aria-hidden="true">·</span>
+        <a href="/terminos/">Términos</a>
+      </div>
+    ) : (
       <footer class="footer">
         <div class="container">
           <div class="footer-content">
-            <p class="muted">© {new Date().getFullYear()} {SITE.name}. Bangkok en español.</p>
+            <div class="footer-brand">
+              <a href="/" class="footer-logo">
+                <picture>
+                  <source srcset={SITE.logo} type="image/webp" />
+                  <img
+                    src={SITE.logoPng}
+                    alt="Logotipo de Explora Bangkok"
+                    width={SITE.logoWidth}
+                    height={SITE.logoHeight}
+                    decoding="async"
+                    loading="lazy"
+                  />
+                </picture>
+              </a>
+              <p class="muted">© {year} {SITE.name}</p>
+            </div>
             <div class="footer-links">
-              <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a href="/privacidad/">Privacidad</a>
+              <a href="/terminos/">Términos</a>
+              <a href={SITE.brandInstagram} target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
           </div>
         </div>
       </footer>
     )}
+
+    <CookieConsent />
     
     <script>
       // Hide on scroll down, show on scroll up (like Sam's site)
@@ -197,14 +242,11 @@ const ogImage = new URL(image, siteUrl).toString();
       function syncThemeToggle() {
         const theme = currentTheme();
         document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-          const icon = btn.querySelector('[data-theme-icon]');
-          if (theme === 'dark') {
-            btn.setAttribute('aria-label', 'Claro');
-            if (icon) icon.textContent = '☀';
-          } else {
-            btn.setAttribute('aria-label', 'Oscuro');
-            if (icon) icon.textContent = '☾';
-          }
+          // Icon pair shows current theme (K1 day/night); label describes the action.
+          btn.setAttribute(
+            'aria-label',
+            theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro',
+          );
         });
       }
 
@@ -391,10 +433,20 @@ const ogImage = new URL(image, siteUrl).toString();
         place-items: center;
       }
 
+      .nav-theme-toggle {
+        width: 42px;
+        height: 42px;
+        overflow: visible;
+      }
+
       .nav-theme-toggle:hover,
       .nav-menu-toggle:hover {
         border-color: color-mix(in srgb, var(--blue) 40%, var(--hairline));
         background: var(--blue-soft);
+      }
+
+      .nav-theme-toggle:active :global(.theme-icon) {
+        transform: scale(0.94);
       }
 
       .nav-menu-toggle__bars,
@@ -442,21 +494,31 @@ const ogImage = new URL(image, siteUrl).toString();
       }
       
       .logo {
-        font-size: clamp(0.95rem, 3.6vw, 1.25rem);
-        font-weight: 800;
-        color: var(--blue);
-        text-decoration: none;
-        letter-spacing: 0.06em;
-        white-space: nowrap;
+        display: flex;
+        align-items: center;
         flex-shrink: 1;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        transition: color 0.2s var(--transition-ease);
+        text-decoration: none;
+        line-height: 0;
       }
-      
-      .logo:hover {
-        color: var(--blue-dark);
+
+      .logo img {
+        display: block;
+        height: 28px;
+        width: auto;
+        max-width: min(220px, calc(100vw - 8.75rem));
+        object-fit: contain;
+        object-position: left center;
+        transition: opacity 0.2s var(--transition-ease);
+      }
+
+      .logo:hover img {
+        opacity: 0.82;
+      }
+
+      html[data-theme='dark'] .logo img,
+      html[data-theme='dark'] .footer-logo img {
+        filter: brightness(0) invert(1);
       }
 
       /* Mobile: links in overlay panel under the bar */
@@ -504,6 +566,21 @@ const ogImage = new URL(image, siteUrl).toString();
         color: var(--blue);
       }
 
+      /* Dark mode: crisp white link text; keep blue highlight on the active item */
+      html[data-theme='dark'] .nav-link,
+      html[data-theme='dark'] .nav-link:hover,
+      html[data-theme='dark'] .nav-link.active {
+        color: #fff;
+      }
+
+      html[data-theme='dark'] .nav-link.active {
+        background: var(--blue-soft);
+      }
+
+      html[data-theme='dark'] .nav-link:hover:not(.active) {
+        background: color-mix(in srgb, var(--blue) 12%, transparent);
+      }
+
       @media (min-width: 768px) {
         .nav-content {
           padding: 1.1rem 0;
@@ -535,10 +612,12 @@ const ogImage = new URL(image, siteUrl).toString();
         }
 
         .logo {
-          font-size: 1.375rem;
           flex-shrink: 0;
-          overflow: visible;
-          text-overflow: unset;
+        }
+
+        .logo img {
+          height: 36px;
+          max-width: 320px;
         }
 
         .nav-link {
@@ -552,6 +631,23 @@ const ogImage = new URL(image, siteUrl).toString();
         .nav-link.active {
           background: transparent;
           color: var(--blue);
+          box-shadow: inset 0 -2px 0 var(--blue);
+        }
+
+        html[data-theme='dark'] .nav-link,
+        html[data-theme='dark'] .nav-link:hover,
+        html[data-theme='dark'] .nav-link.active {
+          color: #fff;
+          background: transparent;
+        }
+
+        html[data-theme='dark'] .nav-link.active {
+          box-shadow: inset 0 -2px 0 var(--blue-ink);
+        }
+
+        html[data-theme='dark'] .nav-link:hover:not(.active) {
+          background: transparent;
+          opacity: 0.88;
         }
       }
       
@@ -582,9 +678,16 @@ const ogImage = new URL(image, siteUrl).toString();
       }
 
       .footer {
-        margin-top: 6rem;
-        padding: 3rem 0;
+        margin-top: 2.5rem;
+        padding: 2rem 0;
         border-top: 1px solid var(--hairline);
+      }
+
+      @media (min-width: 768px) {
+        .footer {
+          margin-top: 3rem;
+          padding: 2.25rem 0;
+        }
       }
       
       .footer-content {
@@ -594,6 +697,33 @@ const ogImage = new URL(image, siteUrl).toString();
         align-items: center;
         text-align: center;
       }
+
+      .footer-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        line-height: 0;
+        text-decoration: none;
+      }
+
+      .footer-logo img {
+        display: block;
+        height: 40px;
+        width: auto;
+        max-width: 180px;
+        object-fit: contain;
+        transition: opacity 0.2s var(--transition-ease);
+      }
+
+      .footer-logo:hover img {
+        opacity: 0.82;
+      }
       
       @media (min-width: 768px) {
         .footer-content {
@@ -601,11 +731,21 @@ const ogImage = new URL(image, siteUrl).toString();
           justify-content: space-between;
           text-align: left;
         }
+
+        .footer-brand {
+          align-items: flex-start;
+        }
+
+        .footer-logo img {
+          height: 44px;
+        }
       }
       
       .footer-links {
         display: flex;
-        gap: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.35rem 1.25rem;
+        justify-content: center;
       }
       
       .footer-links a {
@@ -613,6 +753,9 @@ const ogImage = new URL(image, siteUrl).toString();
         text-decoration: none;
         font-size: 0.9375rem;
         transition: color 0.2s var(--transition-ease);
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
       }
       
       .footer-links a:hover {
@@ -623,6 +766,43 @@ const ogImage = new URL(image, siteUrl).toString();
         outline: 2px solid var(--blue);
         outline-offset: 2px;
         border-radius: 2px;
+      }
+
+      /* Compact legal strip on viewport-locked home (no full footer). */
+      .home-legal {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.35rem 1rem max(0.45rem, env(safe-area-inset-bottom));
+        font-size: 0.8125rem;
+        color: var(--muted);
+        background: transparent;
+      }
+
+      .home-legal a {
+        color: var(--muted);
+        text-decoration: none;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 0.15rem;
+      }
+
+      .home-legal a:hover {
+        color: var(--blue);
+      }
+
+      .home-legal a:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+
+      html.explora-chat-open .home-legal {
+        visibility: hidden;
+        pointer-events: none;
       }
     </style>
   </body>

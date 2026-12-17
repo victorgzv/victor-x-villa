@@ -1,0 +1,160 @@
+---
+/**
+ * Lightweight cookie banner. Non-essential analytics load only after consent.
+ * Theme-aware via CSS variables / data-theme.
+ */
+---
+
+<div
+  id="explora-cookie-banner"
+  class="cookie-banner"
+  hidden
+  role="dialog"
+  aria-live="polite"
+  aria-label="Aviso de cookies"
+>
+  <div class="cookie-banner__inner">
+    <p class="cookie-banner__text">
+      Usamos cookies necesarias para el sitio y, solo si aceptas, cookies de analítica y de
+      publicidad (p. ej. Google AdSense) para medir audiencia y mostrar anuncios.
+      <a href="/privacidad/">Política de privacidad</a>
+    </p>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn cookie-banner__btn" data-cookie-reject>
+        Solo necesarias
+      </button>
+      <button type="button" class="btn btn-primary cookie-banner__btn" data-cookie-accept>
+        Aceptar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CONSENT_KEY = 'explora-bangkok-cookie-consent';
+
+  type Consent = 'accepted' | 'rejected';
+
+  function readConsent(): Consent | null {
+    try {
+      const v = localStorage.getItem(CONSENT_KEY);
+      if (v === 'accepted' || v === 'rejected') return v;
+    } catch {
+      /* ignore */
+    }
+    return null;
+  }
+
+  function writeConsent(value: Consent) {
+    try {
+      localStorage.setItem(CONSENT_KEY, value);
+    } catch {
+      /* ignore */
+    }
+    window.dispatchEvent(
+      new CustomEvent('explora:cookie-consent', { detail: { consent: value } }),
+    );
+  }
+
+  function hideBanner() {
+    const el = document.getElementById('explora-cookie-banner');
+    if (el) el.hidden = true;
+  }
+
+  function showBanner() {
+    const el = document.getElementById('explora-cookie-banner');
+    if (el) el.hidden = false;
+  }
+
+  const existing = readConsent();
+  if (!existing) {
+    showBanner();
+  } else {
+    window.dispatchEvent(
+      new CustomEvent('explora:cookie-consent', { detail: { consent: existing } }),
+    );
+  }
+
+  document.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
+    writeConsent('accepted');
+    hideBanner();
+  });
+  document.querySelector('[data-cookie-reject]')?.addEventListener('click', () => {
+    writeConsent('rejected');
+    hideBanner();
+  });
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10050;
+    padding: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+
+  .cookie-banner[hidden] {
+    display: none !important;
+  }
+
+  .cookie-banner__inner {
+    pointer-events: auto;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem 1.1rem;
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .cookie-banner__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .cookie-banner__text a {
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  .cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .cookie-banner__btn {
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .cookie-banner__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .cookie-banner__text {
+      flex: 1 1 auto;
+    }
+
+    .cookie-banner__actions {
+      flex-shrink: 0;
+    }
+  }
+</style>

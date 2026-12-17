@@ -1,15 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TravelPlannerSection from '../components/TravelPlannerSection.astro';
+import HomeLanding from '../components/HomeLanding.astro';
 import { SITE, pageTitle } from '../config/site.ts';
+import { AI_PLANNER_ENABLED } from '../config/features.ts';
+
+const title = AI_PLANNER_ENABLED
+  ? pageTitle('Planifica tu viaje a Bangkok')
+  : pageTitle('Todo para tu viaje a Tailandia');
+const description = AI_PLANNER_ENABLED
+  ? SITE.defaultDescription
+  : 'Guías, mapas y consejos prácticos en español para tu viaje a Tailandia, actualizados desde Bangkok.';
 ---
 
 <BaseLayout
-  title={pageTitle('Planifica tu viaje a Bangkok')}
-  description={SITE.defaultDescription}
+  title={title}
+  description={description}
   image={SITE.defaultOgImage}
   homeSchema
-  viewportLock
+  viewportLock={AI_PLANNER_ENABLED}
 >
-  <TravelPlannerSection />
+  {AI_PLANNER_ENABLED ? <TravelPlannerSection /> : <HomeLanding />}
 </BaseLayout>
