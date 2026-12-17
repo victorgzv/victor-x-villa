@@ -1,150 +1,131 @@
-import { daysFromDuration, labelForInterest } from './constants.ts';
+import { daysFromDuration, labelForInterest, labelForStay } from './constants.ts';
 import {
-  DAY_TEMPLATES,
-  materializeDay,
-  templateMatches,
-  type CityId,
-} from './dayBank.ts';
+  buildBangkokDays,
+  buildBangkokRoute,
+} from './bangkokPlan.ts';
 import {
-  buildRoute,
-  dailyBudgetRange,
-  routeSummaryText,
-} from './routeBuilder.ts';
+  buildThailandDays,
+  buildThailandRoute,
+  formatThailandRouteStrip,
+  thailandBufferNote,
+} from './thailandPlan.ts';
 import type {
   FullItinerary,
-  Interest,
-  ItineraryDay,
+  RouteStop,
   TripAnswers,
   TripBlueprint,
 } from './types.ts';
 
-function paceTips(answers: TripAnswers): string[] {
-  const tips: string[] = [];
-  if (answers.pace === 'relajado') {
-    tips.push('Ritmo suave: deja huecos a mediodía; el calor de Bangkok castiga los planes densos.');
-  }
-  if (answers.pace === 'a-tope') {
-    tips.push('Ritmo alto: prioriza 2–3 anclas al día y usa BTS/MRT/barco antes que taxi.');
-  }
-  if (answers.companion === 'familia') {
-    tips.push('Con familia: acorta tramos a pie y añade un parque o zona con sombra.');
-  }
-  if (answers.companion === 'pareja') {
-    tips.push('En pareja: reserva un atardecer con vistas (rooftop o mirador) sin saturar la mañana.');
-  }
-  if (answers.budget === 'economico') {
-    tips.push('Presupuesto ajustado: street food, transporte público y un solo mirador de pago.');
-  }
-  if (answers.budget === 'confort') {
-    tips.push('Presupuesto confort: un hotel bien situado te ahorra trayectos y cansancio.');
-  }
-  return tips;
+export function buildRoute(answers: TripAnswers): RouteStop[] {
+  return answers.mode === 'bangkok'
+    ? buildBangkokRoute(answers)
+    : buildThailandRoute(answers);
 }
 
-function pickTemplatesForCity(
-  city: CityId,
-  interests: Interest[],
-  count: number,
-  isFirstStop: boolean,
-): typeof DAY_TEMPLATES {
-  const pool = DAY_TEMPLATES.filter((t) => t.city === city);
-  if (pool.length === 0) {
-    return DAY_TEMPLATES.filter((t) => t.city === 'Bangkok').slice(0, count);
-  }
-
-  // Prefer an arrival / transfer day as the first night in the first city.
-  const arrival = pool.find((t) => /llegada/i.test(t.title));
-  const rest = pool
-    .filter((t) => t !== arrival)
-    .sort(
-      (a, b) => templateMatches(b.tags, interests) - templateMatches(a.tags, interests),
-    );
-
-  const ordered =
-    isFirstStop && arrival ? [arrival, ...rest] : [...rest, ...(arrival ? [arrival] : [])];
-
-  const out: typeof DAY_TEMPLATES = [];
-  for (let i = 0; i < count; i++) {
-    out.push(ordered[i % ordered.length]);
-  }
-  return out;
+export function buildDayPlan(answers: TripAnswers) {
+  return answers.mode === 'bangkok'
+    ? buildBangkokDays(answers)
+    : buildThailandDays(answers);
 }
 
-export function buildDayPlan(answers: TripAnswers): ItineraryDay[] {
-  const route = buildRoute(answers);
-  const tips = paceTips(answers);
-  const days: ItineraryDay[] = [];
-  let dayNum = 1;
+export function formatRouteStrip(answers: TripAnswers, route: RouteStop[]): string {
+  if (answers.mode === 'thailand') return formatThailandRouteStrip(route);
+  return route
+    .map((r) => `Día ${r.day ?? '?'}: ${r.title || r.city}`)
+    .join(' → ');
+}
 
-  let firstStop = true;
-  for (const stop of route) {
-    const templates = pickTemplatesForCity(
-      stop.city as CityId,
-      answers.interests,
-      stop.nights,
-      firstStop,
-    );
-    firstStop = false;
-    for (let i = 0; i < stop.nights; i++) {
-      days.push(materializeDay(templates[i], dayNum, tips.slice(0, 2)));
-      dayNum += 1;
-    }
-  }
+export function bufferNoteFor(answers: TripAnswers, route: RouteStop[]): string {
+  if (answers.mode === 'thailand') return thailandBufferNote(answers, route);
+  return `Plan pensado para Bangkok ciudad: cada día se mueve por un bloque de barrios cercanos (BTS, MRT y barco). Alojamiento de referencia: ${labelForStay(answers.stayArea)}.`;
+}
 
-  // Ensure exact day count
-  const target = daysFromDuration(answers.duration);
-  while (days.length < target) {
-    const fallback = DAY_TEMPLATES.find((t) => t.city === 'Bangkok')!;
-    days.push(materializeDay(fallback, days.length + 1, tips.slice(0, 1)));
+export function dailyBudgetRange(answers: TripAnswers): { min: number; max: number } {
+  switch (answers.budget) {
+    case 'economico':
+      return { min: 25, max: 45 };
+    case 'confort':
+      return answers.mode === 'bangkok'
+        ? { min: 70, max: 130 }
+        : { min: 70, max: 120 };
+    default:
+      return answers.mode === 'bangkok'
+        ? { min: 40, max: 80 }
+        : { min: 40, max: 75 };
   }
-  return days.slice(0, target).map((d, idx) => ({ ...d, day: idx + 1 }));
+}
+
+export function routeSummaryText(answers: TripAnswers, route: RouteStop[]): string {
+  const companion =
+    answers.companion === 'solo'
+      ? 'viaje en solitario'
+      : answers.companion === 'pareja'
+        ? 'viaje en pareja'
+        : answers.companion === 'amigos'
+          ? 'viaje con amigos'
+          : 'viaje en familia';
+  const month =
+    answers.month && answers.month !== 'Aún no lo sé' ? ` en ${answers.month}` : '';
+  if (answers.mode === 'bangkok') {
+    return `Itinerario de Bangkok para un ${companion}${month}: ${route.length} días por zonas. Ritmo ${answers.pace.replace('a-tope', 'alto')}.`;
+  }
+  return `Ruta por Tailandia para un ${companion}${month}: ${formatThailandRouteStrip(route)}. Ritmo ${answers.pace.replace('a-tope', 'alto')}.`;
 }
 
 export function buildChecklist(answers: TripAnswers): string[] {
   const items = [
     'Pasaporte con validez y TDAC rellenada (gratis, hasta 3 días antes)',
-    'Visado: españoles suelen entrar sin visado hasta 30 días (confirma normativa vigente)',
     'eSIM o SIM local para Grab/Bolt y mapas',
     'Seguro de viaje con cobertura médica',
-    'Efectivo en baht + tarjeta; los cajeros cobran comisión fija',
+    'Efectivo en baht + tarjeta',
     'Ropa que cubra hombros y rodillas para templos',
-    'Protector solar, repelente y botella reutilizable',
-    'Reservas de vuelos internos y primer hotel',
+    'Guarda en el móvil: Policía Turística 1155 y ambulancia 1669',
   ];
-  if (answers.interests.includes('playas')) {
-    items.push('Snorkel propio (opcional) y crema reef-safe');
+  if (answers.mode === 'bangkok') {
+    if (answers.interests.includes('excursion')) {
+      items.push('Si haces Ayutthaya: tren/tour y calzado cómodo');
+    }
+    if (answers.stayArea === 'unknown') {
+      items.push('Elige barrio con BTS/MRT (Ari, Asok, Siam o Silom)');
+    }
+  } else {
+    items.push(
+      `Confirma el vuelo de vuelta y deja ~24 h en ${answers.returnFrom === 'bangkok' ? 'Bangkok (BKK/DMK)' : answers.returnCity || 'la ciudad de salida'}`,
+    );
+    if (answers.interests.includes('playas')) {
+      items.push('Snorkel opcional y crema reef-safe');
+    }
+    if (answers.interests.includes('norte')) {
+      items.push('Capa fina para montaña / A/C del tren nocturno');
+    }
   }
-  if (answers.interests.includes('norte')) {
-    items.push('Capa fina para montaña / aire acondicionado del tren nocturno');
-  }
-  if (answers.note.trim()) {
-    items.push(`Nota personal: ${answers.note.trim()}`);
-  }
+  if (answers.note.trim()) items.push(`Nota personal: ${answers.note.trim()}`);
   return items;
 }
 
 export function buildPreviewBlueprint(answers: TripAnswers): TripBlueprint {
   const allDays = buildDayPlan(answers);
   const route = buildRoute(answers);
-  const day1 = allDays[0];
-  const lockedDays = allDays.slice(1).map((d) => ({
-    day: d.day,
-    title: d.title,
-    city: d.city,
-  }));
-
-  const interestLabels = answers.interests.map(labelForInterest).join(', ');
-  const summary = `${routeSummaryText(route, answers)}${
-    interestLabels ? ` Enfoque: ${interestLabels}.` : ''
-  } Día 1 desbloqueado gratis; el resto se abre con el itinerario completo.`;
+  const interestLabels = answers.interests
+    .map((i) => labelForInterest(answers.mode, i))
+    .join(', ');
+  const summary = `${routeSummaryText(answers, route)}${
+    interestLabels ? ` Prioridades: ${interestLabels}.` : ''
+  } Día 1 abierto; destinos/zonas y títulos visibles antes de pagar.`;
 
   return {
     days: allDays.length,
     route,
-    dailyBudgetEur: dailyBudgetRange(answers.budget),
+    dailyBudgetEur: dailyBudgetRange(answers),
     summary,
-    day1,
-    lockedDays,
+    bufferNote: bufferNoteFor(answers, route),
+    day1: allDays[0],
+    lockedDays: allDays.slice(1).map((d) => ({
+      day: d.day,
+      title: d.title,
+      city: d.city,
+      zones: d.zones,
+    })),
   };
 }
 
@@ -158,8 +139,8 @@ export function buildFullItinerary(
   return {
     days,
     route,
-    dailyBudgetEur: dailyBudgetRange(answers.budget),
-    summary: routeSummaryText(route, answers),
+    dailyBudgetEur: dailyBudgetRange(answers),
+    summary: `${routeSummaryText(answers, route)} ${bufferNoteFor(answers, route)}`,
     checklist: buildChecklist(answers),
     answers,
     generatedAt: new Date().toISOString(),
@@ -167,3 +148,5 @@ export function buildFullItinerary(
     sessionId,
   };
 }
+
+export { daysFromDuration };

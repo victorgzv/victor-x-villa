@@ -1,21 +1,62 @@
 import type {
+  BangkokDuration,
+  BangkokInterest,
   Budget,
   Companion,
   DurationChip,
   Interest,
   Pace,
+  PlannerMode,
+  ReturnFrom,
+  StayArea,
+  ThailandDuration,
+  ThailandInterest,
+  UsefulPhone,
 } from './types.ts';
 
 export const PLANNER_PRICE_CENTS = 500;
 export const PLANNER_CURRENCY = 'eur';
-export const PLANNER_PRODUCT_NAME =
-  'Itinerario personalizado de Tailandia — Explora Bangkok';
 export const DEFAULT_PLANNER_MODEL = 'gpt-4o-mini';
 export const NOTE_MAX_CHARS = 200;
+export const RETURN_CITY_MAX_CHARS = 80;
 export const STORAGE_PREFIX = 'explora-bangkok-planner:';
 
-export const DURATION_OPTIONS: Array<{
-  id: DurationChip;
+export const MODE_OPTIONS: Array<{
+  id: PlannerMode;
+  label: string;
+  blurb: string;
+}> = [
+  {
+    id: 'bangkok',
+    label: 'Solo Bangkok',
+    blurb: 'Barrios, BTS/MRT y planes día a día en la capital.',
+  },
+  {
+    id: 'thailand',
+    label: 'Ruta por Tailandia',
+    blurb: 'Multi-destino con colchón de ~24 h antes del vuelo.',
+  },
+];
+
+export function productNameFor(mode: PlannerMode): string {
+  return mode === 'bangkok'
+    ? 'Itinerario personalizado de Bangkok — Explora Bangkok'
+    : 'Itinerario personalizado de Tailandia — Explora Bangkok';
+}
+
+export const BANGKOK_DURATION_OPTIONS: Array<{
+  id: BangkokDuration;
+  label: string;
+  days: number;
+}> = [
+  { id: '2', label: '2 días', days: 2 },
+  { id: '3', label: '3 días', days: 3 },
+  { id: '4', label: '4 días', days: 4 },
+  { id: '5+', label: '5+ días', days: 5 },
+];
+
+export const THAILAND_DURATION_OPTIONS: Array<{
+  id: ThailandDuration;
   label: string;
   days: number;
 }> = [
@@ -60,7 +101,40 @@ export const PACE_OPTIONS: Array<{ id: Pace; label: string }> = [
   { id: 'a-tope', label: 'A tope' },
 ];
 
-export const INTEREST_OPTIONS: Array<{ id: Interest; label: string }> = [
+export const STAY_OPTIONS: Array<{ id: StayArea; label: string }> = [
+  { id: 'unknown', label: 'Todavía no tengo hotel' },
+  { id: 'sukhumvit', label: 'Sukhumvit / Asok / Thonglor' },
+  { id: 'silom', label: 'Silom / Sathorn' },
+  { id: 'riverside', label: 'Río Chao Phraya / Riverside' },
+  { id: 'siam', label: 'Siam / Pratunam' },
+  { id: 'old-town', label: 'Casco Antiguo / Khao San' },
+];
+
+export const RETURN_OPTIONS: Array<{ id: ReturnFrom; label: string }> = [
+  { id: 'bangkok', label: 'Bangkok (BKK / DMK)' },
+  { id: 'other', label: 'Otra ciudad / aeropuerto' },
+];
+
+export const BANGKOK_INTEREST_OPTIONS: Array<{
+  id: BangkokInterest;
+  label: string;
+}> = [
+  { id: 'templos', label: 'Templos y casco antiguo' },
+  { id: 'street-food', label: 'Street food y mercados nocturnos' },
+  { id: 'cafes', label: 'Cafeterías y barrios locales' },
+  { id: 'rooftops', label: 'Rooftops y vida nocturna' },
+  { id: 'compras', label: 'Compras y centros comerciales' },
+  { id: 'masajes', label: 'Masajes y wellness' },
+  {
+    id: 'excursion',
+    label: 'Excursión de 1 día (Ayutthaya / Tren del Mercado)',
+  },
+];
+
+export const THAILAND_INTEREST_OPTIONS: Array<{
+  id: ThailandInterest;
+  label: string;
+}> = [
   { id: 'bangkok', label: 'Bangkok a fondo' },
   { id: 'templos', label: 'Templos y cultura' },
   { id: 'street-food', label: 'Street food y mercados' },
@@ -70,22 +144,136 @@ export const INTEREST_OPTIONS: Array<{ id: Interest; label: string }> = [
   { id: 'compras', label: 'Compras y masajes' },
 ];
 
-export const QUESTION_STEPS = [
-  { id: 'duration', title: '¿Cuántos días tienes?', hint: 'Elige duración y mes aproximado.' },
-  { id: 'companion', title: '¿Con quién viajas?', hint: 'Así afinamos ritmo y tipo de planes.' },
-  { id: 'style', title: 'Estilo y presupuesto', hint: 'Presupuesto diario y ritmo del viaje.' },
-  { id: 'interests', title: '¿Qué te apetece?', hint: 'Puedes marcar varias. Priorizamos las primeras.' },
-  { id: 'note', title: '¿Algo más?', hint: 'Opcional: ciudad de llegada o un deseo concreto.' },
+export const BANGKOK_STEPS = [
+  {
+    id: 'duration',
+    title: '¿Cuántos días estás en Bangkok?',
+    hint: 'Elige duración y mes aproximado del viaje.',
+  },
+  {
+    id: 'companion',
+    title: '¿Con quién viajas?',
+    hint: 'Así afinamos ritmo y tipo de planes.',
+  },
+  {
+    id: 'style',
+    title: 'Presupuesto y ritmo',
+    hint: 'Presupuesto diario y ritmo del día a día.',
+  },
+  {
+    id: 'stay',
+    title: '¿En qué zona te alojas?',
+    hint: 'Sirve para afinar BTS, MRT, barco y trayectos.',
+  },
+  {
+    id: 'interests',
+    title: '¿Qué priorizar en Bangkok?',
+    hint: 'Puedes marcar varias. Ordenamos el plan por zonas.',
+  },
+  {
+    id: 'note',
+    title: '¿Algo más?',
+    hint: 'Opcional: llegada, vegetariano, primera vez…',
+  },
 ] as const;
 
-export function daysFromDuration(duration: DurationChip): number {
-  return DURATION_OPTIONS.find((d) => d.id === duration)?.days ?? 9;
+export const THAILAND_STEPS = [
+  {
+    id: 'duration',
+    title: '¿Cuántos días tienes?',
+    hint: 'Elige duración y mes aproximado.',
+  },
+  {
+    id: 'companion',
+    title: '¿Con quién viajas?',
+    hint: 'Así afinamos ritmo y tipo de planes.',
+  },
+  {
+    id: 'style',
+    title: 'Estilo y presupuesto',
+    hint: 'Presupuesto diario y ritmo del viaje.',
+  },
+  {
+    id: 'interests',
+    title: '¿Qué te apetece?',
+    hint: 'Puedes marcar varias. Priorizamos las primeras.',
+  },
+  {
+    id: 'return',
+    title: '¿Desde dónde sale tu vuelo de vuelta?',
+    hint: 'Dejamos ~24 h de margen en la ciudad de salida.',
+  },
+  {
+    id: 'note',
+    title: '¿Algo más?',
+    hint: 'Opcional: ciudad de llegada o un deseo concreto.',
+  },
+] as const;
+
+export const VALUE_INCLUDES = [
+  'Rutas optimizadas por zonas y transporte (BTS, MRT, barco y cómo moverte)',
+  'Planes detallados de mañana, tarde y noche para cada día',
+  'Lugares concretos con enlaces directos a Google Maps (restaurantes, cafés, mercados, rooftops, templos)',
+  'Teléfonos útiles y de emergencia en Bangkok',
+  'Consejos locales, checklist de viaje y versión lista para guardar o imprimir en PDF',
+] as const;
+
+export const BANGKOK_EMERGENCY_PHONES: UsefulPhone[] = [
+  {
+    label: 'Policía Turística',
+    number: '1155',
+    note: '24 h, atención en inglés',
+  },
+  { label: 'Policía', number: '191' },
+  { label: 'Emergencias médicas / ambulancia', number: '1669' },
+  { label: 'Bomberos', number: '199' },
+  { label: 'Aeropuerto Suvarnabhumi (BKK)', number: '02-132-1888' },
+  { label: 'Aeropuerto Don Mueang (DMK)', number: '02-535-1111' },
+];
+
+export function stepsFor(mode: PlannerMode) {
+  return mode === 'bangkok' ? BANGKOK_STEPS : THAILAND_STEPS;
 }
 
-export function labelForInterest(id: Interest): string {
-  return INTEREST_OPTIONS.find((i) => i.id === id)?.label ?? id;
+export function durationOptionsFor(mode: PlannerMode) {
+  return mode === 'bangkok' ? BANGKOK_DURATION_OPTIONS : THAILAND_DURATION_OPTIONS;
+}
+
+export function interestOptionsFor(mode: PlannerMode) {
+  return mode === 'bangkok' ? BANGKOK_INTEREST_OPTIONS : THAILAND_INTEREST_OPTIONS;
+}
+
+export function daysFromDuration(mode: PlannerMode, duration: DurationChip): number {
+  const opts = durationOptionsFor(mode);
+  const hit = opts.find((d) => d.id === duration);
+  return hit?.days ?? (mode === 'bangkok' ? 3 : 9);
+}
+
+export function labelForInterest(mode: PlannerMode, id: Interest): string {
+  const opts = interestOptionsFor(mode);
+  return opts.find((i) => i.id === id)?.label ?? id;
+}
+
+export function labelForStay(id: StayArea): string {
+  return STAY_OPTIONS.find((s) => s.id === id)?.label ?? id;
 }
 
 export function mapsSearchUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+export function defaultAnswers(mode: PlannerMode = 'bangkok'): import('./types.ts').TripAnswers {
+  return {
+    mode,
+    duration: mode === 'bangkok' ? '3' : '8-10',
+    month: 'Aún no lo sé',
+    companion: 'pareja',
+    budget: 'equilibrado',
+    pace: 'equilibrado',
+    stayArea: 'unknown',
+    returnFrom: 'bangkok',
+    returnCity: '',
+    interests: [],
+    note: '',
+  };
 }

@@ -3,8 +3,8 @@ import Stripe from 'stripe';
 import {
   PLANNER_CURRENCY,
   PLANNER_PRICE_CENTS,
-  PLANNER_PRODUCT_NAME,
   daysFromDuration,
+  productNameFor,
 } from '../../../lib/planner/constants.ts';
 import { plannerEnv } from '../../../lib/planner/env.ts';
 import { parseTripAnswers } from '../../../lib/planner/validate.ts';
@@ -50,8 +50,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const site = plannerEnv.siteUrl().replace(/\/$/, '');
   const successPath = body.successPath || '/planificador/';
-  const days = daysFromDuration(answers.duration);
-
+  const days = daysFromDuration(answers.mode, answers.duration);
   const stripe = new Stripe(secret);
 
   try {
@@ -66,19 +65,26 @@ export const POST: APIRoute = async ({ request }) => {
             currency: PLANNER_CURRENCY,
             unit_amount: PLANNER_PRICE_CENTS,
             product_data: {
-              name: PLANNER_PRODUCT_NAME,
-              description: `Itinerario personalizado de ${days} días`,
+              name: productNameFor(answers.mode),
+              description:
+                answers.mode === 'bangkok'
+                  ? `Itinerario de Bangkok · ${days} días`
+                  : `Itinerario de Tailandia · ${days} días`,
             },
           },
         },
       ],
       metadata: {
         product: 'explora-bangkok-planner',
+        mode: answers.mode,
         duration: answers.duration,
         days: String(days),
         companion: answers.companion,
         budget: answers.budget,
         pace: answers.pace,
+        stayArea: answers.stayArea,
+        returnFrom: answers.returnFrom,
+        returnCity: answers.returnCity.slice(0, 80),
         month: answers.month.slice(0, 40),
         interests: answers.interests.join(',').slice(0, 400),
         note: answers.note.slice(0, 200),

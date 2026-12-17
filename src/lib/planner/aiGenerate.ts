@@ -2,10 +2,20 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { SITE_GUIDES } from '../../agent/catalog.ts';
-import { daysFromDuration, labelForInterest } from './constants.ts';
+import {
+  daysFromDuration,
+  labelForInterest,
+  labelForStay,
+} from './constants.ts';
 import { plannerEnv } from './env.ts';
-import { buildFullItinerary } from './generate.ts';
-import { buildRoute, dailyBudgetRange, routeSummaryText } from './routeBuilder.ts';
+import {
+  bufferNoteFor,
+  buildFullItinerary,
+  buildRoute,
+  dailyBudgetRange,
+  routeSummaryText,
+} from './generate.ts';
+import { resolveReturnCity } from './thailandPlan.ts';
 import type { FullItinerary, TripAnswers } from './types.ts';
 
 const dayBlockSchema = z.object({
@@ -18,6 +28,7 @@ const dayBlockSchema = z.object({
 const daySchema = z.object({
   day: z.number().int().positive(),
   title: z.string(),
+  zones: z.array(z.string()).min(1).max(4),
   city: z.string(),
   morning: dayBlockSchema,
   afternoon: dayBlockSchema,
@@ -35,10 +46,17 @@ const itinerarySchema = z.object({
   checklist: z.array(z.string()).min(4).max(12),
 });
 
-function guidesContext(): string {
-  return SITE_GUIDES.map((g) => `- ${g.title} → ${g.url} (${g.topics.join(', ')})`).join(
-    '\n',
-  );
+function guidesFor(mode: TripAnswers['mode']): string {
+  const filter =
+    mode === 'bangkok'
+      ? (g: (typeof SITE_GUIDES)[number]) =>
+          /bangkok|ayutthaya|tdac|visado|aeropuerto|transporte|barrio|chinatown|wat |chatuchak|mahanakhon|talat|song wat/i.test(
+            `${g.title} ${g.topics.join(' ')}`,
+          )
+      : () => true;
+  return SITE_GUIDES.filter(filter)
+    .map((g) => `- ${g.title} → ${g.url}`)
+    .join('\n');
 }
 
 export async function generateWithAi(
@@ -46,19 +64,32 @@ export async function generateWithAi(
   sessionId?: string,
 ): Promise<FullItinerary> {
   const apiKey = plannerEnv.openaiApiKey();
-  if (!apiKey) {
-    return buildFullItinerary(answers, 'deterministic', sessionId);
-  }
+  if (!apiKey) return buildFullItinerary(answers, 'deterministic', sessionId);
 
-  const days = daysFromDuration(answers.duration);
+  const days = daysFromDuration(answers.mode, answers.duration);
   const route = buildRoute(answers);
-  const budget = dailyBudgetRange(answers.budget);
+  const budget = dailyBudgetRange(answers);
   const openai = createOpenAI({
     apiKey,
     baseURL: plannerEnv.openaiBaseUrl(),
   });
+  const interestLabels =
+    answers.interests.map((i) => labelForInterest(answers.mode, i)).join(', ') ||
+    'general';
 
-  const interestLabels = answers.interests.map(labelForInterest).join(', ') || 'general';
+  const modeRules =
+    answers.mode === 'bangkok'
+      ? `MODO SOLO BANGKOK:
+- NO planifiques Chiang Mai, Phuket, Krabi ni islas.
+- Única excepción fuera: 1 día Ayutthaya/Maeklong SOLO si el viajero marcó excursión.
+- Agrupa cada día por zonas cercanas (BTS/MRT/barco).
+- Alojamiento de referencia: ${labelForStay(answers.stayArea)}.
+- Estructura: ${route.map((r) => `Día ${r.day}: ${r.title} [${(r.zones || []).join(', ')}]`).join(' | ')}`
+      : `MODO RUTA TAILANDIA:
+- Respeta EXACTAMENTE la ruta: ${route.map((r) => `${r.city} ${r.nights}n${r.isReturnBuffer ? ' [buffer vuelta]' : ''}`).join(' → ')}.
+- Vuelo de vuelta desde: ${resolveReturnCity(answers)} (returnFrom=${answers.returnFrom}).
+- REGLA: ≥ ~24 h en la ciudad de salida antes del vuelo internacional.
+- ${bufferNoteFor(answers, route)}`;
 
   try {
     const { object } = await generateObject({
@@ -68,28 +99,31 @@ export async function generateWithAi(
       prompt: `Eres el planificador de Explora Bangkok (Víctor, español en Bangkok). Genera un itinerario JSON en español de España para ${days} días.
 
 Reglas:
-- Tono directo y práctico. Nunca uses «hablamos de» ni «se trata de».
-- No inventes precios exactos ni horarios de apertura; usa rangos genéricos si hace falta.
-- Ancla actividades en destinos reales de Tailandia y enlaza guías del catálogo cuando encajen (solo URLs listadas).
-- Cada día: morning / afternoon / evening con 1–3 actividades concretas.
-- Incluye mapsQuery útil para Google Maps en bloques clave.
-- Respeta ruta sugerida: ${route.map((r) => `${r.city} ${r.nights}n`).join(' → ')}.
+- Tono directo. Nunca uses «hablamos de» ni «se trata de».
+- No inventes precios exactos ni horarios de apertura.
+- Cada día: zones[], morning/afternoon/evening con mapsQuery útil.
+- Enlaza solo guías del catálogo.
 - Compañeros: ${answers.companion}. Presupuesto: ${answers.budget}. Ritmo: ${answers.pace}.
-- Mes estimado: ${answers.month || 'sin definir'}.
-- Intereses: ${interestLabels}.
-- Nota del viajero: ${answers.note || '(ninguna)'}.
-- Exactamente ${days} días numerados del 1 al ${days}.
+- Mes: ${answers.month}. Prioridades: ${interestLabels}. Nota: ${answers.note || '(ninguna)'}.
+- Exactamente ${days} días.
 
-Guías del sitio:
-${guidesContext()}
+${modeRules}
+
+Guías:
+${guidesFor(answers.mode)}
 `,
     });
 
     return {
-      days: object.days.slice(0, days).map((d, i) => ({ ...d, day: i + 1 })),
+      days: object.days.slice(0, days).map((d, i) => ({
+        ...d,
+        day: i + 1,
+        city: d.city || d.zones.join(' · '),
+        zones: d.zones?.length ? d.zones : [d.city || 'Bangkok'],
+      })),
       route,
       dailyBudgetEur: budget,
-      summary: object.summary || routeSummaryText(route, answers),
+      summary: object.summary || routeSummaryText(answers, route),
       checklist: object.checklist,
       answers,
       generatedAt: new Date().toISOString(),
@@ -97,7 +131,7 @@ ${guidesContext()}
       sessionId,
     };
   } catch (err) {
-    console.error('[planner] AI generation failed, falling back to deterministic', err);
+    console.error('[planner] AI generation failed, falling back', err);
     return buildFullItinerary(answers, 'deterministic', sessionId);
   }
 }

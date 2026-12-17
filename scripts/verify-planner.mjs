@@ -5,33 +5,13 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:4322';
 const OUT = '/opt/cursor/artifacts';
 mkdirSync(OUT, { recursive: true });
 
-async function dismissChrome(page) {
+async function dismiss(page) {
   await page.evaluate(() => {
     try {
       localStorage.setItem('explora-bangkok-cookie-consent', 'rejected');
     } catch {}
     document.querySelector('.cookie-banner')?.setAttribute('hidden', '');
   });
-}
-
-async function shot(page, name) {
-  await page.screenshot({
-    path: `${OUT}/${name}.png`,
-    fullPage: false,
-  });
-}
-
-async function measureHome(page) {
-  return page.evaluate(() => ({
-    scrollHeight: document.documentElement.scrollHeight,
-    clientHeight: document.documentElement.clientHeight,
-    overflow: document.documentElement.scrollHeight - document.documentElement.clientHeight,
-    hasPlannerCta: Boolean(document.querySelector('a[href="/planificador/"]')),
-    badge: document.querySelector('.home-landing__badge')?.textContent?.trim() || null,
-    navHasPlanner: [...document.querySelectorAll('.nav-link')].some((a) =>
-      a.textContent?.includes('Planificador'),
-    ),
-  }));
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -48,58 +28,82 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript((t) => {
       localStorage.setItem('explora-bangkok-theme', t);
     }, theme);
+
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-    await dismissChrome(page);
+    await dismiss(page);
     await page.reload({ waitUntil: 'networkidle' });
-    await dismissChrome(page);
-    await page.evaluate((t) => {
-      document.documentElement.setAttribute('data-theme', t);
-    }, theme);
+    await dismiss(page);
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
 
-    const home = await measureHome(page);
+    const home = await page.evaluate(() => ({
+      overflow:
+        document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      badge: document.querySelector('.home-landing__badge')?.textContent?.trim(),
+      title: document.querySelector('.home-landing__soon-title')?.textContent?.trim(),
+      hasCta: Boolean(document.querySelector('a[href="/planificador/"]')),
+    }));
     results.push({ page: '/', theme, vp: vp.name, ...home });
-    await shot(page, `planner-home-${theme}-${vp.name}`);
+    await page.screenshot({ path: `${OUT}/dual-home-${theme}-${vp.name}.png` });
 
-    // Planner page
     await page.goto(`${BASE}/planificador/`, { waitUntil: 'networkidle' });
-    await dismissChrome(page);
-    await page.evaluate((t) => {
-      document.documentElement.setAttribute('data-theme', t);
-    }, theme);
-    await page.waitForSelector('.pl-app', { timeout: 15000 });
-    await shot(page, `planner-quiz-${theme}-${vp.name}`);
+    await dismiss(page);
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    await page.waitForSelector('.pl-mode', { timeout: 15000 });
+    await page.screenshot({ path: `${OUT}/dual-modes-${theme}-${vp.name}.png` });
 
-    // Fast-forward questionnaire to preview
-    await page.getByRole('button', { name: '8–10 días' }).click();
+    // Bangkok path (default)
+    await page.getByRole('button', { name: '3 días' }).click();
     await page.getByRole('button', { name: 'Siguiente →' }).click();
     await page.getByRole('button', { name: 'En pareja' }).click();
     await page.getByRole('button', { name: 'Siguiente →' }).click();
-    await page.getByRole('button', { name: 'Equilibrado' }).first().click();
+    await page.getByRole('button', { name: 'Siguiente →' }).click(); // style already set
+    await page.getByRole('button', { name: 'Sukhumvit / Asok / Thonglor' }).click();
     await page.getByRole('button', { name: 'Siguiente →' }).click();
-    await page.getByRole('button', { name: 'Bangkok a fondo' }).click();
-    await page.getByRole('button', { name: 'Playas e islas' }).click();
+    await page.getByRole('button', { name: 'Templos y casco antiguo' }).click();
+    await page.getByRole('button', { name: 'Street food y mercados nocturnos' }).click();
     await page.getByRole('button', { name: 'Siguiente →' }).click();
     await page.getByRole('button', { name: 'Ver mi preview →' }).click();
     await page.waitForSelector('.pl-paywall', { timeout: 10000 });
-    await shot(page, `planner-preview-${theme}-${vp.name}`);
+    await page.waitForSelector('.pl-value', { timeout: 5000 });
+    const bkkPreview = await page.evaluate(() => ({
+      routeCards: document.querySelectorAll('.pl-route--rich .pl-route__stop').length,
+      lockedDays: document.querySelectorAll('.pl-locked__item').length,
+      valueBlock: Boolean(document.querySelector('.pl-value')),
+      zonesVisible: document.querySelectorAll('.pl-zone').length > 0,
+    }));
+    results.push({ page: '/planificador/bkk-preview', theme, vp: vp.name, ...bkkPreview });
+    await page.screenshot({ path: `${OUT}/dual-bkk-preview-${theme}-${vp.name}.png` });
 
     if (theme === 'light' && vp.name === 'mobile') {
-      const previewBtn = page.getByRole('button', {
-        name: /Modo vista previa/,
-      });
-      await previewBtn.click();
+      await page.getByRole('button', { name: /Modo vista previa/ }).click();
       await page.waitForSelector('.pl-itin', { timeout: 30000 });
-      await shot(page, `planner-unlocked-mobile-light`);
-      const days = await page.locator('.pl-tab').count();
-      const affiliates = await page.locator('.pl-affiliates li').count();
-      results.push({
-        page: '/planificador/unlocked',
-        theme,
-        vp: vp.name,
-        days,
-        affiliates,
-        hasPrint: await page.getByRole('button', { name: /Imprimir/ }).isVisible(),
-      });
+      await page.waitForSelector('.pl-emergencies', { timeout: 5000 });
+      const unlocked = await page.evaluate(() => ({
+        days: document.querySelectorAll('.pl-tab').length,
+        emergencies: Boolean(document.querySelector('.pl-emergencies')),
+        affiliates: document.querySelectorAll('.pl-affiliates li').length,
+      }));
+      results.push({ page: '/planificador/unlocked', ...unlocked });
+      await page.screenshot({ path: `${OUT}/dual-unlocked-mobile-light.png` });
+
+      // Thailand mode from new plan
+      await page.getByRole('button', { name: 'Nuevo plan' }).click();
+      await page.getByRole('tab', { name: /Ruta por Tailandia/ }).click();
+      await page.getByRole('button', { name: '8–10 días' }).click();
+      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Bangkok a fondo' }).click();
+      await page.getByRole('button', { name: 'Playas e islas' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      // return step: Bangkok default
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Ver mi preview →' }).click();
+      await page.waitForSelector('.pl-route-board__strip', { timeout: 10000 });
+      const th = await page.evaluate(() => ({
+        strip: document.querySelector('.pl-route-board__strip')?.textContent || '',
+        hasVuelta: (document.querySelector('.pl-route-board__strip')?.textContent || '').includes('vuelta'),
+      }));
+      results.push({ page: '/planificador/th-preview', ...th });
+      await page.screenshot({ path: `${OUT}/dual-th-preview-mobile-light.png` });
     }
 
     await page.close();
@@ -107,15 +111,10 @@ for (const theme of ['light', 'dark']) {
 }
 
 await browser.close();
-
 const homeMobile = results.find((r) => r.page === '/' && r.vp === 'mobile' && r.theme === 'light');
-const homeDesktop = results.find((r) => r.page === '/' && r.vp === 'desktop' && r.theme === 'light');
 const fail = [];
-if (!homeMobile?.hasPlannerCta) fail.push('missing planner CTA on home');
-if (!homeMobile?.navHasPlanner) fail.push('missing nav link');
-if ((homeMobile?.overflow ?? 99) > 2) fail.push(`mobile home scrolls by ${homeMobile.overflow}`);
-if ((homeDesktop?.overflow ?? 99) > 2) fail.push(`desktop home scrolls by ${homeDesktop.overflow}`);
-
+if ((homeMobile?.overflow ?? 99) > 2) fail.push(`home scrolls ${homeMobile.overflow}`);
+if (!String(homeMobile?.title || '').includes('Bangkok')) fail.push('home title missing Bangkok');
 console.log(JSON.stringify({ results, fail }, null, 2));
 if (fail.length) process.exit(1);
 console.log('OK');

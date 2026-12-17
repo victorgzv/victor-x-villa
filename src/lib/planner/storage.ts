@@ -1,5 +1,5 @@
-import { STORAGE_PREFIX } from './constants.ts';
-import type { FullItinerary, TripAnswers } from './types.ts';
+import { STORAGE_PREFIX, defaultAnswers } from './constants.ts';
+import type { FullItinerary, PlannerMode, TripAnswers } from './types.ts';
 
 const ANSWERS_KEY = `${STORAGE_PREFIX}answers`;
 
@@ -7,14 +7,27 @@ export function saveAnswers(answers: TripAnswers): void {
   try {
     localStorage.setItem(ANSWERS_KEY, JSON.stringify(answers));
   } catch {
-    /* ignore quota */
+    /* ignore */
   }
 }
 
 export function loadAnswers(): TripAnswers | null {
   try {
     const raw = localStorage.getItem(ANSWERS_KEY);
-    return raw ? (JSON.parse(raw) as TripAnswers) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<TripAnswers>;
+    const mode: PlannerMode = parsed.mode === 'thailand' ? 'thailand' : 'bangkok';
+    const base = defaultAnswers(mode);
+    return {
+      ...base,
+      ...parsed,
+      mode,
+      interests: Array.isArray(parsed.interests) ? parsed.interests : [],
+      returnFrom: parsed.returnFrom === 'other' ? 'other' : 'bangkok',
+      returnCity: parsed.returnCity ?? '',
+      stayArea: parsed.stayArea ?? 'unknown',
+      note: parsed.note ?? '',
+    };
   } catch {
     return null;
   }

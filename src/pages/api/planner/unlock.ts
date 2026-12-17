@@ -24,11 +24,15 @@ function answersFromMetadata(meta: Stripe.Metadata | null): TripAnswers | null {
   }
   try {
     return parseTripAnswers({
+      mode: meta.mode === 'thailand' ? 'thailand' : 'bangkok',
       duration: meta.duration,
       month: meta.month || 'Aún no lo sé',
       companion: meta.companion,
       budget: meta.budget,
       pace: meta.pace,
+      stayArea: meta.stayArea || 'unknown',
+      returnFrom: meta.returnFrom === 'other' ? 'other' : 'bangkok',
+      returnCity: meta.returnCity || '',
       interests: meta.interests ? meta.interests.split(',').filter(Boolean) : [],
       note: meta.note || '',
     });
@@ -38,11 +42,7 @@ function answersFromMetadata(meta: Stripe.Metadata | null): TripAnswers | null {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  let body: {
-    sessionId?: string;
-    answers?: unknown;
-    preview?: boolean;
-  };
+  let body: { sessionId?: string; answers?: unknown; preview?: boolean };
   try {
     body = await request.json();
   } catch {
@@ -53,7 +53,6 @@ export const POST: APIRoute = async ({ request }) => {
   const previewRequested = Boolean(body.preview);
   const openaiConfigured = Boolean(plannerEnv.openaiApiKey());
 
-  // Preview / test mode: no Stripe key → allow simulated unlock
   if (!secret) {
     if (!previewRequested && !body.sessionId?.startsWith('preview_')) {
       return json(
@@ -73,23 +72,24 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Respuestas del cuestionario no válidas.' }, 400);
     }
 
-    const sessionId =
-      body.sessionId?.startsWith('preview_')
-        ? body.sessionId
-        : `preview_${crypto.randomUUID()}`;
+    const sessionId = body.sessionId?.startsWith('preview_')
+      ? body.sessionId
+      : `preview_${crypto.randomUUID()}`;
 
     const itinerary = openaiConfigured
       ? await generateWithAi(answers, sessionId)
       : buildFullItinerary(answers, 'preview', sessionId);
 
     return json({
-      itinerary: { ...itinerary, source: openaiConfigured ? itinerary.source : 'preview' },
+      itinerary: {
+        ...itinerary,
+        source: openaiConfigured ? itinerary.source : 'preview',
+      },
       previewMode: true,
       sessionId,
     });
   }
 
-  // Live mode: verify Stripe Checkout Session
   const sessionId = body.sessionId;
   if (!sessionId || typeof sessionId !== 'string') {
     return json({ error: 'Falta session_id de Stripe.' }, 400);
@@ -115,7 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  let answers =
+  const answers =
     answersFromMetadata(session.metadata) ||
     (body.answers ? parseTripAnswers(body.answers) : null);
 
@@ -127,9 +127,5 @@ export const POST: APIRoute = async ({ request }) => {
     ? await generateWithAi(answers, sessionId)
     : buildFullItinerary(answers, 'deterministic', sessionId);
 
-  return json({
-    itinerary,
-    previewMode: false,
-    sessionId,
-  });
+  return json({ itinerary, previewMode: false, sessionId });
 };

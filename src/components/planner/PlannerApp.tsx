@@ -1,17 +1,27 @@
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
 import { plannerAffiliates } from '../../lib/planner/affiliates.ts';
 import {
+  BANGKOK_EMERGENCY_PHONES,
   BUDGET_OPTIONS,
   COMPANION_OPTIONS,
-  DURATION_OPTIONS,
-  INTEREST_OPTIONS,
+  MODE_OPTIONS,
   MONTH_OPTIONS,
   NOTE_MAX_CHARS,
   PACE_OPTIONS,
-  QUESTION_STEPS,
+  RETURN_CITY_MAX_CHARS,
+  RETURN_OPTIONS,
+  STAY_OPTIONS,
+  VALUE_INCLUDES,
+  defaultAnswers,
+  durationOptionsFor,
+  interestOptionsFor,
   mapsSearchUrl,
+  stepsFor,
 } from '../../lib/planner/constants.ts';
-import { buildPreviewBlueprint } from '../../lib/planner/generate.ts';
+import {
+  buildPreviewBlueprint,
+  formatRouteStrip,
+} from '../../lib/planner/generate.ts';
 import {
   loadAnswers,
   loadItinerary,
@@ -22,6 +32,7 @@ import type {
   FullItinerary,
   Interest,
   ItineraryDay,
+  PlannerMode,
   PlannerStatus,
   TripAnswers,
   TripBlueprint,
@@ -30,33 +41,20 @@ import './planner.css';
 
 type Phase = 'quiz' | 'preview' | 'unlocking' | 'itinerary' | 'error';
 
-const emptyAnswers: TripAnswers = {
-  duration: '8-10',
-  month: 'Aún no lo sé',
-  companion: 'pareja',
-  budget: 'equilibrado',
-  pace: 'equilibrado',
-  interests: [],
-  note: '',
-};
-
 function Chip({
   selected,
   onClick,
   children,
-  multi,
 }: {
   selected: boolean;
   onClick: () => void;
   children: ReactNode;
-  multi?: boolean;
 }) {
   return (
     <button
       type="button"
       className={`pl-chip${selected ? ' is-on' : ''}`}
       aria-pressed={selected}
-      data-multi={multi ? '1' : undefined}
       onClick={onClick}
     >
       {children}
@@ -84,7 +82,6 @@ function DayBlocks({ day }: { day: ItineraryDay }) {
     { key: 'afternoon', label: 'Tarde', block: day.afternoon },
     { key: 'evening', label: 'Noche', block: day.evening },
   ] as const;
-
   return (
     <div className="pl-slots">
       {slots.map(({ key, label, block }) => (
@@ -115,10 +112,46 @@ function DayBlocks({ day }: { day: ItineraryDay }) {
   );
 }
 
+function ValueIncludes() {
+  return (
+    <section className="pl-value" aria-labelledby="pl-value-title">
+      <h3 id="pl-value-title">Qué incluye tu guía interactiva</h3>
+      <p className="pl-muted">
+        Todo lo que necesitas para tu viaje: rutas, planes, mapas y teléfonos útiles.
+      </p>
+      <ul>
+        {VALUE_INCLUDES.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Emergencies() {
+  return (
+    <section className="pl-emergencies">
+      <h3>Teléfonos útiles y emergencias en Bangkok</h3>
+      <ul>
+        {BANGKOK_EMERGENCY_PHONES.map((p) => (
+          <li key={p.number}>
+            <strong>{p.label}</strong>{' '}
+            <a href={`tel:${p.number.replace(/\D/g, '')}`}>{p.number}</a>
+            {p.note ? <span className="pl-muted"> — {p.note}</span> : null}
+          </li>
+        ))}
+      </ul>
+      <p className="pl-muted">
+        Ten a mano también el teléfono de tu embajada y el de tu seguro de viaje.
+      </p>
+    </section>
+  );
+}
+
 export default function PlannerApp() {
   const [phase, setPhase] = useState<Phase>('quiz');
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<TripAnswers>(emptyAnswers);
+  const [answers, setAnswers] = useState<TripAnswers>(() => defaultAnswers('bangkok'));
   const [blueprint, setBlueprint] = useState<TripBlueprint | null>(null);
   const [itinerary, setItinerary] = useState<FullItinerary | null>(null);
   const [status, setStatus] = useState<PlannerStatus | null>(null);
@@ -130,16 +163,16 @@ export default function PlannerApp() {
   const [, startTransition] = useTransition();
   const affiliates = useMemo(() => plannerAffiliates(), []);
 
-  // Boot: status + restore + Stripe return
+  const steps = stepsFor(answers.mode);
+  const durationOpts = durationOptionsFor(answers.mode);
+  const interestOpts = interestOptionsFor(answers.mode);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const res = await fetch('/api/planner/status');
-        if (res.ok) {
-          const data = (await res.json()) as PlannerStatus;
-          if (!cancelled) setStatus(data);
-        }
+        if (res.ok && !cancelled) setStatus((await res.json()) as PlannerStatus);
       } catch {
         if (!cancelled) {
           setStatus({
@@ -156,31 +189,26 @@ export default function PlannerApp() {
 
       const params = new URLSearchParams(window.location.search);
       const sessionId = params.get('session_id');
-      const cancelledPay = params.get('cancelled');
-
-      if (cancelledPay) {
-        if (saved) {
-          startTransition(() => {
-            setBlueprint(buildPreviewBlueprint(saved));
-            setPhase('preview');
-          });
-        }
+      if (params.get('cancelled') && saved) {
+        startTransition(() => {
+          setBlueprint(buildPreviewBlueprint(saved));
+          setPhase('preview');
+        });
         return;
       }
-
       if (sessionId) {
         const cached = loadItinerary(sessionId);
         if (cached) {
           if (!cancelled) {
             setItinerary(cached);
-            setPhase('itinerary');
             setAnswers(cached.answers);
+            setPhase('itinerary');
           }
           return;
         }
         if (!cancelled) {
           setPhase('unlocking');
-          await unlockWithSession(sessionId, saved || emptyAnswers);
+          await unlockWithSession(sessionId, saved || defaultAnswers('bangkok'));
         }
       }
     })();
@@ -198,6 +226,22 @@ export default function PlannerApp() {
     });
   }
 
+  function setMode(mode: PlannerMode) {
+    const next = {
+      ...defaultAnswers(mode),
+      month: answers.month,
+      companion: answers.companion,
+      budget: answers.budget,
+      pace: answers.pace,
+      note: answers.note,
+    };
+    setAnswers(next);
+    saveAnswers(next);
+    setStep(0);
+    setBlueprint(null);
+    setPhase('quiz');
+  }
+
   function toggleInterest(id: Interest) {
     setAnswers((prev) => {
       const has = prev.interests.includes(id);
@@ -211,12 +255,11 @@ export default function PlannerApp() {
   }
 
   function goNext() {
-    if (step < QUESTION_STEPS.length - 1) {
+    if (step < steps.length - 1) {
       setStep((s) => s + 1);
       return;
     }
-    const bp = buildPreviewBlueprint(answers);
-    setBlueprint(bp);
+    setBlueprint(buildPreviewBlueprint(answers));
     setPhase('preview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -224,7 +267,7 @@ export default function PlannerApp() {
   function goBack() {
     if (phase === 'preview') {
       setPhase('quiz');
-      setStep(QUESTION_STEPS.length - 1);
+      setStep(steps.length - 1);
       return;
     }
     if (step > 0) setStep((s) => s - 1);
@@ -242,7 +285,6 @@ export default function PlannerApp() {
       const data = await res.json();
       if (!res.ok) {
         if (data.code === 'STRIPE_NOT_CONFIGURED') {
-          setError(null);
           setStatus((s) =>
             s
               ? { ...s, stripeConfigured: false, previewMode: true }
@@ -269,7 +311,11 @@ export default function PlannerApp() {
     }
   }
 
-  async function unlockWithSession(sessionId: string, trip: TripAnswers, preview = false) {
+  async function unlockWithSession(
+    sessionId: string,
+    trip: TripAnswers,
+    preview = false,
+  ) {
     setBusy(true);
     setError(null);
     setPhase('unlocking');
@@ -277,16 +323,10 @@ export default function PlannerApp() {
       const res = await fetch('/api/planner/unlock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId,
-          answers: trip,
-          preview,
-        }),
+        body: JSON.stringify({ sessionId, answers: trip, preview }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'No se pudo desbloquear el itinerario.');
-      }
+      if (!res.ok) throw new Error(data.error || 'No se pudo desbloquear.');
       const full = data.itinerary as FullItinerary;
       const sid = data.sessionId || sessionId;
       saveItinerary(sid, full);
@@ -304,60 +344,78 @@ export default function PlannerApp() {
     }
   }
 
-  async function startPreviewUnlock() {
-    const sid = `preview_${crypto.randomUUID()}`;
-    await unlockWithSession(sid, answers, true);
-  }
-
-  function copyShareLink() {
-    const url = window.location.href;
-    navigator.clipboard?.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
-
-  const stepMeta = QUESTION_STEPS[step];
+  const stepMeta = steps[step];
+  const stepId = stepMeta.id;
   const canContinue =
-    step === 0
+    stepId === 'duration'
       ? Boolean(answers.duration)
-      : step === 1
+      : stepId === 'companion'
         ? Boolean(answers.companion)
-        : step === 2
+        : stepId === 'style'
           ? Boolean(answers.budget && answers.pace)
-          : step === 3
-            ? answers.interests.length > 0
-            : true;
+          : stepId === 'stay'
+            ? Boolean(answers.stayArea)
+            : stepId === 'interests'
+              ? answers.interests.length > 0
+              : stepId === 'return'
+                ? answers.returnFrom === 'bangkok' ||
+                  answers.returnCity.trim().length > 0
+                : true;
 
   return (
     <div className="pl-app" data-pagefind-ignore>
       <header className="pl-hero">
         <p className="pl-eyebrow">Explora Bangkok</p>
-        <h1 className="pl-title">Planificador con IA</h1>
+        <h1 className="pl-title">
+          {answers.mode === 'bangkok'
+            ? 'Planificador de Bangkok con IA'
+            : 'Planificador de Tailandia con IA'}
+        </h1>
         <p className="pl-lead">
           {phase === 'itinerary'
-            ? 'Tu plan día a día, tips locales y checklist. Guárdalo, imprímelo o vuelve con el enlace.'
+            ? 'Tu plan día a día, tips locales, teléfonos útiles y checklist.'
             : phase === 'preview'
-              ? 'Aquí tienes el Día 1 completo. El resto se abre con un pago único de 5 €.'
-              : 'Responde en 1 minuto, mira el Día 1 gratis y desbloquea tu itinerario completo por 5 €.'}
+              ? 'Ruta completa a la vista y Día 1 abierto. El detalle se desbloquea por 5 €.'
+              : 'Elige modo, responde en 1 minuto y mira el Día 1 gratis.'}
         </p>
         {status?.previewMode ? (
-          <span className="pl-badge pl-badge--preview">Modo vista previa (sin cobro real)</span>
+          <span className="pl-badge pl-badge--preview">
+            Modo vista previa (sin cobro real)
+          </span>
         ) : null}
       </header>
 
+      {phase === 'quiz' || phase === 'preview' ? (
+        <div className="pl-mode" role="tablist" aria-label="Tipo de planificador">
+          {MODE_OPTIONS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={answers.mode === m.id}
+              className={`pl-mode__btn${answers.mode === m.id ? ' is-on' : ''}`}
+              onClick={() => setMode(m.id)}
+              disabled={phase === 'preview' && answers.mode === m.id ? false : busy}
+            >
+              <strong>{m.label}</strong>
+              <span>{m.blurb}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {phase === 'quiz' ? (
         <section className="pl-panel" aria-labelledby="pl-step-title">
-          <Progress step={step} total={QUESTION_STEPS.length} />
+          <Progress step={step} total={steps.length} />
           <h2 id="pl-step-title" className="pl-step-title">
             {stepMeta.title}
           </h2>
           <p className="pl-step-hint">{stepMeta.hint}</p>
 
-          {step === 0 ? (
+          {stepId === 'duration' ? (
             <div className="pl-block">
               <div className="pl-chips">
-                {DURATION_OPTIONS.map((o) => (
+                {durationOpts.map((o) => (
                   <Chip
                     key={o.id}
                     selected={answers.duration === o.id}
@@ -385,7 +443,7 @@ export default function PlannerApp() {
             </div>
           ) : null}
 
-          {step === 1 ? (
+          {stepId === 'companion' ? (
             <div className="pl-chips">
               {COMPANION_OPTIONS.map((o) => (
                 <Chip
@@ -399,7 +457,7 @@ export default function PlannerApp() {
             </div>
           ) : null}
 
-          {step === 2 ? (
+          {stepId === 'style' ? (
             <div className="pl-block">
               <p className="pl-sublabel">Presupuesto</p>
               <div className="pl-chips">
@@ -428,12 +486,25 @@ export default function PlannerApp() {
             </div>
           ) : null}
 
-          {step === 3 ? (
+          {stepId === 'stay' ? (
             <div className="pl-chips">
-              {INTEREST_OPTIONS.map((o) => (
+              {STAY_OPTIONS.map((o) => (
                 <Chip
                   key={o.id}
-                  multi
+                  selected={answers.stayArea === o.id}
+                  onClick={() => updateAnswers({ stayArea: o.id })}
+                >
+                  {o.label}
+                </Chip>
+              ))}
+            </div>
+          ) : null}
+
+          {stepId === 'interests' ? (
+            <div className="pl-chips">
+              {interestOpts.map((o) => (
+                <Chip
+                  key={o.id}
                   selected={answers.interests.includes(o.id)}
                   onClick={() => toggleInterest(o.id)}
                 >
@@ -443,7 +514,49 @@ export default function PlannerApp() {
             </div>
           ) : null}
 
-          {step === 4 ? (
+          {stepId === 'return' ? (
+            <div className="pl-block">
+              <div className="pl-chips">
+                {RETURN_OPTIONS.map((o) => (
+                  <Chip
+                    key={o.id}
+                    selected={answers.returnFrom === o.id}
+                    onClick={() =>
+                      updateAnswers({
+                        returnFrom: o.id,
+                        returnCity: o.id === 'bangkok' ? '' : answers.returnCity,
+                      })
+                    }
+                  >
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
+              {answers.returnFrom === 'other' ? (
+                <>
+                  <label className="pl-label" htmlFor="pl-return-city">
+                    Ciudad o aeropuerto de salida
+                  </label>
+                  <input
+                    id="pl-return-city"
+                    className="pl-select"
+                    type="text"
+                    maxLength={RETURN_CITY_MAX_CHARS}
+                    placeholder="Ej. Phuket (HKT), Chiang Mai, Singapur…"
+                    value={answers.returnCity}
+                    onChange={(e) => updateAnswers({ returnCity: e.target.value })}
+                  />
+                </>
+              ) : (
+                <p className="pl-muted">
+                  Volvemos a Bangkok al final para dejarte ~24 h de margen antes del
+                  vuelo (BKK/DMK).
+                </p>
+              )}
+            </div>
+          ) : null}
+
+          {stepId === 'note' ? (
             <div className="pl-block">
               <label className="pl-label" htmlFor="pl-note">
                 Nota opcional (máx. {NOTE_MAX_CHARS})
@@ -453,7 +566,11 @@ export default function PlannerApp() {
                 className="pl-textarea"
                 maxLength={NOTE_MAX_CHARS}
                 rows={3}
-                placeholder="Ej. Llego a Don Mueang · Quiero evitar Patong · Primera vez en Asia…"
+                placeholder={
+                  answers.mode === 'bangkok'
+                    ? 'Ej. Primera vez en Bangkok · Llego de noche · Vegetariano…'
+                    : 'Ej. Llego a Don Mueang · Quiero evitar Patong…'
+                }
                 value={answers.note}
                 onChange={(e) => updateAnswers({ note: e.target.value })}
               />
@@ -464,12 +581,7 @@ export default function PlannerApp() {
           ) : null}
 
           <div className="pl-nav">
-            <button
-              type="button"
-              className="btn"
-              onClick={goBack}
-              disabled={step === 0}
-            >
+            <button type="button" className="btn" onClick={goBack} disabled={step === 0}>
               Atrás
             </button>
             <button
@@ -478,7 +590,7 @@ export default function PlannerApp() {
               onClick={goNext}
               disabled={!canContinue}
             >
-              {step === QUESTION_STEPS.length - 1 ? 'Ver mi preview →' : 'Siguiente →'}
+              {step === steps.length - 1 ? 'Ver mi preview →' : 'Siguiente →'}
             </button>
           </div>
         </section>
@@ -492,16 +604,40 @@ export default function PlannerApp() {
           <h2 className="pl-step-title">Tu preview personalizado</h2>
           <p className="pl-step-hint">{blueprint.summary}</p>
 
-          <div className="pl-route">
-            {blueprint.route.map((r) => (
-              <div key={r.city} className="pl-route__stop">
-                <strong>{r.city}</strong>
-                <span>
-                  {r.nights} {r.nights === 1 ? 'noche' : 'noches'}
-                </span>
-              </div>
-            ))}
-          </div>
+          <section className="pl-route-board" aria-label="Ruta completa">
+            <h3 className="pl-route-board__title">
+              {answers.mode === 'bangkok' ? 'Tu ruta por Bangkok' : 'Tu ruta completa'}
+            </h3>
+            <p className="pl-route-board__strip">
+              {formatRouteStrip(answers, blueprint.route)}
+            </p>
+            <div className="pl-route pl-route--rich">
+              {blueprint.route.map((r, idx) => (
+                <div
+                  key={`${r.city}-${idx}-${r.isReturnBuffer ? 'buf' : 'stop'}-${r.day ?? idx}`}
+                  className={`pl-route__stop${r.isReturnBuffer ? ' is-buffer' : ''}`}
+                >
+                  <div className="pl-route__stop-top">
+                    <strong>
+                      {answers.mode === 'bangkok' && r.day
+                        ? `Día ${r.day}`
+                        : r.city}
+                    </strong>
+                    <span>
+                      {answers.mode === 'thailand'
+                        ? `${r.nights} ${r.nights === 1 ? 'noche' : 'noches'}${r.isReturnBuffer ? ' · vuelta' : ''}`
+                        : (r.zones || []).join(' · ') || r.city}
+                    </span>
+                  </div>
+                  {answers.mode === 'bangkok' && r.title ? (
+                    <p className="pl-route__title">{r.title}</p>
+                  ) : null}
+                  {r.highlight ? <p className="pl-route__why">{r.highlight}</p> : null}
+                </div>
+              ))}
+            </div>
+            <p className="pl-buffer-note">{blueprint.bufferNote}</p>
+          </section>
 
           <p className="pl-budget">
             Presupuesto diario estimado:{' '}
@@ -517,7 +653,13 @@ export default function PlannerApp() {
               <h3>
                 Día {blueprint.day1.day}: {blueprint.day1.title}
               </h3>
-              <p className="pl-muted">{blueprint.day1.city}</p>
+              <div className="pl-zones">
+                {blueprint.day1.zones.map((z) => (
+                  <span key={z} className="pl-zone">
+                    {z}
+                  </span>
+                ))}
+              </div>
             </header>
             <DayBlocks day={blueprint.day1} />
             {blueprint.day1.tips.length ? (
@@ -527,40 +669,44 @@ export default function PlannerApp() {
                 ))}
               </ul>
             ) : null}
-            {blueprint.day1.guideLinks?.length ? (
-              <div className="pl-guides">
-                {blueprint.day1.guideLinks.map((g) => (
-                  <a key={g.url} href={g.url}>
-                    {g.title} →
-                  </a>
-                ))}
-              </div>
-            ) : null}
           </article>
 
-          <div className="pl-locked" aria-hidden="false">
-            <h3 className="pl-locked__title">Días 2–{blueprint.days}</h3>
+          <div className="pl-locked">
+            <h3 className="pl-locked__title">
+              Días 2–{blueprint.days} · destinos visibles, detalle bloqueado
+            </h3>
             <ul className="pl-locked__list">
               {blueprint.lockedDays.map((d) => (
                 <li key={d.day} className="pl-locked__item">
-                  <span>
-                    Día {d.day}: {d.title}
-                  </span>
-                  <em>{d.city}</em>
+                  <div className="pl-locked__meta">
+                    <span className="pl-locked__day">Día {d.day}</span>
+                    <div className="pl-zones">
+                      {(d.zones?.length ? d.zones : [d.city]).map((z) => (
+                        <span key={z} className="pl-zone">
+                          {z}
+                        </span>
+                      ))}
+                    </div>
+                    <strong className="pl-locked__name">{d.title}</strong>
+                  </div>
+                  <div className="pl-locked__tease" aria-hidden="true">
+                    <span>Mañana · tarde · noche · tips · mapas</span>
+                  </div>
                 </li>
               ))}
             </ul>
-            <div className="pl-locked__fog" />
           </div>
+
+          <ValueIncludes />
 
           <aside className="pl-paywall">
             <h3>
-              Desbloquea tu itinerario completo de {blueprint.days} días · 5 € pago único · Acceso
-              inmediato con Stripe
+              Desbloquea tu itinerario completo de {blueprint.days} días · 5 € pago único ·
+              Acceso inmediato con Stripe
             </h3>
             <p>
-              Itinerario interactivo día a día (mejor que un PDF), tips de Bangkok, checklist y
-              recursos útiles. Un solo pago, sin suscripción.
+              Guía interactiva con rutas, mapas, tips y teléfonos útiles. Un solo pago, sin
+              suscripción.
             </p>
             {error ? <p className="pl-error">{error}</p> : null}
             <div className="pl-paywall__actions">
@@ -579,7 +725,9 @@ export default function PlannerApp() {
                   type="button"
                   className="btn pl-btn-preview"
                   disabled={busy}
-                  onClick={startPreviewUnlock}
+                  onClick={() =>
+                    unlockWithSession(`preview_${crypto.randomUUID()}`, answers, true)
+                  }
                 >
                   {busy ? 'Generando…' : 'Modo vista previa (sin cobro real) →'}
                 </button>
@@ -593,9 +741,7 @@ export default function PlannerApp() {
         <section className="pl-panel pl-loading" aria-live="polite">
           <div className="pl-spinner" aria-hidden="true" />
           <h2 className="pl-step-title">Preparando tu itinerario…</h2>
-          <p className="pl-step-hint">
-            Verificamos el pago y generamos el plan día a día. Solo hace falta una generación.
-          </p>
+          <p className="pl-step-hint">Una sola generación. Un momento.</p>
         </section>
       ) : null}
 
@@ -622,7 +768,16 @@ export default function PlannerApp() {
             <button type="button" className="btn" onClick={() => window.print()}>
               Imprimir / Guardar PDF
             </button>
-            <button type="button" className="btn" onClick={copyShareLink}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                navigator.clipboard?.writeText(window.location.href).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                });
+              }}
+            >
               {copied ? 'Enlace copiado' : 'Copiar enlace'}
             </button>
             <button
@@ -644,16 +799,25 @@ export default function PlannerApp() {
             </span>
           ) : null}
 
-          <h2 className="pl-step-title">Tu itinerario de {itinerary.days.length} días</h2>
+          <h2 className="pl-step-title">
+            Tu itinerario de {itinerary.days.length} días
+          </h2>
           <p className="pl-step-hint">{itinerary.summary}</p>
 
-          <div className="pl-route">
-            {itinerary.route.map((r) => (
-              <div key={r.city} className="pl-route__stop">
-                <strong>{r.city}</strong>
-                <span>
-                  {r.nights} {r.nights === 1 ? 'noche' : 'noches'}
-                </span>
+          <div className="pl-route pl-route--rich">
+            {itinerary.route.map((r, idx) => (
+              <div
+                key={`it-${r.city}-${idx}`}
+                className={`pl-route__stop${r.isReturnBuffer ? ' is-buffer' : ''}`}
+              >
+                <div className="pl-route__stop-top">
+                  <strong>{r.title || r.city}</strong>
+                  <span>
+                    {itinerary.answers.mode === 'thailand'
+                      ? `${r.nights} ${r.nights === 1 ? 'noche' : 'noches'}${r.isReturnBuffer ? ' · vuelta' : ''}`
+                      : (r.zones || []).join(' · ')}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
@@ -666,7 +830,7 @@ export default function PlannerApp() {
             / persona
           </p>
 
-          <div className="pl-tabs print-hide" role="tablist" aria-label="Días del viaje">
+          <div className="pl-tabs print-hide" role="tablist">
             {itinerary.days.map((d, i) => (
               <button
                 key={d.day}
@@ -684,17 +848,21 @@ export default function PlannerApp() {
           {itinerary.days.map((d, i) => (
             <article
               key={d.day}
-              className={`pl-day${activeDay === i ? ' is-active' : ''}`}
+              className="pl-day"
               hidden={activeDay !== i}
             >
               <header className="pl-day__head">
                 <h3>
                   Día {d.day}: {d.title}
                 </h3>
-                <p className="pl-muted">
-                  {d.city}
-                  {d.transport ? ` · ${d.transport}` : ''}
-                </p>
+                <div className="pl-zones">
+                  {d.zones.map((z) => (
+                    <span key={z} className="pl-zone">
+                      {z}
+                    </span>
+                  ))}
+                </div>
+                {d.transport ? <p className="pl-muted">{d.transport}</p> : null}
               </header>
               <DayBlocks day={d} />
               {d.tips.length ? (
@@ -716,7 +884,6 @@ export default function PlannerApp() {
             </article>
           ))}
 
-          {/* Print: all days */}
           <div className="pl-print-days">
             {itinerary.days.map((d) => (
               <article key={`print-${d.day}`} className="pl-day">
@@ -724,7 +891,6 @@ export default function PlannerApp() {
                   <h3>
                     Día {d.day}: {d.title}
                   </h3>
-                  <p className="pl-muted">{d.city}</p>
                 </header>
                 <DayBlocks day={d} />
               </article>
@@ -751,12 +917,18 @@ export default function PlannerApp() {
             </ul>
           </section>
 
+          <Emergencies />
+
           <section className="pl-affiliates">
             <h3>Recursos útiles para tu viaje</h3>
             <ul>
               {affiliates.map((a) => (
                 <li key={a.id}>
-                  <a href={a.url} target="_blank" rel="sponsored noopener noreferrer">
+                  <a
+                    href={a.url}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                  >
                     {a.name}
                   </a>
                   <p>{a.blurb}</p>
