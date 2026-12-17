@@ -81,6 +81,27 @@ assert.equal(matchingReelIds('vacunas', reels).length, 0);
 assert.equal(textMatchesQuery('vacunacion infantil', 'vacunas'), false);
 assert.equal(termMatchesWord('vacunas', 'va'), false);
 
+const granMonteIds = matchingReelIds('gran monte', reels);
+const granmonteIds = matchingReelIds('granmonte', reels);
+assert.ok(granMonteIds.length >= 1, 'expected GranMonte reel(s) for "gran monte"');
+assert.ok(granmonteIds.length >= 1, 'expected GranMonte reel(s) for "granmonte"');
+for (const id of granmonteIds) {
+  assert.ok(
+    granMonteIds.includes(id),
+    `"gran monte" should include every "granmonte" hit (${id})`,
+  );
+}
+assert.ok(
+  granMonteIds.some((id) => /granmonte|gran.?monte/i.test(id)) ||
+    reels.some(
+      (r) =>
+        granMonteIds.includes(r.permalink) &&
+        /gran\s*monte/i.test(`${r.caption || ''} ${r.transcript || ''}`),
+    ),
+  'GranMonte reels should match both spaced and compacted queries',
+);
+assert.ok(matchingReelIds('vino', reels).length >= 1, 'expected vino reel(s)');
+
 const guides = JSON.parse(
   readFileSync(join(ROOT, 'public/guides-search-index.json'), 'utf-8'),
 ) as GuideIndexEntry[];
