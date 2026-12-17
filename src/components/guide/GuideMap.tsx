@@ -81,7 +81,7 @@ export default function GuideMap({ places }: { places: MapPlace[] }) {
     <div className="gd-map-wrap">
       <div ref={ref} className="gd-map" role="img" aria-label="Mapa interactivo del itinerario" />
       <p className="gd-map-legend">
-        Pines numerados por día · clic para Google Maps · tiles OpenStreetMap/CartoDB
+        Pines numerados por día · clic para Google Maps · tiles OpenStreetMap
       </p>
     </div>
   );
