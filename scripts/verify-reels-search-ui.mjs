@@ -131,8 +131,12 @@ async function assertQuery(page, query, {
   shotName,
   expectArrows,
   expectMobilePeek,
+  theme,
 }) {
   await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
+  if (theme) {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+  }
   await page.locator('.guias-search-input').fill(query);
   await page.waitForTimeout(700);
 
@@ -143,8 +147,21 @@ async function assertQuery(page, query, {
   const instagramInGuides = await page.locator('a.guias-search-card[href*="instagram.com"]').count();
   const countText = (await page.locator('[data-results-count]').textContent())?.trim() ?? '';
   const emptyVisible = await page.locator('[data-empty-state]').isVisible();
+  const emptyText = (await page.locator('[data-empty-state]').textContent())?.trim() ?? '';
+  const reelsExpanded =
+    (await page.locator('[data-reels-toggle]').getAttribute('aria-expanded')) === 'true';
+  const reelsBodyVisible = await page.locator('[data-reels-body]').isVisible();
 
-  if (reelsVisible) {
+  // Matching reels must open by default so covers/titles are immediately visible.
+  if (reelCount > 0) {
+    if (!reelsExpanded || !reelsBodyVisible) {
+      throw new Error(
+        `${query}: expected reels section expanded by default (aria-expanded=${reelsExpanded}, bodyVisible=${reelsBodyVisible})`,
+      );
+    }
+  }
+
+  if (reelsVisible && reelsBodyVisible) {
     const offsets = await cards.evaluateAll((els) => els.map((el) => el.offsetTop));
     const uniqueTops = new Set(offsets);
     if (uniqueTops.size !== 1) {
@@ -181,6 +198,24 @@ async function assertQuery(page, query, {
     throw new Error(`${query}: expected empty Guías state, got "${countText}"`);
   }
 
+  // Soft empty copy when reels matched but written guides did not.
+  if (reelCount > 0 && emptyVisible) {
+    if (!/No hay guías escritas/i.test(emptyText) || /No hay publicaciones para/i.test(emptyText)) {
+      throw new Error(
+        `${query}: expected soft empty note for guides-only miss, got "${emptyText}"`,
+      );
+    }
+    const softClass = await page.locator('[data-empty-state]').evaluate((el) =>
+      el.classList.contains('guias-search-empty--soft'),
+    );
+    if (!softClass) {
+      throw new Error(`${query}: soft empty state missing guias-search-empty--soft class`);
+    }
+  }
+  if (reelCount === 0 && emptyVisible && /No hay guías escritas/i.test(emptyText)) {
+    throw new Error(`${query}: harsh empty state should be used when no reels match`);
+  }
+
   const arrows = await reelsArrowState(page);
   if (expectArrows === 'none') {
     if (arrows.prevVisible || arrows.nextVisible) {
@@ -215,7 +250,18 @@ async function assertQuery(page, query, {
     }
   }
 
-  return { query, reelCount, scrollInfo, instagramInGuides, countText, emptyVisible, arrows, peek };
+  return {
+    query,
+    reelCount,
+    scrollInfo,
+    instagramInGuides,
+    countText,
+    emptyVisible,
+    emptyText,
+    reelsExpanded,
+    arrows,
+    peek,
+  };
 }
 
 /** Guides-only Pagefind pipeline (same ranking as live UI, without reels row). */
@@ -392,6 +438,52 @@ for (const [viewport, suffix] of [
     shotName: 'reels-search-sandwich-mobile.png',
     expectArrows: 'hidden-mobile',
   });
+
+  for (const q of ['vino', 'gran monte', 'granmonte']) {
+    const result = await assertQuery(page, q, {
+      expectReelsMin: 1,
+      expectGuides: false,
+      expectArrows: 'hidden-mobile',
+      shotName: `reels-search-${q.replace(/\s+/g, '-')}-mobile.png`,
+    });
+    if (!result.reelsExpanded) {
+      throw new Error(`${q} mobile: reels should be expanded by default`);
+    }
+  }
+
+  // Toggle still collapses after default expand.
+  await page.goto(`http://127.0.0.1:${PORT}/guias/`, { waitUntil: 'networkidle' });
+  await page.locator('.guias-search-input').fill('vino');
+  await page.waitForTimeout(700);
+  await page.locator('[data-reels-toggle]').click();
+  const collapsed =
+    (await page.locator('[data-reels-toggle]').getAttribute('aria-expanded')) === 'false';
+  const bodyHidden = await page.locator('[data-reels-body]').isHidden();
+  if (!collapsed || !bodyHidden) {
+    throw new Error('vino mobile: collapse toggle should hide reels body');
+  }
+
+  await page.close();
+}
+
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  for (const theme of ['light', 'dark']) {
+    for (const q of ['vino', 'gran monte', 'granmonte']) {
+      const result = await assertQuery(page, q, {
+        expectReelsMin: 1,
+        expectGuides: false,
+        theme,
+        shotName: `reels-search-${q.replace(/\s+/g, '-')}-${theme}-desktop.png`,
+      });
+      if (!result.reelsExpanded) {
+        throw new Error(`${q} ${theme} desktop: reels should be expanded by default`);
+      }
+      if (q === 'vino' && !result.emptyVisible) {
+        throw new Error('vino: expected soft empty guides note when only reels match');
+      }
+    }
+  }
   await page.close();
 }
 

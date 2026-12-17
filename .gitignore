@@ -34,5 +34,8 @@ Thumbs.db
 /screenshots/
 take-screenshots.mjs
 
+# Local / CI caches (e.g. faster-whisper / Hugging Face models)
+.cache/
+
 # Generated at build from PUBLIC_ADSENSE_CLIENT
 public/ads.txt

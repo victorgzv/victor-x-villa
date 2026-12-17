@@ -77,12 +77,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
-          if [ -n "$(git status --porcelain)" ]; then
-            git add src/content/reels/ public/reels/
-            git commit -m "🎬 Sync Instagram reels - $(date -u +%Y-%m-%d)"
-            git push
-            echo "✅ New reels synced and pushed"
+
+          # Only consider reel content paths — ignore untracked caches (e.g. .cache/).
+          if [ -n "$(git status --porcelain -- src/content/reels public/reels)" ]; then
+            git add src/content/reels public/reels
+            if git diff --cached --quiet; then
+              echo "✅ No staged reel changes to commit"
+            else
+              git commit -m "🎬 Sync Instagram reels - $(date -u +%Y-%m-%d)"
+              git push
+              echo "✅ New reels synced and pushed"
+            fi
           else
             echo "✅ No new reels to sync"
           fi

@@ -258,6 +258,16 @@ export function termMatchesInText(term: string, text: string): boolean {
 export function textMatchesQuery(text: string, query: string): boolean {
   const terms = significantSearchTerms(query);
   if (terms.length === 0) return false;
+
+  // Multi-token queries: accept compacted brand forms ("gran monte" ↔ "granmonte").
+  if (terms.length > 1) {
+    const compactQuery = terms.join('');
+    const compactText = normalize(text).replace(/\s+/g, '');
+    if (compactQuery.length >= 6 && compactText.includes(compactQuery)) {
+      return true;
+    }
+  }
+
   return terms.every((term) => termMatchesInText(term, text));
 }
 
@@ -688,16 +698,21 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     updateReelsCollapseUi();
   }
 
-  function renderReels(reels: ReelEntry[], queryLabel: string): void {
+  function renderReels(reels: ReelEntry[], queryLabel: string, expandByDefault = false): void {
     if (!reelsSection || !reelsGrid) return;
     if (!options.showReels || reels.length === 0) {
       reelsSection.hidden = true;
       reelsGrid.innerHTML = '';
       if (reelsResultsCount) reelsResultsCount.textContent = '';
+      reelsExpanded = false;
+      updateReelsCollapseUi();
       scheduleReelsScrollButtonUpdate();
       return;
     }
     reelsSection.hidden = false;
+    if (expandByDefault) {
+      reelsExpanded = true;
+    }
     if (reelsResultsCount) {
       reelsResultsCount.textContent = formatResultsCount(reels.length, queryLabel);
     }
@@ -820,17 +835,34 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     return sanitizeGuideResults(merged, indexByUrl).slice(0, 12);
   }
 
-  function renderGuideResults(results: MergedResult[], query: string): void {
+  function renderGuideResults(
+    results: MergedResult[],
+    query: string,
+    reelsCount = 0,
+  ): void {
     const count = results.length;
     if (count === 0) {
       searchResultsCount.textContent = '';
       searchResultsList.innerHTML = '';
-      searchEmptyState.textContent = `No hay publicaciones para “${query}”`;
-      searchEmptyState.hidden = false;
+      const hasQuery = Boolean(query);
+      if (hasQuery && reelsCount > 0) {
+        searchEmptyState.textContent = `No hay guías escritas para “${query}” — arriba tienes los Reels relacionados.`;
+        searchEmptyState.classList.add('guias-search-empty--soft');
+        searchEmptyState.hidden = false;
+      } else if (hasQuery) {
+        searchEmptyState.textContent = `No hay publicaciones para “${query}”`;
+        searchEmptyState.classList.remove('guias-search-empty--soft');
+        searchEmptyState.hidden = false;
+      } else {
+        searchEmptyState.textContent = '';
+        searchEmptyState.classList.remove('guias-search-empty--soft');
+        searchEmptyState.hidden = true;
+      }
       return;
     }
 
     searchEmptyState.hidden = true;
+    searchEmptyState.classList.remove('guias-search-empty--soft');
     searchResultsCount.textContent = formatResultsCount(count, query);
 
     searchResultsList.innerHTML = results
@@ -861,15 +893,18 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
       setSearching(false);
       reelsExpanded = false;
       renderReels([], '');
-      renderGuideResults([], '');
+      renderGuideResults([], '', 0);
       return;
     }
 
-  setSearching(true);
+    setSearching(true);
 
     const queryLabel = query || (activeTopic ? topicLabel(activeTopic) : '');
     const matchingReels = searchReels(query);
-    renderReels(matchingReels, queryLabel);
+    const reelsCount = matchingReels.length;
+    // When the user typed a search and Reels matched, open the section so
+    // covers/titles are visible immediately (toggle still lets them collapse).
+    renderReels(matchingReels, queryLabel, Boolean(query) && reelsCount > 0);
     wireReelsCarousel();
     scheduleReelsScrollButtonUpdate();
 
@@ -901,7 +936,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     }
 
     results = filterGuideResultsByTopic(sanitizeGuideResults(results, indexByUrl));
-    renderGuideResults(results, queryLabel);
+    renderGuideResults(results, queryLabel, reelsCount);
   }
 
   searchClearBtn.addEventListener('click', () => {

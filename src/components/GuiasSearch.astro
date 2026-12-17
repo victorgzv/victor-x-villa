@@ -473,6 +473,20 @@ const showReelsJson = showReels ? 'true' : 'false';
     background: var(--white);
     border: 1px solid var(--hairline);
     border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  /* Soft note when Reels matched but written guides did not — avoid a harsh empty box. */
+  .guias-search-empty.guias-search-empty--soft {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--muted);
   }
 
   .guias-search-results-grid {
