@@ -1,0 +1,101 @@
+---
+---
+
+<section class="home-landing" data-pagefind-ignore>
+  <div class="container home-landing__inner">
+    <div class="home-landing__copy">
+      <h1 class="home-landing__title">Todo lo que necesitas para tu viaje a Tailandia</h1>
+      <p class="home-landing__subtitle">
+        Guías, mapas y consejos prácticos en español, actualizados desde Bangkok.
+      </p>
+      <a href="/guias/" class="btn btn-primary home-landing__cta">Ir a las guías →</a>
+    </div>
+
+    <aside class="home-landing__soon" aria-labelledby="home-soon-title">
+      <span class="home-landing__badge">PRÓXIMAMENTE</span>
+      <h2 id="home-soon-title" class="home-landing__soon-title">Planificador con IA</h2>
+      <p class="home-landing__soon-copy">Disponible muy pronto.</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .home-landing {
+    padding: 3rem 0 2rem;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--blue) 6%, var(--bg)) 0%,
+      var(--bg) 70%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .home-landing {
+      padding: 5.5rem 0 4rem;
+    }
+  }
+
+  .home-landing__inner {
+    display: grid;
+    gap: 2.5rem;
+    max-width: 52rem;
+    min-width: 0;
+  }
+
+  .home-landing__title {
+    margin: 0 0 1rem;
+    max-width: 22ch;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .home-landing__subtitle {
+    margin: 0 0 2rem;
+    max-width: 36rem;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 3vw, 1.25rem);
+    line-height: 1.55;
+  }
+
+  .home-landing__cta {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+    font-size: 1.0625rem;
+  }
+
+  .home-landing__soon {
+    max-width: 24rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .home-landing__badge {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--blue-ink);
+    border-radius: 999px;
+    color: var(--blue-ink);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+  }
+
+  .home-landing__soon-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .home-landing__soon-copy {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+</style>

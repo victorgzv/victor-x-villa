@@ -7,6 +7,7 @@ import {
 } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { agentEnv } from '../../agent/env.ts';
+import { AI_PLANNER_ENABLED } from '../../config/features.ts';
 import { getSystemPrompt } from '../../agent/prompt.ts';
 import { getAgentTools } from '../../agent/tools/index.ts';
 import { formatRagForPrompt, retrieveContext } from '../../agent/rag.ts';
@@ -35,6 +36,10 @@ function jsonError(message: string, status: number, extra: Record<string, unknow
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!AI_PLANNER_ENABLED) {
+    return jsonError('El planificador no está disponible por ahora.', 404);
+  }
+
   if (request.method !== 'POST') {
     return jsonError('Método no permitido', 405);
   }
@@ -156,4 +161,6 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 export const GET: APIRoute = async () =>
-  jsonError('Usa POST en /api/chat con el cuerpo de useChat.', 405);
+  AI_PLANNER_ENABLED
+    ? jsonError('Usa POST en /api/chat con el cuerpo de useChat.', 405)
+    : jsonError('El planificador no está disponible por ahora.', 404);
