@@ -7,12 +7,14 @@
     "dev:astro": "astro dev",
     "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
-    "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
+    "prebuild": "node scripts/build-planner-rag.mjs",
+    "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && node scripts/build-planner-rag.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts",
     "enrich:reels": "node scripts/enrich-reels.mjs",
-    "enrich:reels:force": "node scripts/enrich-reels.mjs --force"
+    "enrich:reels:force": "node scripts/enrich-reels.mjs --force",
+    "test:planner-rag": "node scripts/build-planner-rag.mjs && node --experimental-strip-types src/lib/planner/rag.test.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",

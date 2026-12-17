@@ -9,6 +9,10 @@ import {
   formatThailandRouteStrip,
   thailandBufferNote,
 } from './thailandPlan.ts';
+import {
+  chunksToRelatedSources,
+  retrieveForAnswersSync,
+} from './rag.ts';
 import type {
   FullItinerary,
   RouteStop,
@@ -136,8 +140,26 @@ export function buildFullItinerary(
 ): FullItinerary {
   const days = buildDayPlan(answers);
   const route = buildRoute(answers);
+  const retrieved = retrieveForAnswersSync(answers, { limit: 16 });
+  const relatedSources = chunksToRelatedSources(retrieved);
+
+  // Attach matching guide links onto days when the template left them empty.
+  const enrichedDays = days.map((day) => {
+    if (day.guideLinks?.length) return day;
+    const zoneBlob = normalizeJoin(day.zones);
+    const hits = retrieved
+      .filter((c) => c.type === 'guide')
+      .filter((c) => {
+        const z = normalizeJoin(c.zones);
+        return day.zones.some((dz) => z.includes(normalizeJoin([dz]))) || zoneBlob.includes(z);
+      })
+      .slice(0, 2)
+      .map((c) => ({ title: c.title, url: c.url }));
+    return hits.length ? { ...day, guideLinks: hits } : day;
+  });
+
   return {
-    days,
+    days: enrichedDays,
     route,
     dailyBudgetEur: dailyBudgetRange(answers),
     summary: `${routeSummaryText(answers, route)} ${bufferNoteFor(answers, route)}`,
@@ -146,7 +168,16 @@ export function buildFullItinerary(
     generatedAt: new Date().toISOString(),
     source,
     sessionId,
+    relatedSources,
   };
+}
+
+function normalizeJoin(parts: string[]): string {
+  return parts
+    .join(' ')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
 }
 
 export { daysFromDuration };

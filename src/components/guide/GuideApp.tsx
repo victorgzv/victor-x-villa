@@ -213,6 +213,33 @@ export default function GuideApp({
         <GuideMap places={places} />
       </section>
 
+      {itinerary.relatedSources && itinerary.relatedSources.length > 0 ? (
+        <section className="gd-section" id="fuentes">
+          <h2>Basado en estas guías y Reels de Explora Bangkok</h2>
+          <p className="gd-muted">
+            Contenido real de Víctor alineado con lo que pediste (intereses, zona y
+            notas). Se actualiza en cada build con nuevas guías y Reels sincronizados.
+          </p>
+          <ul className="gd-sources">
+            {itinerary.relatedSources.map((s) => (
+              <li key={`${s.type}-${s.url}`}>
+                <span className="gd-pill">
+                  {s.type === 'guide' ? 'Guía' : 'Reel'}
+                </span>
+                <a
+                  href={s.url}
+                  target={s.type === 'reel' ? '_blank' : undefined}
+                  rel={s.type === 'reel' ? 'noopener noreferrer' : undefined}
+                >
+                  {s.title}
+                </a>
+                {s.excerpt ? <p className="gd-muted">{s.excerpt}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="gd-section" id="afiliados">
         <h2>Actividades y recursos sugeridos</h2>
         <p className="gd-muted">

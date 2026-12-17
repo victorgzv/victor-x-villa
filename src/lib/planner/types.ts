@@ -106,6 +106,13 @@ export interface TripBlueprint {
   }>;
 }
 
+export interface RelatedSource {
+  type: 'guide' | 'reel';
+  title: string;
+  url: string;
+  excerpt: string;
+}
+
 export interface FullItinerary {
   days: ItineraryDay[];
   route: RouteStop[];
@@ -116,6 +123,8 @@ export interface FullItinerary {
   generatedAt: string;
   source: 'ai' | 'deterministic' | 'preview';
   sessionId?: string;
+  /** Retrieved Explora Bangkok guides & Reels grounding this plan. */
+  relatedSources?: RelatedSource[];
 }
 
 export interface PlannerStatus {

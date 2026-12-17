@@ -245,6 +245,30 @@
   border: 2px solid #fff;
 }
 
+.gd-sources {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.gd-sources li {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--gd-radius);
+}
+
+.gd-sources a {
+  font-weight: 650;
+  color: var(--blue-ink);
+  text-decoration: none;
+}
+
+.gd-sources a:hover {
+  text-decoration: underline;
+}
+
 .gd-aff {
   list-style: none;
   padding: 0;

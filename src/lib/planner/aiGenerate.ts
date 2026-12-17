@@ -1,7 +1,6 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-import { SITE_GUIDES } from '../../agent/catalog.ts';
 import {
   daysFromDuration,
   labelForInterest,
@@ -15,6 +14,11 @@ import {
   dailyBudgetRange,
   routeSummaryText,
 } from './generate.ts';
+import {
+  chunksToRelatedSources,
+  formatChunksForPrompt,
+  retrieveForAnswers,
+} from './rag.ts';
 import { resolveReturnCity } from './thailandPlan.ts';
 import type { FullItinerary, TripAnswers } from './types.ts';
 
@@ -46,19 +50,6 @@ const itinerarySchema = z.object({
   checklist: z.array(z.string()).min(4).max(12),
 });
 
-function guidesFor(mode: TripAnswers['mode']): string {
-  const filter =
-    mode === 'bangkok'
-      ? (g: (typeof SITE_GUIDES)[number]) =>
-          /bangkok|ayutthaya|tdac|visado|aeropuerto|transporte|barrio|chinatown|wat |chatuchak|mahanakhon|talat|song wat/i.test(
-            `${g.title} ${g.topics.join(' ')}`,
-          )
-      : () => true;
-  return SITE_GUIDES.filter(filter)
-    .map((g) => `- ${g.title} → ${g.url}`)
-    .join('\n');
-}
-
 export async function generateWithAi(
   answers: TripAnswers,
   sessionId?: string,
@@ -69,6 +60,10 @@ export async function generateWithAi(
   const days = daysFromDuration(answers.mode, answers.duration);
   const route = buildRoute(answers);
   const budget = dailyBudgetRange(answers);
+  const retrieved = await retrieveForAnswers(answers, { limit: 16 });
+  const relatedSources = chunksToRelatedSources(retrieved);
+  const ragBlock = formatChunksForPrompt(retrieved);
+
   const openai = createOpenAI({
     apiKey,
     baseURL: plannerEnv.openaiBaseUrl(),
@@ -102,15 +97,16 @@ Reglas:
 - Tono directo. Nunca uses «hablamos de» ni «se trata de».
 - No inventes precios exactos ni horarios de apertura.
 - Cada día: zones[], morning/afternoon/evening con mapsQuery útil.
-- Enlaza solo guías del catálogo.
+- Prioriza lugares, tips y enlaces del CONTEXTO EXPLORA BANGKOK (guías escritas y Reels). Es la fuente de verdad.
+- En guideLinks usa solo URLs del contexto (guías /guias/... o permalinks de Reels).
 - Compañeros: ${answers.companion}. Presupuesto: ${answers.budget}. Ritmo: ${answers.pace}.
 - Mes: ${answers.month}. Prioridades: ${interestLabels}. Nota: ${answers.note || '(ninguna)'}.
 - Exactamente ${days} días.
 
 ${modeRules}
 
-Guías:
-${guidesFor(answers.mode)}
+## CONTEXTO EXPLORA BANGKOK (recuperado automáticamente de guías + Reels)
+${ragBlock || '(sin chunks; usa conocimiento general prudente de Bangkok/Tailandia)'}
 `,
     });
 
@@ -129,6 +125,7 @@ ${guidesFor(answers.mode)}
       generatedAt: new Date().toISOString(),
       source: 'ai',
       sessionId,
+      relatedSources,
     };
   } catch (err) {
     console.error('[planner] AI generation failed, falling back', err);

@@ -969,6 +969,29 @@ export default function PlannerApp() {
 
           <Emergencies />
 
+          {itinerary.relatedSources && itinerary.relatedSources.length > 0 ? (
+            <section className="pl-affiliates">
+              <h3>Basado en estas guías y Reels de Explora Bangkok</h3>
+              <ul>
+                {itinerary.relatedSources.map((s) => (
+                  <li key={`${s.type}-${s.url}`}>
+                    <a
+                      href={s.url}
+                      target={s.type === 'reel' ? '_blank' : undefined}
+                      rel={
+                        s.type === 'reel' ? 'noopener noreferrer' : undefined
+                      }
+                    >
+                      {s.type === 'reel' ? 'Reel · ' : 'Guía · '}
+                      {s.title}
+                    </a>
+                    <p className="pl-muted">{s.excerpt}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <section className="pl-affiliates">
             <h3>Recursos útiles para tu viaje</h3>
             <ul>
