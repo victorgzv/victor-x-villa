@@ -596,8 +596,8 @@ li code {
 }
 
 .chip:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--blue-ink);
+  color: var(--blue-ink);
   background: var(--white);
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
@@ -605,8 +605,8 @@ li code {
 
 .chip.active {
   background: var(--blue-soft);
-  color: var(--blue);
-  border-color: var(--blue);
+  color: var(--blue-ink);
+  border-color: var(--blue-ink);
 }
 
 .chip:active {
@@ -614,7 +614,7 @@ li code {
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--blue-ink);
   outline-offset: 2px;
 }
 

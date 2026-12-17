@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../components/GuiasSearch.astro';
+import GuiasPagination from '../../components/GuiasPagination.astro';
 import AdUnit from '../../components/AdUnit.astro';
 import { ADSENSE_SLOT_ENV } from '../../lib/adsense.ts';
 import { getCollection } from 'astro:content';
@@ -18,7 +19,7 @@ const paises = await getCollection('paises');
 const categorias = await getCollection('categorias');
 
 // Pagination
-const guidesPerPage = 12;
+const guidesPerPage = 4;
 const totalPages = Math.ceil(sortedGuias.length / guidesPerPage);
 const currentPage = 1;
 const startIndex = 0;
@@ -39,7 +40,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
 
   <section class="guides-header">
     <div class="container">
-      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
+      <span class="caps" style="color: var(--blue-ink);">PUBLICACIONES</span>
       <h1 class="display">Bangkok y Tailandia en español</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem; max-width: 36rem; margin-inline: auto;">
         Busca o filtra por tema. Los resultados incluyen publicaciones y reels relacionados.
@@ -74,7 +75,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
               class="card guide-card"
               data-filter-text={`${guia.data.title} ${guia.data.excerpt} ${guia.id} ${categoria?.data.title ?? ''}`.toLowerCase()}
             >
-              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+              <span class="caps" style="color: var(--blue-ink); display: block; margin-bottom: 0.5rem;">
                 {categoria?.data.title}
               </span>
               <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
@@ -87,50 +88,7 @@ const canonicalURL = Astro.url.origin + '/guias/';
         })}
       </div>
 
-      {totalPages > 1 && (
-        <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
-          <div class="pagination-controls">
-            
-            <div class="pagination-numbers">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-                if (pageNum === 1) {
-                  return (
-                    <a
-                      href="/guias/"
-                      class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
-                      aria-label={`Página ${pageNum}`}
-                      aria-current={pageNum === currentPage ? 'page' : undefined}
-                    >
-                      {pageNum}
-                    </a>
-                  );
-                } else {
-                  return (
-                    <a
-                      href={`/guias/pagina/${pageNum}/`}
-                      class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
-                      aria-label={`Página ${pageNum}`}
-                      aria-current={pageNum === currentPage ? 'page' : undefined}
-                    >
-                      {pageNum}
-                    </a>
-                  );
-                }
-              })}
-            </div>
-
-            {currentPage < totalPages && (
-              <a 
-                href={`/guias/pagina/${currentPage + 1}/`}
-                class="pagination-btn pagination-next"
-                rel="next"
-              >
-                Siguiente →
-              </a>
-            )}
-          </div>
-        </nav>
-      )}
+      <GuiasPagination currentPage={currentPage} totalPages={totalPages} />
     </div>
   </section>
 
@@ -169,106 +127,11 @@ const canonicalURL = Astro.url.origin + '/guias/';
     }
     
     .guide-card:hover h3 {
-      color: var(--blue);
+      color: var(--blue-ink);
     }
     
     .guide-card:focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-    }
-
-    .pagination {
-      margin-top: 3rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--hairline);
-    }
-
-    @media (min-width: 768px) {
-      .pagination {
-        margin-top: 4rem;
-        padding-top: 3rem;
-      }
-    }
-
-    .pagination-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    @media (min-width: 768px) {
-      .pagination-controls {
-        gap: 0.75rem;
-      }
-    }
-
-    .pagination-btn {
-      padding: 0.625rem 1.25rem;
-      background: var(--white);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      transition: all 0.2s var(--transition-ease);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .pagination-btn:hover {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-    }
-
-    .pagination-btn:focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-    }
-
-    .pagination-numbers {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .pagination-number {
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0.625rem 0.75rem;
-      background: var(--white);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s var(--transition-ease);
-    }
-
-    .pagination-number:hover {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-    }
-
-    .pagination-number.active {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-      pointer-events: none;
-    }
-
-    .pagination-number:focus-visible {
-      outline: 2px solid var(--blue);
+      outline: 2px solid var(--blue-ink);
       outline-offset: 2px;
     }
 

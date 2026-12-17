@@ -21,27 +21,33 @@
 
 <style>
   /* Transparent so the global body::before dotted pattern shows through
-     (same as /guias/ and /sobre-mi/). */
+     (same as /guias/ and /sobre-mi/). Fill leftover viewport height and
+     optically center the hero between nav and footer — no empty void. */
   .home-landing {
-    padding: 3rem 0 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 0;
     background: transparent;
   }
 
   @media (min-width: 768px) {
     .home-landing {
-      padding: 5rem 0 2.5rem;
+      padding: 1.75rem 0;
     }
   }
 
   .home-landing__inner {
     display: grid;
-    gap: 2.5rem;
+    gap: 1.75rem;
     max-width: 52rem;
     min-width: 0;
+    width: 100%;
   }
 
   .home-landing__title {
-    margin: 0 0 1rem;
+    margin: 0 0 0.75rem;
     max-width: 22ch;
     font-size: clamp(2rem, 7vw, 3.5rem);
     letter-spacing: -0.03em;
@@ -50,7 +56,7 @@
   }
 
   .home-landing__subtitle {
-    margin: 0 0 2rem;
+    margin: 0 0 1.5rem;
     max-width: 36rem;
     color: var(--muted);
     font-size: clamp(1.0625rem, 3vw, 1.25rem);
