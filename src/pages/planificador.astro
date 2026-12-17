@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlannerApp from '../components/planner/PlannerApp.tsx';
+import { pageTitle } from '../config/site.ts';
+
+const title = pageTitle('Planificador con IA');
+const description =
+  'Crea tu itinerario personalizado de Tailandia en minutos: cuestionario guiado, preview gratis del Día 1 y desbloqueo completo por 5 €.';
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="planner-page" data-pagefind-ignore>
+    <div class="container">
+      <PlannerApp client:load />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .planner-page {
+    padding: 0 0 1rem;
+    background: transparent;
+  }
+</style>
