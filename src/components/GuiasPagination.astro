@@ -1,0 +1,257 @@
+---
+import { getPaginationItems, guidesPageHref } from '../lib/pagination.ts';
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+}
+
+const { currentPage, totalPages } = Astro.props;
+const show = totalPages > 1;
+const items = show ? getPaginationItems(currentPage, totalPages) : [];
+const prevHref = currentPage > 1 ? guidesPageHref(currentPage - 1) : null;
+const nextHref = currentPage < totalPages ? guidesPageHref(currentPage + 1) : null;
+---
+
+{show && (
+  <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
+    <div class="pagination-controls">
+      {prevHref ? (
+        <a
+          href={prevHref}
+          class="pagination-btn pagination-prev"
+          rel="prev"
+          aria-label="Página anterior"
+        >
+          <span aria-hidden="true">←</span>
+        </a>
+      ) : (
+        <span
+          class="pagination-btn pagination-prev is-disabled"
+          aria-disabled="true"
+          aria-label="Página anterior"
+        >
+          <span aria-hidden="true">←</span>
+        </span>
+      )}
+
+      <div class="pagination-numbers">
+        {items.map((item) => {
+          if (item === 'ellipsis') {
+            return (
+              <span class="pagination-ellipsis" aria-hidden="true">
+                …
+              </span>
+            );
+          }
+
+          const isActive = item === currentPage;
+          return (
+            <a
+              href={guidesPageHref(item)}
+              class:list={['pagination-number', { active: isActive }]}
+              aria-label={`Página ${item}`}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item}
+            </a>
+          );
+        })}
+      </div>
+
+      {nextHref ? (
+        <a
+          href={nextHref}
+          class="pagination-btn pagination-next"
+          rel="next"
+          aria-label="Página siguiente"
+        >
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span
+          class="pagination-btn pagination-next is-disabled"
+          aria-disabled="true"
+          aria-label="Página siguiente"
+        >
+          <span aria-hidden="true">→</span>
+        </span>
+      )}
+    </div>
+  </nav>
+)}
+
+<style>
+  .pagination {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  @media (min-width: 768px) {
+    .pagination {
+      margin-top: 4rem;
+      padding-top: 3rem;
+    }
+  }
+
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .pagination-controls {
+      gap: 0.375rem;
+    }
+  }
+
+  .pagination-btn {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      background 0.2s var(--transition-ease),
+      color 0.2s var(--transition-ease),
+      border-color 0.2s var(--transition-ease);
+  }
+
+  @media (min-width: 768px) {
+    .pagination-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+    }
+  }
+
+  .pagination-btn:hover:not(.is-disabled) {
+    background: var(--blue);
+    color: var(--on-blue);
+    border-color: var(--blue);
+  }
+
+  .pagination-btn:focus-visible {
+    outline: 2px solid var(--blue-ink);
+    outline-offset: 2px;
+  }
+
+  .pagination-btn.is-disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .pagination-numbers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .pagination-numbers {
+      gap: 0.375rem;
+    }
+  }
+
+  .pagination-number {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      background 0.2s var(--transition-ease),
+      color 0.2s var(--transition-ease),
+      border-color 0.2s var(--transition-ease);
+  }
+
+  @media (min-width: 768px) {
+    .pagination-number {
+      width: 2.5rem;
+      height: 2.5rem;
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  .pagination-number:hover {
+    background: var(--blue-soft);
+    color: var(--blue-ink);
+    border-color: var(--blue-ink);
+  }
+
+  .pagination-number.active {
+    background: var(--blue);
+    color: var(--on-blue);
+    border-color: var(--blue);
+    pointer-events: none;
+  }
+
+  .pagination-number:focus-visible {
+    outline: 2px solid var(--blue-ink);
+    outline-offset: 2px;
+  }
+
+  .pagination-ellipsis {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    min-width: 1.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  @media (min-width: 768px) {
+    .pagination-ellipsis {
+      width: 1.5rem;
+      min-width: 1.5rem;
+      height: 2.5rem;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

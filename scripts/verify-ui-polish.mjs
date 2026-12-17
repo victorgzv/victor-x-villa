@@ -12,8 +12,22 @@ const viewports = [
 ];
 
 const shortPages = ['/', '/sobre-mi/'];
-const shotPages = ['/', '/sobre-mi/', '/guias/', '/guias/pagina/2/'];
+const shotPages = [
+  '/',
+  '/sobre-mi/',
+  '/guias/',
+  '/guias/pagina/2/',
+  '/guias/pagina/7/',
+  '/guias/pagina/14/',
+];
 const longPages = ['/guias/', '/privacidad/', '/terminos/'];
+const paginationCases = [
+  { path: '/guias/', current: 1, expect: ['1', '2', '3', '…', '14'], cards: 4, prevDisabled: true, nextDisabled: false },
+  { path: '/guias/pagina/2/', current: 2, expect: ['1', '2', '3', '…', '14'], cards: 4, prevDisabled: false, nextDisabled: false },
+  { path: '/guias/pagina/7/', current: 7, expect: ['1', '…', '6', '7', '8', '…', '14'], cards: 4, prevDisabled: false, nextDisabled: false },
+  // 53 guides @ 4/page → last page has the remainder (1)
+  { path: '/guias/pagina/14/', current: 14, expect: ['1', '…', '12', '13', '14'], cards: 1, prevDisabled: false, nextDisabled: true },
+];
 
 function rgbOf(color) {
   const m = String(color).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
@@ -130,42 +144,61 @@ async function main() {
     await context.close();
   }
 
-  // Pagination: 4 cards + page numbers
-  {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await context.newPage();
-    await page.goto(`${BASE}/guias/`, { waitUntil: 'networkidle' });
-    await dismissChrome(page);
-    const listing = await page.evaluate(() => {
-      const cards = document.querySelectorAll('#guides-grid .guide-card').length;
-      const nums = [...document.querySelectorAll('.pagination-number')].map((el) =>
-        el.textContent.trim(),
-      );
-      const footerH = document.querySelector('.footer')?.getBoundingClientRect().height ?? 0;
-      return { cards, nums, footerH };
+  // Pagination: compact ellipsis window + single-line layout
+  for (const vp of [
+    { name: 'desktop', width: 1280, height: 800 },
+    { name: 'mobile-390', width: 390, height: 844 },
+    { name: 'mobile-360', width: 360, height: 800 },
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      deviceScaleFactor: vp.name.startsWith('mobile') ? 2 : 1,
     });
-    const cardsOk = listing.cards === 4;
-    const pagesOk = listing.nums.length >= 2 && listing.nums[0] === '1';
-    console.log(
-      `${cardsOk ? 'PASS' : 'FAIL'} /guias/ shows ${listing.cards} cards (want 4); pages=${listing.nums.join(',')}`,
-    );
-    console.log(`${pagesOk ? 'PASS' : 'FAIL'} pagination controls present`);
-    console.log(`INFO footer height on /guias/: ${Math.round(listing.footerH)}px`);
-    if (!cardsOk || !pagesOk) failed = true;
+    const page = await context.newPage();
 
-    await page.goto(`${BASE}/guias/pagina/2/`, { waitUntil: 'networkidle' });
-    await dismissChrome(page);
-    const page2 = await page.evaluate(() => ({
-      cards: document.querySelectorAll('#guides-grid .guide-card').length,
-      active: document.querySelector('.pagination-number.active')?.textContent.trim(),
-      hasPrev: !!document.querySelector('.pagination-prev'),
-      hasNext: !!document.querySelector('.pagination-next'),
-    }));
-    const p2Ok = page2.cards === 4 && page2.active === '2' && page2.hasPrev && page2.hasNext;
-    console.log(
-      `${p2Ok ? 'PASS' : 'FAIL'} /guias/pagina/2/ cards=${page2.cards} active=${page2.active} prev=${page2.hasPrev} next=${page2.hasNext}`,
-    );
-    if (!p2Ok) failed = true;
+    for (const c of paginationCases) {
+      await page.goto(`${BASE}${c.path}`, { waitUntil: 'networkidle' });
+      await dismissChrome(page);
+      const result = await page.evaluate((expectedCurrent) => {
+        const controls = document.querySelector('.pagination-controls');
+        const numbers = document.querySelector('.pagination-numbers');
+        const items = [...(numbers?.children || [])].map((el) => el.textContent.trim());
+        const active = document.querySelector('.pagination-number.active')?.textContent.trim();
+        const prev = document.querySelector('.pagination-prev');
+        const next = document.querySelector('.pagination-next');
+        const cards = document.querySelectorAll('#guides-grid .guide-card').length;
+        const wrap =
+          controls &&
+          (controls.scrollHeight > controls.clientHeight + 1 ||
+            getComputedStyle(controls).flexWrap === 'wrap');
+        const overflowX = controls ? controls.scrollWidth > controls.clientWidth + 1 : true;
+        return {
+          items,
+          active,
+          cards,
+          wrap,
+          overflowX,
+          prevDisabled: prev?.classList.contains('is-disabled') || prev?.getAttribute('aria-disabled') === 'true',
+          nextDisabled: next?.classList.contains('is-disabled') || next?.getAttribute('aria-disabled') === 'true',
+          hasPrevLink: prev?.tagName === 'A',
+          hasNextLink: next?.tagName === 'A',
+          expectedCurrent,
+        };
+      }, c.current);
+
+      const itemsOk = result.items.join(',') === c.expect.join(',');
+      const activeOk = result.active === String(c.current);
+      const cardsOk = result.cards === c.cards;
+      const prevOk = c.prevDisabled ? result.prevDisabled && !result.hasPrevLink : result.hasPrevLink;
+      const nextOk = c.nextDisabled ? result.nextDisabled && !result.hasNextLink : result.hasNextLink;
+      const lineOk = !result.wrap && !result.overflowX;
+      const ok = itemsOk && activeOk && cardsOk && prevOk && nextOk && lineOk;
+      console.log(
+        `${ok ? 'PASS' : 'FAIL'} pagination ${vp.name} ${c.path}: items=[${result.items.join(' ')}] active=${result.active} cards=${result.cards} wrap=${result.wrap} overflowX=${result.overflowX} prevDisabled=${result.prevDisabled} nextDisabled=${result.nextDisabled}`,
+      );
+      if (!ok) failed = true;
+    }
+
     await context.close();
   }
 

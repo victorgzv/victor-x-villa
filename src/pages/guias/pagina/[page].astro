@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GuiasSearch from '../../../components/GuiasSearch.astro';
+import GuiasPagination from '../../../components/GuiasPagination.astro';
 import AdUnit from '../../../components/AdUnit.astro';
 import { ADSENSE_SLOT_ENV } from '../../../lib/adsense.ts';
 import { getCollection } from 'astro:content';
@@ -98,59 +99,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
         })}
       </div>
 
-      <nav class="pagination" id="pagination" aria-label="Paginación de publicaciones">
-        <div class="pagination-controls">
-          {currentPage > 1 && (
-            <a 
-              href={currentPage === 2 ? '/guias/' : `/guias/pagina/${currentPage - 1}/`}
-              class="pagination-btn pagination-prev"
-              rel="prev"
-              aria-label="Página anterior"
-            >
-              ← Anterior
-            </a>
-          )}
-          
-          <div class="pagination-numbers">
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-              if (pageNum === 1) {
-                return (
-                  <a
-                    href="/guias/"
-                    class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
-                    aria-label={`Página ${pageNum}`}
-                    aria-current={pageNum === currentPage ? 'page' : undefined}
-                  >
-                    {pageNum}
-                  </a>
-                );
-              } else {
-                return (
-                  <a
-                    href={`/guias/pagina/${pageNum}/`}
-                    class={pageNum === currentPage ? 'pagination-number active' : 'pagination-number'}
-                    aria-label={`Página ${pageNum}`}
-                    aria-current={pageNum === currentPage ? 'page' : undefined}
-                  >
-                    {pageNum}
-                  </a>
-                );
-              }
-            })}
-          </div>
-
-          {currentPage < totalPages && (
-            <a 
-              href={`/guias/pagina/${currentPage + 1}/`}
-              class="pagination-btn pagination-next"
-              rel="next"
-              aria-label="Página siguiente"
-            >
-              Siguiente →
-            </a>
-          )}
-        </div>
-      </nav>
+      <GuiasPagination currentPage={currentPage} totalPages={totalPages} />
     </div>
   </section>
 
@@ -194,101 +143,6 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
     
     .guide-card:focus-visible {
       outline: 2px solid var(--blue-ink);
-      outline-offset: 2px;
-    }
-
-    .pagination {
-      margin-top: 3rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--hairline);
-    }
-
-    @media (min-width: 768px) {
-      .pagination {
-        margin-top: 4rem;
-        padding-top: 3rem;
-      }
-    }
-
-    .pagination-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    @media (min-width: 768px) {
-      .pagination-controls {
-        gap: 0.75rem;
-      }
-    }
-
-    .pagination-btn {
-      padding: 0.625rem 1.25rem;
-      background: var(--white);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      transition: all 0.2s var(--transition-ease);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .pagination-btn:hover {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-    }
-
-    .pagination-btn:focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-    }
-
-    .pagination-numbers {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .pagination-number {
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0.625rem 0.75rem;
-      background: var(--white);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s var(--transition-ease);
-    }
-
-    .pagination-number:hover {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-    }
-
-    .pagination-number.active {
-      background: var(--blue);
-      color: var(--on-blue);
-      border-color: var(--blue);
-      pointer-events: none;
-    }
-
-    .pagination-number:focus-visible {
-      outline: 2px solid var(--blue);
       outline-offset: 2px;
     }
 
