@@ -20,18 +20,16 @@
 </section>
 
 <style>
+  /* Transparent so the global body::before dotted pattern shows through
+     (same as /guias/ and /sobre-mi/). */
   .home-landing {
-    padding: 3rem 0 2rem;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--blue) 6%, var(--bg)) 0%,
-      var(--bg) 70%
-    );
+    padding: 3rem 0 1.5rem;
+    background: transparent;
   }
 
   @media (min-width: 768px) {
     .home-landing {
-      padding: 5.5rem 0 4rem;
+      padding: 5rem 0 2.5rem;
     }
   }
 
