@@ -21,16 +21,20 @@
 
 <style>
   /* Transparent so the global body::before dotted pattern shows through
-     (same as /guias/ and /sobre-mi/). Keep vertical padding tight so the
-     page fits in common viewports without unnecessary scroll. */
+     (same as /guias/ and /sobre-mi/). Fill leftover viewport height and
+     optically center the hero between nav and footer — no empty void. */
   .home-landing {
-    padding: 1.75rem 0 0.75rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 0;
     background: transparent;
   }
 
   @media (min-width: 768px) {
     .home-landing {
-      padding: 3rem 0 1rem;
+      padding: 1.75rem 0;
     }
   }
 
@@ -39,6 +43,7 @@
     gap: 1.75rem;
     max-width: 52rem;
     min-width: 0;
+    width: 100%;
   }
 
   .home-landing__title {

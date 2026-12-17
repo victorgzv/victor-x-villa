@@ -40,11 +40,37 @@ async function measure(page, path) {
   await page.reload({ waitUntil: 'networkidle' });
   await dismissChrome(page);
 
-  return page.evaluate(() => ({
-    scrollHeight: document.documentElement.scrollHeight,
-    innerHeight: window.innerHeight,
-    bodyHeight: document.body.scrollHeight,
-  }));
+  return page.evaluate((p) => {
+    const nav = document.querySelector('.nav');
+    const footer = document.querySelector('.footer');
+    const section =
+      p === '/'
+        ? document.querySelector('.home-landing')
+        : p === '/sobre-mi/'
+          ? document.querySelector('.about-page')
+          : document.querySelector('main > *:first-child');
+    const content =
+      p === '/'
+        ? document.querySelector('.home-landing__inner')
+        : p === '/sobre-mi/'
+          ? document.querySelector('.about-content')
+          : section;
+
+    const navBottom = nav?.getBoundingClientRect().bottom ?? 0;
+    const footerTop = footer?.getBoundingClientRect().top ?? window.innerHeight;
+    const contentRect = content?.getBoundingClientRect();
+    const gapAbove = contentRect ? contentRect.top - navBottom : null;
+    const gapBelow = contentRect ? footerTop - contentRect.bottom : null;
+
+    return {
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+      bodyHeight: document.body.scrollHeight,
+      gapAbove,
+      gapBelow,
+      sectionJustify: section ? getComputedStyle(section).justifyContent : null,
+    };
+  }, path);
 }
 
 async function setTheme(page, theme) {
@@ -74,11 +100,22 @@ async function main() {
 
     for (const path of shortPages) {
       const m = await measure(page, path);
-      const ok = m.scrollHeight <= m.innerHeight;
+      const okScroll = m.scrollHeight <= m.innerHeight;
       console.log(
-        `${ok ? 'PASS' : 'FAIL'} no-scroll ${vp.name} ${path}: scrollHeight=${m.scrollHeight} innerHeight=${m.innerHeight}`,
+        `${okScroll ? 'PASS' : 'FAIL'} no-scroll ${vp.name} ${path}: scrollHeight=${m.scrollHeight} innerHeight=${m.innerHeight}`,
       );
-      if (!ok) failed = true;
+      if (!okScroll) failed = true;
+
+      const gapsOk =
+        m.gapAbove != null &&
+        m.gapBelow != null &&
+        m.gapAbove >= 16 &&
+        m.gapBelow >= 16 &&
+        Math.abs(m.gapAbove - m.gapBelow) <= 48;
+      console.log(
+        `${gapsOk ? 'PASS' : 'FAIL'} centered ${vp.name} ${path}: gapAbove=${Math.round(m.gapAbove)} gapBelow=${Math.round(m.gapBelow)} justify=${m.sectionJustify}`,
+      );
+      if (!gapsOk) failed = true;
     }
 
     for (const path of longPages) {
