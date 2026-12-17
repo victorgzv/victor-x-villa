@@ -7,7 +7,7 @@
     "dev:astro": "astro dev",
     "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
-    "build": "node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
+    "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts"

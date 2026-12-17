@@ -33,3 +33,6 @@ Thumbs.db
 # Temporary files (keep committed assets under docs/screenshots/)
 /screenshots/
 take-screenshots.mjs
+
+# Generated at build from PUBLIC_ADSENSE_CLIENT
+public/ads.txt

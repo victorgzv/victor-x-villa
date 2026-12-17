@@ -32,6 +32,9 @@ export interface ChatDictionary {
   openCta: string;
   maximizePanel: string;
   restorePanel: string;
+  validationEmpty: string;
+  validationTooLong: string;
+  validationSpam: string;
 }
 
 export interface Dictionary {

@@ -5,6 +5,8 @@ import { SITE, pageTitle } from '../../../config/site.ts';
 import FollowBox from '../../../components/FollowBox.astro';
 import MobileStepProgress from '../../../components/MobileStepProgress.astro';
 import GygBlock from '../../../components/GygBlock.astro';
+import AdUnit from '../../../components/AdUnit.astro';
+import { ADSENSE_SLOT_ENV } from '../../../lib/adsense.ts';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -154,14 +156,18 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
             
             <div class="author-info">
               <div class="author-photo">
-                <img 
-                  src="/images/victor-photo.jpg" 
-                  alt={SITE.author}
-                  width="48"
-                  height="48"
-                  loading="eager"
-                  decoding="async"
-                />
+                <picture>
+                  <source srcset="/images/victor-photo.avif" type="image/avif" />
+                  <source srcset="/images/victor-photo.webp" type="image/webp" />
+                  <img
+                    src="/images/victor-photo.jpg"
+                    alt={`Foto de ${SITE.authorFullName}`}
+                    width="48"
+                    height="48"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </picture>
               </div>
               <div class="author-details">
                 <strong>{SITE.author} · {SITE.name}</strong>
@@ -209,6 +215,13 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
           <div class="prose content" data-pagefind-body>
             <Content />
           </div>
+
+          {/* End of article — below content, above affiliate/follow blocks */}
+          <AdUnit
+            slotEnv={ADSENSE_SLOT_ENV.article}
+            format="display"
+            label="Publicidad en la guía"
+          />
 
           {guia.data.gyg && (
             <GygBlock
@@ -284,12 +297,12 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
 
   <style>
     .guide-article {
-      padding: 1.5rem 0 3rem;
+      padding: 1.5rem 0 2rem;
     }
     
     @media (min-width: 768px) {
       .guide-article {
-        padding: 2rem 0 4rem;
+        padding: 2rem 0 2.5rem;
       }
     }
     
