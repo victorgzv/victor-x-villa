@@ -46,7 +46,12 @@ const ogImage = new URL(image, siteUrl).toString();
     <link rel="dns-prefetch" href="https://www.tiktok.com" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />
     
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={SITE.brandBlue} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="canonical" href={canonicalURL} />
     
@@ -107,7 +112,7 @@ const ogImage = new URL(image, siteUrl).toString();
         '@type': 'Organization',
         name: SITE.name,
         url: siteUrl,
-        logo: new URL('/favicon.svg', siteUrl).toString(),
+        logo: new URL(SITE.logo, siteUrl).toString(),
         description: SITE.defaultDescription,
         founder: {
           '@type': 'Person',
@@ -135,7 +140,16 @@ const ogImage = new URL(image, siteUrl).toString();
     <nav class="nav" data-site-nav>
       <div class="container">
         <div class="nav-content">
-          <a href="/" class="logo">{SITE.nameHeader}</a>
+          <a href="/" class="logo">
+            <img
+              src={SITE.logoNav}
+              alt="Explora Bangkok"
+              width={SITE.logoNavWidth}
+              height={SITE.logoNavHeight}
+              decoding="async"
+              fetchpriority="high"
+            />
+          </a>
           <div class="nav-right">
             <div class="nav-links" id="site-nav-menu" data-nav-menu>
               <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
@@ -173,7 +187,18 @@ const ogImage = new URL(image, siteUrl).toString();
       <footer class="footer">
         <div class="container">
           <div class="footer-content">
-            <p class="muted">© {new Date().getFullYear()} {SITE.name}. Bangkok en español.</p>
+            <div class="footer-brand">
+              <a href="/" class="footer-logo">
+                <img
+                  src={SITE.logo}
+                  alt="Explora Bangkok"
+                  width={SITE.logoWidth}
+                  height={SITE.logoHeight}
+                  decoding="async"
+                />
+              </a>
+              <p class="muted">© {new Date().getFullYear()} {SITE.name}. Bangkok en español.</p>
+            </div>
             <div class="footer-links">
               <a href="https://www.instagram.com/victorxvilla/" target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
@@ -442,21 +467,31 @@ const ogImage = new URL(image, siteUrl).toString();
       }
       
       .logo {
-        font-size: clamp(0.95rem, 3.6vw, 1.25rem);
-        font-weight: 800;
-        color: var(--blue);
-        text-decoration: none;
-        letter-spacing: 0.06em;
-        white-space: nowrap;
+        display: flex;
+        align-items: center;
         flex-shrink: 1;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        transition: color 0.2s var(--transition-ease);
+        text-decoration: none;
+        line-height: 0;
       }
-      
-      .logo:hover {
-        color: var(--blue-dark);
+
+      .logo img {
+        display: block;
+        height: 28px;
+        width: auto;
+        max-width: min(220px, calc(100vw - 8.75rem));
+        object-fit: contain;
+        object-position: left center;
+        transition: opacity 0.2s var(--transition-ease);
+      }
+
+      .logo:hover img {
+        opacity: 0.82;
+      }
+
+      html[data-theme='dark'] .logo img,
+      html[data-theme='dark'] .footer-logo img {
+        filter: brightness(0) invert(1);
       }
 
       /* Mobile: links in overlay panel under the bar */
@@ -535,10 +570,12 @@ const ogImage = new URL(image, siteUrl).toString();
         }
 
         .logo {
-          font-size: 1.375rem;
           flex-shrink: 0;
-          overflow: visible;
-          text-overflow: unset;
+        }
+
+        .logo img {
+          height: 36px;
+          max-width: 320px;
         }
 
         .nav-link {
@@ -594,12 +631,47 @@ const ogImage = new URL(image, siteUrl).toString();
         align-items: center;
         text-align: center;
       }
+
+      .footer-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        line-height: 0;
+        text-decoration: none;
+      }
+
+      .footer-logo img {
+        display: block;
+        height: 40px;
+        width: auto;
+        max-width: 180px;
+        object-fit: contain;
+        transition: opacity 0.2s var(--transition-ease);
+      }
+
+      .footer-logo:hover img {
+        opacity: 0.82;
+      }
       
       @media (min-width: 768px) {
         .footer-content {
           flex-direction: row;
           justify-content: space-between;
           text-align: left;
+        }
+
+        .footer-brand {
+          align-items: flex-start;
+        }
+
+        .footer-logo img {
+          height: 44px;
         }
       }
       
