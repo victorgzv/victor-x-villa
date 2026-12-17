@@ -69,7 +69,7 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
         ))}
       </nav>
       
-      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
+      <span class="caps" style="color: var(--blue-ink);">PUBLICACIONES</span>
       <h1 class="display">{pais.data.title}</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
         {pais.data.intro}
@@ -102,7 +102,7 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
               href={`/guias/${pais.data.slug}/${guia.id}`} 
               class="card guide-card"
             >
-              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+              <span class="caps" style="color: var(--blue-ink); display: block; margin-bottom: 0.5rem;">
                 {categoria?.data.title}
               </span>
               <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
@@ -163,11 +163,11 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
     }
     
     .breadcrumb-link:hover {
-      color: var(--blue);
+      color: var(--blue-ink);
     }
     
     .breadcrumb-link:focus-visible {
-      outline: 2px solid var(--blue);
+      outline: 2px solid var(--blue-ink);
       outline-offset: 2px;
       border-radius: 2px;
     }
@@ -199,11 +199,11 @@ const canonicalURL = `${Astro.url.origin}/guias/${pais.data.slug}/`;
     }
     
     .guide-card:hover h3 {
-      color: var(--blue);
+      color: var(--blue-ink);
     }
     
     .guide-card:focus-visible {
-      outline: 2px solid var(--blue);
+      outline: 2px solid var(--blue-ink);
       outline-offset: 2px;
     }
 

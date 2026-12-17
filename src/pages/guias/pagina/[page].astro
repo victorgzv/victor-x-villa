@@ -56,7 +56,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
 
   <section class="guides-header">
     <div class="container">
-      <span class="caps" style="color: var(--blue);">PUBLICACIONES</span>
+      <span class="caps" style="color: var(--blue-ink);">PUBLICACIONES</span>
       <h1 class="display">Bangkok y Tailandia en español</h1>
       <p class="muted" style="font-size: 1.125rem; margin-top: 1rem;">
         Página {currentPage} de {totalPages}.
@@ -85,7 +85,7 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
               class="card guide-card"
               data-filter-text={`${guia.data.title} ${guia.data.excerpt} ${guia.id} ${categoria?.data.title ?? ''}`.toLowerCase()}
             >
-              <span class="caps" style="color: var(--blue); display: block; margin-bottom: 0.5rem;">
+              <span class="caps" style="color: var(--blue-ink); display: block; margin-bottom: 0.5rem;">
                 {categoria?.data.title}
               </span>
               <h3 style="margin: 0 0 0.75rem 0;">{guia.data.title}</h3>
@@ -189,11 +189,11 @@ const nextURL = currentPage < totalPages ? `${Astro.url.origin}/guias/pagina/${c
     }
     
     .guide-card:hover h3 {
-      color: var(--blue);
+      color: var(--blue-ink);
     }
     
     .guide-card:focus-visible {
-      outline: 2px solid var(--blue);
+      outline: 2px solid var(--blue-ink);
       outline-offset: 2px;
     }
 
