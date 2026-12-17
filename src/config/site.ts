@@ -18,7 +18,10 @@ export const SITE = {
   defaultOgImage: '/images/hero-explora-bangkok.jpg',
   author: 'Víctor',
   authorFullName: 'Víctor González',
+  /** Personal Instagram (contact / legal). */
   authorInstagram: 'https://www.instagram.com/victorxvilla/',
+  /** Brand Instagram for public CTAs (@explorabangkok). */
+  brandInstagram: 'https://www.instagram.com/explorabangkok/',
   authorTikTok: 'https://www.tiktok.com/@victorxvilla_',
   authorYouTube: 'https://www.youtube.com/@victorxvilla',
   /** No public email on the site yet — privacy/terms mark this as TODO for Victor. */

@@ -4,14 +4,15 @@ import { SITE, pageTitle } from '../config/site.ts';
 
 const siteUrl = Astro.site?.toString() || 'https://victorxvilla.netlify.app';
 const pageUrl = `${siteUrl}/sobre-mi/`;
+const pageDescription =
+  'Mantente al día con los mejores planes, recomendaciones y lo que no puedes perderte en tu viaje a Tailandia. Guías prácticas e itinerarios en español.';
 
 const aboutPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   mainEntityOfPage: pageUrl,
   name: pageTitle('Sobre mí'),
-  description:
-    'Víctor, más de dos años en Bangkok. Explora Bangkok: la ciudad en español, sin biografía personal.',
+  description: pageDescription,
   url: pageUrl,
   isPartOf: {
     '@type': 'WebSite',
@@ -21,39 +22,35 @@ const aboutPageSchema = {
 };
 ---
 
-<BaseLayout
-  title={pageTitle('Sobre mí')}
-  description="Soy Víctor. Llevo más de dos años en Bangkok y aquí cuento la ciudad en español con Explora Bangkok."
->
+<BaseLayout title={pageTitle('Sobre mí')} description={pageDescription}>
   <section class="about-page">
     <div class="container">
       <div class="about-content">
-        <span class="caps" style="color: var(--blue);">SOBRE MÍ</span>
-        <h1 class="display">Explora Bangkok</h1>
+        <span class="caps about-eyebrow">EXPLORA BANGKOK</span>
+        <h1 class="display">Descubre Bangkok con nosotros</h1>
 
         <div class="prose">
           <p class="intro">
-            Soy Víctor. Llevo más de dos años viviendo en Bangkok y aquí te la cuento en español: lo
-            que pasa, lo que vale la pena y cómo moverte por la ciudad.
+            Mantente al día con los mejores planes, recomendaciones y lo que no puedes perderte en
+            tu viaje a Tailandia.
           </p>
 
           <p>
-            <strong>{SITE.name}</strong> recopila publicaciones, itinerarios y recursos prácticos
-            para descubrir Bangkok y Tailandia. Sin agencia ni relatos personales: información útil,
-            actualizada desde quien vive aquí.
+            Guías prácticas, itinerarios y recursos actualizados en español para moverte por el país
+            como si ya lo conocieras.
           </p>
+        </div>
 
-          <div class="cta">
-            <a href="/guias/" class="btn btn-primary">Ver publicaciones →</a>
-            <a
-              href={SITE.authorInstagram}
-              class="btn"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Instagram
-            </a>
-          </div>
+        <div class="cta">
+          <a href="/guias/" class="btn btn-primary">Ver publicaciones →</a>
+          <a
+            href={SITE.brandInstagram}
+            class="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram
+          </a>
         </div>
       </div>
     </div>
@@ -78,6 +75,10 @@ const aboutPageSchema = {
       min-width: 0;
     }
 
+    .about-eyebrow {
+      color: var(--blue-ink);
+    }
+
     .about-content h1 {
       margin: 0.5rem 0 1.5rem;
     }
@@ -98,7 +99,11 @@ const aboutPageSchema = {
       margin-top: 2rem;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.75rem;
+      /* Avoid clipping 2px pill borders + hover translate on mobile Safari */
+      overflow: visible;
+      padding: 2px 0;
     }
   </style>
 </BaseLayout>
