@@ -4,6 +4,7 @@ import { SITE } from '../config/site.ts';
 import CookieConsent from '../components/CookieConsent.astro';
 import Analytics from '../components/Analytics.astro';
 import AdSenseLoader from '../components/AdSenseLoader.astro';
+import ThemeToggleIcon from '../components/ThemeToggleIcon.astro';
 
 interface Props {
   title: string;
@@ -165,9 +166,9 @@ const year = new Date().getFullYear();
               type="button"
               class="nav-theme-toggle"
               data-theme-toggle
-              aria-label="Oscuro"
+              aria-label="Activar modo oscuro"
             >
-              <span data-theme-icon aria-hidden="true">☾</span>
+              <ThemeToggleIcon />
             </button>
             <button
               type="button"
@@ -241,14 +242,11 @@ const year = new Date().getFullYear();
       function syncThemeToggle() {
         const theme = currentTheme();
         document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-          const icon = btn.querySelector('[data-theme-icon]');
-          if (theme === 'dark') {
-            btn.setAttribute('aria-label', 'Claro');
-            if (icon) icon.textContent = '☀';
-          } else {
-            btn.setAttribute('aria-label', 'Oscuro');
-            if (icon) icon.textContent = '☾';
-          }
+          // Icon pair shows current theme (K1 day/night); label describes the action.
+          btn.setAttribute(
+            'aria-label',
+            theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro',
+          );
         });
       }
 
@@ -435,10 +433,20 @@ const year = new Date().getFullYear();
         place-items: center;
       }
 
+      .nav-theme-toggle {
+        width: 42px;
+        height: 42px;
+        overflow: visible;
+      }
+
       .nav-theme-toggle:hover,
       .nav-menu-toggle:hover {
         border-color: color-mix(in srgb, var(--blue) 40%, var(--hairline));
         background: var(--blue-soft);
+      }
+
+      .nav-theme-toggle:active :global(.theme-icon) {
+        transform: scale(0.94);
       }
 
       .nav-menu-toggle__bars,
