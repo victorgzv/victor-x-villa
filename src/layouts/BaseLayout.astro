@@ -142,10 +142,10 @@ const ogImage = new URL(image, siteUrl).toString();
         <div class="nav-content">
           <a href="/" class="logo">
             <img
-              src={SITE.logo}
+              src={SITE.logoNav}
               alt="Explora Bangkok"
-              width={SITE.logoWidth}
-              height={SITE.logoHeight}
+              width={SITE.logoNavWidth}
+              height={SITE.logoNavHeight}
               decoding="async"
               fetchpriority="high"
             />
@@ -477,9 +477,9 @@ const ogImage = new URL(image, siteUrl).toString();
 
       .logo img {
         display: block;
-        height: 46px;
+        height: 28px;
         width: auto;
-        max-width: min(180px, calc(100vw - 8.5rem));
+        max-width: min(220px, calc(100vw - 8.75rem));
         object-fit: contain;
         object-position: left center;
         transition: opacity 0.2s var(--transition-ease);
@@ -574,8 +574,8 @@ const ogImage = new URL(image, siteUrl).toString();
         }
 
         .logo img {
-          height: 60px;
-          max-width: 260px;
+          height: 36px;
+          max-width: 320px;
         }
 
         .nav-link {
