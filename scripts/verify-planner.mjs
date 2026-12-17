@@ -75,26 +75,67 @@ for (const theme of ['light', 'dark']) {
     await page.screenshot({ path: `${OUT}/dual-bkk-preview-${theme}-${vp.name}.png` });
 
     if (theme === 'light' && vp.name === 'mobile') {
+      // Register via API so the session cookie is on the browser context
+      const email = `verify_${Date.now()}@example.com`;
+      const reg = await page.request.post(`${BASE}/api/auth/register`, {
+        data: { name: 'Verify', email, password: 'testpass12' },
+      });
+      if (!reg.ok()) throw new Error(`register failed ${reg.status()}`);
+
+      // Re-run Bangkok quiz quickly to paywall
+      await page.goto(`${BASE}/planificador/`, { waitUntil: 'networkidle' });
+      await dismiss(page);
+      await page.waitForSelector('.pl-mode', { timeout: 15000 });
+      const authed = await page.evaluate(async () => {
+        const r = await fetch('/api/auth/me');
+        const j = await r.json();
+        return Boolean(j.user);
+      });
+      results.push({ page: '/auth-check', authed });
+      if (!authed) throw new Error('session cookie missing after register');
+
+      await page.getByRole('button', { name: '3 días' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'En pareja' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Sukhumvit / Asok / Thonglor' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Templos y casco antiguo' }).click();
+      await page.getByRole('button', { name: 'Siguiente →' }).click();
+      await page.getByRole('button', { name: 'Ver mi preview →' }).click();
+      await page.waitForSelector('.pl-paywall', { timeout: 10000 });
+
       await page.getByRole('button', { name: /Modo vista previa/ }).click();
-      await page.waitForSelector('.pl-itin', { timeout: 30000 });
-      await page.waitForSelector('.pl-emergencies', { timeout: 5000 });
-      const unlocked = await page.evaluate(() => ({
-        days: document.querySelectorAll('.pl-tab').length,
-        emergencies: Boolean(document.querySelector('.pl-emergencies')),
-        affiliates: document.querySelectorAll('.pl-affiliates li').length,
-      }));
-      results.push({ page: '/planificador/unlocked', ...unlocked });
+      await page.waitForURL(/\/(cuenta\/emails|guia\/)/, { timeout: 45000 });
+      const afterUnlock = page.url();
+      results.push({ page: '/unlock-redirect', url: afterUnlock });
       await page.screenshot({ path: `${OUT}/dual-unlocked-mobile-light.png` });
 
-      // Thailand mode from new plan
-      await page.getByRole('button', { name: 'Nuevo plan' }).click();
+      if (afterUnlock.includes('/cuenta/emails')) {
+        await page.getByRole('link', { name: /Abrir enlace mágico/ }).click();
+        await page.waitForURL(/\/guia\//, { timeout: 20000 });
+      }
+      await page.waitForSelector('.gd-app', { timeout: 20000 });
+      await page.waitForSelector('.gd-map', { timeout: 15000 });
+      const guide = await page.evaluate(() => ({
+        map: Boolean(document.querySelector('.gd-map')),
+        phones: Boolean(document.querySelector('.gd-phones')),
+        advisory: Boolean(document.querySelector('#asesoria')),
+        affiliates: document.querySelectorAll('.gd-aff li').length,
+      }));
+      results.push({ page: '/guia', ...guide });
+      await page.screenshot({ path: `${OUT}/guide-mobile-light.png` });
+
+      // Thailand preview (no unlock) from planner
+      await page.goto(`${BASE}/planificador/`, { waitUntil: 'networkidle' });
+      await dismiss(page);
       await page.getByRole('tab', { name: /Ruta por Tailandia/ }).click();
       await page.getByRole('button', { name: '8–10 días' }).click();
       for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Siguiente →' }).click();
       await page.getByRole('button', { name: 'Bangkok a fondo' }).click();
       await page.getByRole('button', { name: 'Playas e islas' }).click();
       await page.getByRole('button', { name: 'Siguiente →' }).click();
-      // return step: Bangkok default
       await page.getByRole('button', { name: 'Siguiente →' }).click();
       await page.getByRole('button', { name: 'Ver mi preview →' }).click();
       await page.waitForSelector('.pl-route-board__strip', { timeout: 10000 });

@@ -8,20 +8,22 @@ import {
 } from '../../../lib/planner/constants.ts';
 import { plannerEnv } from '../../../lib/planner/env.ts';
 import { parseTripAnswers } from '../../../lib/planner/validate.ts';
+import { json, requireUser } from '../../../lib/auth/http.ts';
 
 export const prerender = false;
 
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
-  });
-}
+export const POST: APIRoute = async ({ request, cookies }) => {
+  const session = await requireUser(cookies);
+  if (!session) {
+    return json(
+      {
+        error: 'Inicia sesión o crea una cuenta antes de pagar.',
+        code: 'AUTH_REQUIRED',
+      },
+      401,
+    );
+  }
 
-export const POST: APIRoute = async ({ request }) => {
   const secret = plannerEnv.stripeSecretKey();
   if (!secret) {
     return json(
@@ -54,8 +56,9 @@ export const POST: APIRoute = async ({ request }) => {
   const stripe = new Stripe(secret);
 
   try {
-    const session = await stripe.checkout.sessions.create({
+    const checkout = await stripe.checkout.sessions.create({
       mode: 'payment',
+      customer_email: session.user.email,
       success_url: `${site}${successPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}${successPath}?cancelled=1`,
       line_items: [
@@ -76,6 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
       ],
       metadata: {
         product: 'explora-bangkok-planner',
+        userId: session.user.id,
         mode: answers.mode,
         duration: answers.duration,
         days: String(days),
@@ -91,11 +95,11 @@ export const POST: APIRoute = async ({ request }) => {
       },
     });
 
-    if (!session.url) {
+    if (!checkout.url) {
       return json({ error: 'Stripe no devolvió URL de pago.' }, 502);
     }
 
-    return json({ url: session.url, sessionId: session.id });
+    return json({ url: checkout.url, sessionId: checkout.id });
   } catch (err) {
     console.error('[planner/checkout]', err);
     return json({ error: 'No se pudo crear la sesión de pago.' }, 502);

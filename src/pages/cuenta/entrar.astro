@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AuthApp from '../../components/auth/AuthApp.tsx';
+---
+
+<BaseLayout
+  title="Entrar · Explora Bangkok"
+  description="Inicia sesión para abrir tus guías privadas."
+>
+  <AuthApp client:load mode="login" />
+</BaseLayout>

@@ -123,6 +123,10 @@ export interface PlannerStatus {
   openaiConfigured: boolean;
   previewMode: boolean;
   model: string;
+  authenticated?: boolean;
+  user?: { id: string; email: string; name: string } | null;
+  googleConfigured?: boolean;
+  emailConfigured?: boolean;
 }
 
 export interface UsefulPhone {

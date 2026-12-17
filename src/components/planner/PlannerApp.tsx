@@ -273,7 +273,18 @@ export default function PlannerApp() {
     if (step > 0) setStep((s) => s - 1);
   }
 
+  function ensureAuthOrRedirect(): boolean {
+    if (status?.authenticated && status.user) return true;
+    const next = encodeURIComponent(
+      `${window.location.pathname}${window.location.search || ''}` ||
+        '/planificador/',
+    );
+    window.location.href = `/cuenta/entrar/?next=${next}`;
+    return false;
+  }
+
   async function startCheckout() {
+    if (!ensureAuthOrRedirect()) return;
     setBusy(true);
     setError(null);
     try {
@@ -284,6 +295,10 @@ export default function PlannerApp() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.code === 'AUTH_REQUIRED') {
+          ensureAuthOrRedirect();
+          return;
+        }
         if (data.code === 'STRIPE_NOT_CONFIGURED') {
           setStatus((s) =>
             s
@@ -326,11 +341,28 @@ export default function PlannerApp() {
         body: JSON.stringify({ sessionId, answers: trip, preview }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo desbloquear.');
+      if (!res.ok) {
+        if (data.code === 'AUTH_REQUIRED') {
+          ensureAuthOrRedirect();
+          return;
+        }
+        throw new Error(data.error || 'No se pudo desbloquear.');
+      }
       const full = data.itinerary as FullItinerary;
       const sid = data.sessionId || sessionId;
       saveItinerary(sid, full);
       setItinerary(full);
+
+      // Prefer email preview (shows clickable one-time magic link) in preview mode.
+      if (data.emailPreviewId && (data.emailPreviewMode || preview)) {
+        window.location.href = `/cuenta/emails/?id=${encodeURIComponent(data.emailPreviewId)}`;
+        return;
+      }
+      if (data.guideUrl) {
+        window.location.href = data.guideUrl;
+        return;
+      }
+
       setPhase('itinerary');
       setActiveDay(0);
       const url = new URL(window.location.href);
@@ -709,6 +741,24 @@ export default function PlannerApp() {
               suscripción.
             </p>
             {error ? <p className="pl-error">{error}</p> : null}
+            {!status?.authenticated ? (
+              <p className="pl-muted">
+                Crea cuenta o inicia sesión (email o Google) antes de pagar.{' '}
+                <a href={`/cuenta/entrar/?next=${encodeURIComponent('/planificador/')}`}>
+                  Entrar
+                </a>
+                {' · '}
+                <a href={`/cuenta/registro/?next=${encodeURIComponent('/planificador/')}`}>
+                  Registrarme
+                </a>
+              </p>
+            ) : (
+              <p className="pl-muted">
+                Conectado como <strong>{status.user?.email}</strong>. La guía quedará
+                en{' '}
+                <a href="/cuenta/">Mis guías</a>.
+              </p>
+            )}
             <div className="pl-paywall__actions">
               {status?.stripeConfigured ? (
                 <button
