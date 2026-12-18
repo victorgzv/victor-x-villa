@@ -2,11 +2,16 @@
 export const SITE = {
   name: 'Explora Bangkok',
   nameHeader: 'EXPLORA BANGKOK',
-  /** Optimized stacked wordmark (footer / schema); PNG kept as fallback in <picture>. */
+  /** Optimized stacked (vertical) wordmark (footer / schema); PNG kept as fallback in <picture>. */
   logo: '/images/logo-explora-bangkok.webp',
   logoPng: '/images/logo-explora-bangkok-sm.png',
   logoWidth: 520,
   logoHeight: 304,
+  /**
+   * White stacked wordmark (transparent). Used as the favicon source
+   * (composited onto brand-blue badges via scripts/generate-favicons.py).
+   */
+  logoVerticalWhite: '/images/logo-explora-bangkok-vertical-white.png',
   /** Horizontal wordmark for the site header (Victor's new asset). */
   logoNav: '/images/logo-explora-bangkok-horizontal.png',
   logoNavWidth: 1927,
