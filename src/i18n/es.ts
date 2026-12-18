@@ -27,7 +27,7 @@ export const es: Dictionary = {
     missingKey:
       'El planificador no está configurado todavía (falta la clave de la API). Mientras tanto, echa un vistazo a las guías del sitio.',
     genericError: 'Ha habido un problema al generar la respuesta. Inténtalo de nuevo en un momento.',
-    assistantName: 'Víctor',
+    assistantName: 'Explora Bangkok',
     you: 'Tú',
     charactersLeft: 'mensajes restantes en esta conversación',
     offersTitle: 'Reservas y afiliados',
@@ -37,7 +37,7 @@ export const es: Dictionary = {
     offerCode: 'Código',
     offerDiscount: 'Descuento',
     offerDisclosure:
-      'Algunos enlaces son de afiliado: si reservas a través de ellos, Víctor recibe una comisión sin coste extra para ti.',
+      'Algunos enlaces son de afiliado: si reservas a través de ellos, Explora Bangkok recibe una comisión sin coste extra para ti.',
     openPanel: 'Planificador IA',
     closePanel: 'Cerrar planificador',
     openCta: 'Abrir planificador →',

@@ -15,18 +15,18 @@ export async function GET() {
   let content = `# ${SITE.name}
 
 > ${SITE.defaultDescription}
-> Autor editorial: ${SITE.author}
-> Instagram: @victorxvilla
+> Marca editorial: ${SITE.name}
+> Instagram: ${SITE.brandInstagramHandle}
 
 ## Sobre este sitio
 
 ${SITE.name} es un sitio en español (España) sobre Bangkok y Tailandia: actualidad, itinerarios,
 mapas y publicaciones prácticas. Las URLs de archivo están bajo /guias/ por compatibilidad.
 
-## Sobre el autor
+## Sobre la marca
 
-${SITE.author} lleva más de dos años viviendo en Bangkok y edita ${SITE.name}. Enfoque útil y
-profesional, sin biografía personal en el sitio.
+${SITE.name} publica guías prácticas e itinerarios actualizados en español para viajar por Bangkok
+y Tailandia. Enfoque útil y profesional.
 
 Más información: ${siteUrl}/sobre-mi/
 

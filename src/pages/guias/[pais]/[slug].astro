@@ -153,15 +153,27 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
             </span>
             <h1>{guia.data.title}</h1>
             <p class="guide-excerpt muted">{guia.data.excerpt}</p>
+            {guia.data.cover && (
+              <figure class="guide-cover">
+                <img
+                  src={guia.data.cover}
+                  alt={`Portada: ${guia.data.title}`}
+                  width="1600"
+                  height="900"
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              </figure>
+            )}
             
             <div class="author-info">
               <div class="author-photo">
                 <picture>
-                  <source srcset="/images/victor-photo.avif" type="image/avif" />
-                  <source srcset="/images/victor-photo.webp" type="image/webp" />
+                  <source srcset="/images/logo-explora-bangkok.webp" type="image/webp" />
                   <img
-                    src="/images/victor-photo.jpg"
-                    alt={`Foto de ${SITE.authorFullName}`}
+                    src={SITE.logoPng}
+                    alt={`Logotipo de ${SITE.name}`}
                     width="48"
                     height="48"
                     loading="eager"
@@ -170,14 +182,14 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
                 </picture>
               </div>
               <div class="author-details">
-                <strong>{SITE.author} · {SITE.name}</strong>
+                <strong>{SITE.name}</strong>
                 <a 
-                  href="https://www.instagram.com/victorxvilla/" 
+                  href={SITE.brandInstagram} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   class="author-link"
                 >
-                  Sígueme @victorxvilla
+                  Síguenos {SITE.brandInstagramHandle}
                 </a>
               </div>
             </div>
@@ -387,6 +399,21 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
         margin-bottom: 1.5rem;
       }
     }
+
+    .guide-cover {
+      margin: 0 0 1.25rem;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg);
+      aspect-ratio: 16 / 9;
+    }
+
+    .guide-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     
     .author-info {
       display: flex;
@@ -404,12 +431,15 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
       border-radius: 50%;
       overflow: hidden;
       background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     
     .author-photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      width: 78%;
+      height: 78%;
+      object-fit: contain;
       display: block;
     }
     

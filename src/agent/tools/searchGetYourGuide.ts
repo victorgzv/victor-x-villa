@@ -32,7 +32,7 @@ export const searchGetYourGuide = tool({
       results,
       query,
       disclosure:
-        'Enlaces de afiliado GetYourGuide (partner DFRNJSB). Si reserva por ellos, Víctor recibe comisión sin coste extra. Código VICTORXVILLA5 = 5 % cuando aplique.',
+        'Enlaces de afiliado GetYourGuide (partner DFRNJSB). Si reserva por ellos, Explora Bangkok recibe comisión sin coste extra. Código VICTORXVILLA5 = 5 % cuando aplique.',
     };
   },
 });

@@ -31,7 +31,7 @@ export const en: Dictionary = {
     missingKey:
       'The planner is not configured yet (API key missing). Meanwhile, browse the guides on the site.',
     genericError: 'Something went wrong generating the reply. Try again in a moment.',
-    assistantName: 'Victor',
+    assistantName: 'Explora Bangkok',
     you: 'You',
     charactersLeft: 'messages left in this conversation',
     offersTitle: 'Bookings & affiliates',
@@ -41,7 +41,7 @@ export const en: Dictionary = {
     offerCode: 'Code',
     offerDiscount: 'Discount',
     offerDisclosure:
-      'Some links are affiliate: if you book through them, Victor earns a commission at no extra cost to you.',
+      'Some links are affiliate: if you book through them, Explora Bangkok earns a commission at no extra cost to you.',
     openPanel: 'AI planner',
     closePanel: 'Close planner',
     openCta: 'Open planner →',

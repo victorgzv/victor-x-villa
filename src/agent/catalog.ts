@@ -8,7 +8,7 @@ export interface AffiliateOffer {
   url: string;
   discount?: string;
   code?: string;
-  /** If false, never imply Victor personally uses the product. */
+  /** If false, never imply anyone on the team personally uses the product. */
   personalUseClaim: boolean;
   whenToSuggest: string;
 }
@@ -40,7 +40,8 @@ export const AFFILIATE_CATALOG: AffiliateOffer[] = [
     url: 'https://www.iatiseguros.com/?r=25956201275549&utm_source=colaboradores&utm_medium=referral',
     discount: '5 % de descuento',
     personalUseClaim: false,
-    whenToSuggest: 'Cuando preguntan por seguro de viaje. No digas que Víctor lo usa personalmente.',
+    whenToSuggest:
+      'Cuando preguntan por seguro de viaje. No digas que Explora Bangkok o alguien del equipo lo usa personalmente.',
   },
   {
     id: 'tu-guia-en-tailandia',
@@ -200,7 +201,7 @@ export function formatCatalogForPrompt(): string {
       `  Cuándo sugerirlo: ${a.whenToSuggest}`,
       a.personalUseClaim
         ? '  Nota: puedes mencionar el descuento; no inventes anécdotas personales.'
-        : '  Nota: NO digas que Víctor lo usa personalmente.',
+        : '  Nota: NO digas que Explora Bangkok o alguien del equipo lo usa personalmente.',
     ];
     return bits.filter(Boolean).join('\n');
   }).join('\n');

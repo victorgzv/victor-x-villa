@@ -65,7 +65,7 @@ export const suggestAffiliate = tool({
     return {
       results: offers,
       disclosure:
-        'Algunos enlaces son de afiliado: si reservas a través de ellos, Víctor recibe una pequeña comisión sin coste extra para ti. Menciona códigos de descuento cuando existan. No inventes URLs vacías.',
+        'Algunos enlaces son de afiliado: si reservas a través de ellos, Explora Bangkok recibe una pequeña comisión sin coste extra para ti. Menciona códigos de descuento cuando existan. No inventes URLs vacías.',
       reminder:
         'No abras la respuesta con la oferta comercial. En el texto, resume y deja que las tarjetas del chat muestren los enlaces.',
     };

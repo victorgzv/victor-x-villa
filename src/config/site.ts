@@ -12,7 +12,7 @@ export const SITE = {
    * (composited onto brand-blue badges via scripts/generate-favicons.py).
    */
   logoVerticalWhite: '/images/logo-explora-bangkok-vertical-white.png',
-  /** Horizontal wordmark for the site header (Victor's new asset). */
+  /** Horizontal wordmark for the site header. */
   logoNav: '/images/logo-explora-bangkok-horizontal.png',
   logoNavWidth: 1927,
   logoNavHeight: 304,
@@ -21,15 +21,16 @@ export const SITE = {
     'Planifica tu viaje a Bangkok y Tailandia con el asistente IA de Explora Bangkok: itinerarios día a día, dudas prácticas y guías en español.',
   /** JPG kept for OG/Twitter compatibility; WebP/AVIF variants exist for on-page use. */
   defaultOgImage: '/images/hero-explora-bangkok.jpg',
-  author: 'Víctor',
+  /** Public editorial byline / chat voice. */
+  author: 'Explora Bangkok',
+  /** Legal data-controller name (privacy / terms). Not used in public CTAs. */
   authorFullName: 'Víctor González',
-  /** Personal Instagram (contact / legal). */
+  /** Personal Instagram kept only for legal contact where required. */
   authorInstagram: 'https://www.instagram.com/victorxvilla/',
   /** Brand Instagram for public CTAs (@explorabangkok). */
   brandInstagram: 'https://www.instagram.com/explorabangkok/',
-  authorTikTok: 'https://www.tiktok.com/@victorxvilla_',
-  authorYouTube: 'https://www.youtube.com/@victorxvilla',
-  /** No public email on the site yet — privacy/terms mark this as TODO for Victor. */
+  brandInstagramHandle: '@explorabangkok',
+  /** No public email on the site yet — privacy/terms mark this as TODO. */
   authorEmail: null as string | null,
   locale: 'es_ES',
 } as const;
