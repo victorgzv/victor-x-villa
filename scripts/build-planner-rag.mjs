@@ -239,18 +239,45 @@ async function main() {
     if (isExcludedReelRecord(reel)) continue;
     const caption = String(reel.caption || '');
     const transcript = String(reel.transcript || '');
+    // Prefer curated thematic metadata from PR #17 (title/topics/places/keywords/summary).
+    const curatedTitle = String(reel.title || '').trim();
+    const curatedSummary = String(reel.summary || '').trim();
+    const curatedTopics = Array.isArray(reel.topics) ? reel.topics.map(String) : [];
+    const curatedPlaces = Array.isArray(reel.places) ? reel.places.map(String) : [];
+    const curatedKeywords = Array.isArray(reel.keywords) ? reel.keywords.map(String) : [];
     const title =
+      curatedTitle ||
       caption
         .split('\n')
         .map((l) => l.trim())
         .find((l) => l && !l.startsWith('#') && !l.startsWith('http') && !l.startsWith('Sígueme'))
-        ?.slice(0, 110) || `Reel ${reel.id}`;
-    const haystack = `${caption}\n${transcript}`;
-    const zones = detectTags(haystack, ZONE_HINTS);
+        ?.slice(0, 110) ||
+      `Reel ${reel.id}`;
+    const curatedBlob = [
+      curatedTitle,
+      curatedSummary,
+      curatedTopics.join(' '),
+      curatedPlaces.join(' '),
+      curatedKeywords.join(' '),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const haystack = `${curatedBlob}\n${caption}\n${transcript}`;
+    const zonesFromText = detectTags(haystack, ZONE_HINTS);
+    const zonesFromPlaces = detectTags(curatedPlaces.join(' '), ZONE_HINTS);
+    const zones = [...new Set([...zonesFromText, ...zonesFromPlaces])];
     const interestTags = detectTags(haystack, INTEREST_HINTS);
     const hashtags = [...haystack.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => normalize(m[1]));
-    const tags = [...new Set([...interestTags, ...zones, ...hashtags])];
-    const excerpt = `${caption} ${transcript}`.replace(/\s+/g, ' ').trim().slice(0, EXCERPT_MAX);
+    const curatedTagNorm = [...curatedTopics, ...curatedKeywords, ...curatedPlaces]
+      .map((t) => normalize(t))
+      .filter(Boolean);
+    const tags = [
+      ...new Set([...interestTags, ...zones, ...hashtags, ...curatedTagNorm]),
+    ];
+    const excerpt = (curatedSummary || `${caption} ${transcript}`)
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, EXCERPT_MAX);
     const publishedAt = reel.timestamp
       ? new Date(String(reel.timestamp).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')).toISOString()
       : null;
@@ -262,11 +289,17 @@ async function main() {
       url: String(reel.permalink || ''),
       tags,
       zones,
+      places: curatedPlaces,
+      topics: curatedTopics,
+      keywords: curatedKeywords,
       excerpt,
-      text: normalize(`${title} ${caption} ${transcript}`),
+      text: normalize(
+        `${title} ${curatedSummary} ${curatedTopics.join(' ')} ${curatedPlaces.join(' ')} ${curatedKeywords.join(' ')} ${caption} ${transcript}`,
+      ),
       publishedAt,
       sourcePath: `src/content/reels/${file}`,
       thumbnailPath: reel.thumbnailPath || null,
+      curated: Boolean(curatedTitle || curatedTopics.length || curatedPlaces.length),
     });
   }
 
@@ -291,7 +324,7 @@ async function main() {
   }
 
   const payload = {
-    version: 1,
+    version: 2,
     generatedAt: new Date().toISOString(),
     embeddings: enableEmbeddings,
     embeddingModel: enableEmbeddings ? 'text-embedding-3-small' : null,
@@ -299,6 +332,7 @@ async function main() {
       total: chunks.length,
       guides: chunks.filter((c) => c.type === 'guide').length,
       reels: chunks.filter((c) => c.type === 'reel').length,
+      curatedReels: chunks.filter((c) => c.type === 'reel' && c.curated).length,
     },
     chunks,
   };

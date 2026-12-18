@@ -91,7 +91,7 @@ export async function generateWithAi(
       model: openai(plannerEnv.plannerAiModel()),
       schema: itinerarySchema,
       temperature: 0.4,
-      prompt: `Eres el planificador de Explora Bangkok (Víctor, español en Bangkok). Genera un itinerario JSON en español de España para ${days} días.
+      prompt: `Eres el planificador de Explora Bangkok. Genera un itinerario JSON en español de España para ${days} días.
 
 Reglas:
 - Tono directo. Nunca uses «hablamos de» ni «se trata de».

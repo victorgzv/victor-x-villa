@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { checkAbuseLimit, clientIp } from '../../../lib/auth/abuse.ts';
 import { welcomeEmailHtml } from '../../../lib/email/templates.ts';
 import { sendTransactionalEmail } from '../../../lib/email/send.ts';
 import { json } from '../../../lib/auth/http.ts';
@@ -8,6 +9,17 @@ import { createPasswordUser } from '../../../lib/auth/users.ts';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, cookies }) => {
+  const abuse = await checkAbuseLimit({
+    bucket: 'register',
+    id: clientIp(request),
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+    message: 'Demasiados registros desde esta red. Espera un rato e inténtalo de nuevo.',
+  });
+  if (!abuse.allowed) {
+    return json({ error: abuse.message, code: 'RATE_LIMIT' }, 429);
+  }
+
   let body: { email?: string; password?: string; name?: string };
   try {
     body = await request.json();

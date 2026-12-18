@@ -388,9 +388,11 @@ export default function AuthApp({ mode }: { mode: Mode }) {
                       <a href={`/guia/${g.id}/`}>
                         <strong>{g.title}</strong>
                         <span>
+                          {g.mode === 'thailand' ? 'Ruta por Tailandia' : 'Solo Bangkok'}
+                          {' · '}
                           {g.days} días ·{' '}
                           {new Date(g.createdAt).toLocaleDateString('es-ES')}
-                          {g.previewMode ? ' · preview' : ''}
+                          {g.previewMode ? ' · vista previa' : ''}
                         </span>
                       </a>
                     </li>

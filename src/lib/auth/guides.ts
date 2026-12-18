@@ -9,6 +9,23 @@ function titleFor(answers: TripAnswers, days: number): string {
   return `Ruta Tailandia · ${days} días`;
 }
 
+function sessionIndexKey(sessionId: string): string {
+  return `session:${sessionId}`;
+}
+
+/** Idempotent lookup: one paid/preview Stripe (or preview_*) session → one guide. */
+export async function getGuideBySessionId(
+  sessionId: string,
+): Promise<GuideRecord | null> {
+  if (!sessionId) return null;
+  const idx = await kvGetJson<{ guideId: string; userId: string }>(
+    STORE_GUIDES,
+    sessionIndexKey(sessionId),
+  );
+  if (!idx?.guideId) return null;
+  return getGuide(idx.guideId);
+}
+
 export async function createGuide(input: {
   userId: string;
   sessionId: string;
@@ -16,6 +33,12 @@ export async function createGuide(input: {
   itinerary: FullItinerary;
   previewMode: boolean;
 }): Promise<GuideRecord> {
+  // Idempotency: re-POSTing unlock / webhook for the same session returns the same guide.
+  const existing = await getGuideBySessionId(input.sessionId);
+  if (existing && existing.userId === input.userId) {
+    return existing;
+  }
+
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   const record: GuideRecord = {
@@ -33,6 +56,11 @@ export async function createGuide(input: {
   await kvSetJson(STORE_GUIDES, id, record);
   await kvSetJson(STORE_GUIDES, `user:${input.userId}:${id}`, {
     guideId: id,
+    createdAt: now,
+  });
+  await kvSetJson(STORE_GUIDES, sessionIndexKey(input.sessionId), {
+    guideId: id,
+    userId: input.userId,
     createdAt: now,
   });
   return record;

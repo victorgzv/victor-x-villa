@@ -107,3 +107,16 @@ export const LOCAL_PRACTICAL_TIPS = [
   'El calor aprieta: hidrátate, usa protector solar y planifica siestas o cafés con aire acondicionado.',
   'Guarda captura de tu seguro, pasaporte y embajada offline por si pierdes el móvil.',
 ] as const;
+
+export const AIRPORT_CHEAT_SHEET = [
+  {
+    code: 'BKK',
+    name: 'Suvarnabhumi',
+    body: 'Principal internacional. Airport Rail Link hasta Phaya Thai (conexión BTS). Taxi/Grab ~45–90 min al centro según tráfico.',
+  },
+  {
+    code: 'DMK',
+    name: 'Don Mueang',
+    body: 'Low-cost y algunos vuelos domésticos. A1/A2 bus o Grab al centro. No lo confundas con BKK al comprar el billete.',
+  },
+] as const;

@@ -25,6 +25,11 @@ export interface PlannerRagChunk {
   sourcePath?: string;
   thumbnailPath?: string | null;
   embedding?: number[];
+  /** Curated Reel metadata (PR #17). */
+  places?: string[];
+  topics?: string[];
+  keywords?: string[];
+  curated?: boolean;
 }
 
 export interface PlannerRagIndex {
@@ -32,7 +37,12 @@ export interface PlannerRagIndex {
   generatedAt: string;
   embeddings: boolean;
   embeddingModel: string | null;
-  counts: { total: number; guides: number; reels: number };
+  counts: {
+    total: number;
+    guides: number;
+    reels: number;
+    curatedReels?: number;
+  };
   chunks: PlannerRagChunk[];
 }
 
@@ -263,13 +273,30 @@ export function retrieveForAnswersSync(
 
   const scored: RetrievedChunk[] = [];
   for (const chunk of index.chunks) {
-    const doc = `${chunk.title} ${chunk.excerpt} ${chunk.tags.join(' ')} ${chunk.zones.join(' ')} ${chunk.text}`;
+    const curatedExtra = [
+      ...(chunk.topics || []),
+      ...(chunk.places || []),
+      ...(chunk.keywords || []),
+    ].join(' ');
+    const doc = `${chunk.title} ${chunk.excerpt} ${chunk.tags.join(' ')} ${chunk.zones.join(' ')} ${curatedExtra} ${chunk.text}`;
     let score = bm25Score(queryTerms, doc);
     const reasons: string[] = [];
     if (score > 0) reasons.push('lexical');
 
+    // Strong boost for curated Reel topic/place/keyword metadata.
+    if (chunk.curated || chunk.topics?.length || chunk.places?.length) {
+      score += 0.55;
+      reasons.push('curated');
+    }
+
     let tagHits = 0;
-    for (const tag of chunk.tags) {
+    const tagPool = [
+      ...chunk.tags,
+      ...(chunk.topics || []),
+      ...(chunk.keywords || []),
+      ...(chunk.places || []),
+    ];
+    for (const tag of tagPool) {
       const n = normalizeRagText(tag);
       if (interestSet.has(n) || [...interestSet].some((i) => n.includes(i) || i.includes(n))) {
         tagHits += 1;
@@ -282,12 +309,13 @@ export function retrieveForAnswersSync(
       }
     }
     if (tagHits > 0) {
-      score += tagHits * 1.35;
+      score += tagHits * 1.45;
       reasons.push('tags');
     }
 
     let zoneHits = 0;
-    for (const z of chunk.zones) {
+    const placeZones = [...chunk.zones, ...(chunk.places || [])];
+    for (const z of placeZones) {
       const nz = normalizeRagText(z);
       if ([...stayTags].some((s) => nz.includes(s) || s.includes(nz))) zoneHits += 1;
       if (
@@ -298,7 +326,7 @@ export function retrieveForAnswersSync(
       }
     }
     if (zoneHits > 0) {
-      score += zoneHits * 1.1;
+      score += zoneHits * 1.2;
       reasons.push('zones');
     }
 
@@ -376,7 +404,15 @@ export function formatChunksForPrompt(chunks: RetrievedChunk[]): string {
   return chunks
     .map((c, i) => {
       const kind = c.type === 'guide' ? 'Guía' : 'Reel';
-      return `[${i + 1}] ${kind}: ${c.title}\nURL: ${c.url}\nZonas/tags: ${[...c.zones, ...c.tags].slice(0, 12).join(', ')}\nNota: ${c.excerpt.slice(0, 280)}`;
+      const meta = [
+        ...c.zones,
+        ...(c.places || []),
+        ...(c.topics || []),
+        ...c.tags,
+      ]
+        .slice(0, 14)
+        .join(', ');
+      return `[${i + 1}] ${kind}: ${c.title}\nURL: ${c.url}\nZonas/tags: ${meta}\nNota: ${c.excerpt.slice(0, 280)}`;
     })
     .join('\n\n');
 }

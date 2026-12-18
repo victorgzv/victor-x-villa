@@ -1,14 +1,10 @@
 import type { APIRoute } from 'astro';
-import { createGuide } from '../../../lib/auth/guides.ts';
+import { checkAbuseLimit, clientIp } from '../../../lib/auth/abuse.ts';
 import { requireUser, json } from '../../../lib/auth/http.ts';
-import { createOneTimeGuideToken } from '../../../lib/auth/tokens.ts';
-import { generateWithAi } from '../../../lib/planner/aiGenerate.ts';
 import { plannerEnv } from '../../../lib/planner/env.ts';
-import { buildFullItinerary } from '../../../lib/planner/generate.ts';
+import { fulfillPaidGuide } from '../../../lib/planner/fulfill.ts';
 import { parseTripAnswers } from '../../../lib/planner/validate.ts';
 import type { TripAnswers } from '../../../lib/planner/types.ts';
-import { guideReadyEmailHtml, siteOrigin } from '../../../lib/email/templates.ts';
-import { sendTransactionalEmail } from '../../../lib/email/send.ts';
 import Stripe from 'stripe';
 
 export const prerender = false;
@@ -37,6 +33,17 @@ function answersFromMetadata(meta: Stripe.Metadata | null): TripAnswers | null {
 }
 
 export const POST: APIRoute = async ({ request, cookies }) => {
+  const abuse = await checkAbuseLimit({
+    bucket: 'unlock',
+    id: clientIp(request),
+    limit: 20,
+    windowMs: 60 * 60 * 1000,
+    message: 'Demasiados intentos de desbloqueo. Espera un rato e inténtalo de nuevo.',
+  });
+  if (!abuse.allowed) {
+    return json({ error: abuse.message, code: 'RATE_LIMIT' }, 429);
+  }
+
   const session = await requireUser(cookies);
   if (!session) {
     return json(
@@ -57,7 +64,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const secret = plannerEnv.stripeSecretKey();
   const previewRequested = Boolean(body.preview);
-  const openaiConfigured = Boolean(plannerEnv.openaiApiKey());
 
   let answers: TripAnswers;
   let sessionId: string;
@@ -113,6 +119,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
           402,
         );
       }
+      // Ensure Checkout session belongs to this user when metadata is present.
+      if (
+        checkout.metadata?.userId &&
+        checkout.metadata.userId !== session.user.id
+      ) {
+        return json(
+          {
+            error: 'Este pago pertenece a otra cuenta. Entra con el email del checkout.',
+            code: 'SESSION_USER_MISMATCH',
+          },
+          403,
+        );
+      }
       const fromMeta = answersFromMetadata(checkout.metadata);
       try {
         answers = fromMeta || parseTripAnswers(body.answers);
@@ -123,52 +142,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
   }
 
-  const itinerary = openaiConfigured
-    ? await generateWithAi(answers, sessionId)
-    : buildFullItinerary(
-        answers,
-        previewMode ? 'preview' : 'deterministic',
-        sessionId,
-      );
-
-  const guide = await createGuide({
-    userId: session.user.id,
+  const result = await fulfillPaidGuide({
+    user: session.user,
     sessionId,
     answers,
-    itinerary: {
-      ...itinerary,
-      source: openaiConfigured
-        ? itinerary.source
-        : previewMode
-          ? 'preview'
-          : 'deterministic',
-    },
     previewMode,
-  });
-
-  const oneTime = await createOneTimeGuideToken(guide.id, session.user.id);
-  const magicUrl = `${siteOrigin()}/guia/${guide.id}/?token=${encodeURIComponent(oneTime.token)}`;
-  const mail = guideReadyEmailHtml({
-    name: session.user.name,
-    guideTitle: guide.title,
-    magicUrl,
-  });
-  const sent = await sendTransactionalEmail({
-    to: session.user.email,
-    subject: mail.subject,
-    html: mail.html,
-    kind: 'guide-ready',
-    meta: { guideId: guide.id, magicUrl },
+    sendEmail: true,
   });
 
   return json({
-    guideId: guide.id,
-    guideUrl: `/guia/${guide.id}/`,
-    magicUrl,
-    emailPreviewId: sent.ok ? sent.email.id : null,
-    emailPreviewMode: sent.ok ? sent.previewMode : true,
-    itinerary: guide.itinerary,
-    previewMode,
+    guideId: result.guide.id,
+    guideUrl: `/guia/${result.guide.id}/`,
+    magicUrl: result.magicUrl,
+    emailPreviewId: result.emailPreviewId,
+    emailPreviewMode: result.emailPreviewMode,
+    itinerary: result.guide.itinerary,
+    previewMode: result.previewMode,
     sessionId,
+    reused: result.reused,
   });
 };

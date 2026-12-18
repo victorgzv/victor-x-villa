@@ -8,11 +8,23 @@ import {
 } from '../../../lib/planner/constants.ts';
 import { plannerEnv } from '../../../lib/planner/env.ts';
 import { parseTripAnswers } from '../../../lib/planner/validate.ts';
+import { checkAbuseLimit, clientIp } from '../../../lib/auth/abuse.ts';
 import { json, requireUser } from '../../../lib/auth/http.ts';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, cookies }) => {
+  const abuse = await checkAbuseLimit({
+    bucket: 'checkout',
+    id: clientIp(request),
+    limit: 15,
+    windowMs: 60 * 60 * 1000,
+    message: 'Demasiados intentos de pago. Espera un rato e inténtalo de nuevo.',
+  });
+  if (!abuse.allowed) {
+    return json({ error: abuse.message, code: 'RATE_LIMIT' }, 429);
+  }
+
   const session = await requireUser(cookies);
   if (!session) {
     return json(

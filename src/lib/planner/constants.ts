@@ -213,9 +213,11 @@ export const THAILAND_STEPS = [
 export const VALUE_INCLUDES = [
   'Rutas optimizadas por zonas y transporte (BTS, MRT, barco y cómo moverte)',
   'Planes detallados de mañana, tarde y noche para cada día',
+  'Mapa interactivo (OpenStreetMap) con pines por día y «Abrir en Google Maps» en cada stop',
   'Lugares concretos con enlaces directos a Google Maps (restaurantes, cafés, mercados, rooftops, templos)',
-  'Teléfonos útiles y de emergencia en Bangkok',
-  'Consejos locales, checklist de viaje y versión lista para guardar o imprimir en PDF',
+  'Teléfonos útiles y de emergencia (1155, 191, 1669, 199, BKK, DMK)',
+  'Checklist interactiva, tips locales y versión lista para imprimir / PDF',
+  'Actividades GetYourGuide alineadas a tus intereses + recursos de partners',
 ] as const;
 
 export const BANGKOK_EMERGENCY_PHONES: UsefulPhone[] = [

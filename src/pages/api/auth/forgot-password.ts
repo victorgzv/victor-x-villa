@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { checkAbuseLimit, clientIp } from '../../../lib/auth/abuse.ts';
 import { authEnv } from '../../../lib/auth/env.ts';
 import { json } from '../../../lib/auth/http.ts';
 import { createResetToken } from '../../../lib/auth/tokens.ts';
@@ -9,6 +10,17 @@ import { sendTransactionalEmail } from '../../../lib/email/send.ts';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
+  const abuse = await checkAbuseLimit({
+    bucket: 'forgot',
+    id: clientIp(request),
+    limit: 8,
+    windowMs: 60 * 60 * 1000,
+    message: 'Demasiadas solicitudes de restablecimiento. Espera un rato e inténtalo de nuevo.',
+  });
+  if (!abuse.allowed) {
+    return json({ error: abuse.message, code: 'RATE_LIMIT' }, 429);
+  }
+
   let body: { email?: string };
   try {
     body = await request.json();

@@ -52,3 +52,28 @@ export function loadItinerary(sessionId: string): FullItinerary | null {
     return null;
   }
 }
+
+export function saveChecklist(
+  guideKey: string,
+  checklist: Record<string, boolean>,
+): void {
+  try {
+    localStorage.setItem(
+      `${STORAGE_PREFIX}checklist:${guideKey}`,
+      JSON.stringify(checklist),
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadChecklist(guideKey: string): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}checklist:${guideKey}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, boolean>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}

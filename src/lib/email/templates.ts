@@ -20,7 +20,7 @@ function layout(title: string, body: string): string {
         <tr><td style="padding:28px;">
           <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;">${escapeHtml(title)}</h1>
           ${body}
-          <p style="margin:28px 0 0;font-size:13px;color:#667085;font-family:system-ui,sans-serif;">Explora Bangkok · Víctor</p>
+          <p style="margin:28px 0 0;font-size:13px;color:#667085;font-family:system-ui,sans-serif;">Explora Bangkok · Instagram @victorxvilla</p>
         </td></tr>
       </table>
     </td></tr>

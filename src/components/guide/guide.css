@@ -119,18 +119,29 @@
 }
 
 .gd-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.4rem;
   margin: 0.75rem 0 1rem;
+  padding: 0.55rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .gd-tab {
+  flex: 0 0 auto;
   border: 1px solid var(--hairline);
   background: var(--white);
   color: var(--ink);
   border-radius: 999px;
-  padding: 0.35rem 0.8rem;
+  padding: 0.4rem 0.85rem;
   cursor: pointer;
   font: inherit;
   font-size: 0.9rem;
@@ -140,6 +151,71 @@
   background: var(--blue);
   border-color: var(--blue);
   color: #fff;
+}
+
+.gd-tab--all {
+  color: var(--blue-ink);
+  border-color: color-mix(in srgb, var(--blue-ink) 35%, var(--hairline));
+}
+
+.gd-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  margin-top: 0.45rem;
+}
+
+.gd-focus-map {
+  border: 0;
+  background: transparent;
+  color: var(--blue-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gd-between {
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.gd-between summary {
+  cursor: pointer;
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+
+.gd-between p {
+  margin: 0.35rem 0 0;
+  line-height: 1.45;
+}
+
+.gd-map-pin.is-focus span {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-ink) 55%, transparent);
+}
+
+.gd-map-pin.is-dimmed span {
+  opacity: 0.35;
+}
+
+html[data-theme='dark'] .gd-slot {
+  background: color-mix(in srgb, var(--white) 6%, transparent);
+}
+
+html[data-theme='dark'] .gd-transport li,
+html[data-theme='dark'] .gd-aff li.is-suggested {
+  background: color-mix(in srgb, var(--blue-soft) 22%, transparent);
+}
+
+html[data-theme='dark'] .gd-tabs {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
 }
 
 .gd-day header h3 {
@@ -322,13 +398,23 @@
   .print-hide,
   .gd-toolbar,
   .gd-tabs,
-  .gd-map-wrap {
+  .gd-map-wrap,
+  .gd-section#personalizada > .gd-day {
     display: none !important;
   }
   .gd-print-days {
     display: block;
   }
-  .gd-day[hidden] {
+  .gd-print-days .gd-day {
     display: block !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .gd-app {
+    max-width: none;
+    color: #111;
+  }
+  a[href]::after {
+    content: none !important;
   }
 }

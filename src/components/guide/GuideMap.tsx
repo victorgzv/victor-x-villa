@@ -13,19 +13,36 @@ const DAY_COLORS = [
   '#c2410c',
 ];
 
-export default function GuideMap({ places }: { places: MapPlace[] }) {
+type LeafletNS = typeof import('leaflet');
+
+export default function GuideMap({
+  places,
+  activeDay,
+  focusPlaceId,
+}: {
+  places: MapPlace[];
+  /** 1-based day number to highlight; null = show all days. */
+  activeDay: number | null;
+  focusPlaceId?: string | null;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<import('leaflet').Map | null>(null);
+  const layerRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const LRef = useRef<LeafletNS | null>(null);
+  const markersRef = useRef<
+    Map<string, { marker: import('leaflet').Marker; place: MapPlace }>
+  >(new Map());
+  const placesKey = places.map((p) => p.id).join('|');
 
   useEffect(() => {
     if (!ref.current || places.length === 0) return;
     let cancelled = false;
-    let map: import('leaflet').Map | null = null;
 
     (async () => {
       const L = await import('leaflet');
       if (cancelled || !ref.current) return;
+      LRef.current = L;
 
-      // Fix default marker icons under Vite bundling.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       delete (L.Icon.Default.prototype as any)._getIconUrl;
       L.Icon.Default.mergeOptions({
@@ -38,11 +55,11 @@ export default function GuideMap({ places }: { places: MapPlace[] }) {
 
       const isDark =
         document.documentElement.getAttribute('data-theme') === 'dark';
-      // OSM raster tiles (no API key). Dark mode uses a CSS filter on the pane.
-      map = L.map(ref.current, { scrollWheelZoom: false }).setView(
+      const map = L.map(ref.current, { scrollWheelZoom: false }).setView(
         [places[0].lat, places[0].lng],
         12,
       );
+      mapRef.current = map;
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -50,8 +67,14 @@ export default function GuideMap({ places }: { places: MapPlace[] }) {
         className: isDark ? 'gd-tiles-dark' : undefined,
       }).addTo(map);
 
-      const bounds = L.latLngBounds([]);
-      places.forEach((p, i) => {
+      const layer = L.layerGroup().addTo(map);
+      layerRef.current = layer;
+
+      const markers = new Map<
+        string,
+        { marker: import('leaflet').Marker; place: MapPlace }
+      >();
+      for (const p of places) {
         const color = DAY_COLORS[(p.day - 1) % DAY_COLORS.length];
         const icon = L.divIcon({
           className: 'gd-map-pin',
@@ -59,30 +82,97 @@ export default function GuideMap({ places }: { places: MapPlace[] }) {
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
-        const marker = L.marker([p.lat, p.lng], { icon }).addTo(map!);
+        const marker = L.marker([p.lat, p.lng], { icon });
         marker.bindPopup(
-          `<strong>Día ${p.day} · ${p.label}</strong><br/><a href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps →</a>`,
+          `<strong>Día ${p.day} · ${escapeHtml(p.label)}</strong><br/><a href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps →</a>`,
         );
-        bounds.extend([p.lat, p.lng]);
-        if (i === 0) marker.openPopup();
-      });
-      if (places.length > 1) map.fitBounds(bounds.pad(0.2));
+        markers.set(p.id, { marker, place: p });
+      }
+      markersRef.current = markers;
+
+      // Apply initial filter once markers exist.
+      applyFilter(activeDay, focusPlaceId);
     })();
 
     return () => {
       cancelled = true;
-      map?.remove();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+      markersRef.current = new Map();
+      LRef.current = null;
     };
-  }, [places]);
+    // Re-init only when the place set changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placesKey]);
+
+  function applyFilter(day: number | null, focusId: string | null | undefined) {
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    const L = LRef.current;
+    const markers = markersRef.current;
+    if (!map || !layer || !L || markers.size === 0) return;
+
+    layer.clearLayers();
+    const visible: MapPlace[] = [];
+    for (const { marker, place } of markers.values()) {
+      const show = day == null || place.day === day;
+      if (show) {
+        layer.addLayer(marker);
+        visible.push(place);
+        const el = marker.getElement();
+        if (el) {
+          el.classList.toggle('is-focus', focusId === place.id);
+          el.classList.remove('is-dimmed');
+        }
+      }
+    }
+
+    if (focusId && markers.has(focusId)) {
+      const hit = markers.get(focusId)!;
+      if (day == null || hit.place.day === day) {
+        map.setView([hit.place.lat, hit.place.lng], 15, { animate: true });
+        hit.marker.openPopup();
+        return;
+      }
+    }
+
+    if (visible.length === 1) {
+      map.setView([visible[0].lat, visible[0].lng], 14, { animate: true });
+    } else if (visible.length > 1) {
+      const bounds = L.latLngBounds(visible.map((p) => [p.lat, p.lng] as [number, number]));
+      map.fitBounds(bounds.pad(0.2), { maxZoom: 15 });
+    }
+  }
+
+  useEffect(() => {
+    applyFilter(activeDay, focusPlaceId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDay, focusPlaceId, placesKey]);
 
   if (!places.length) return null;
 
   return (
     <div className="gd-map-wrap">
-      <div ref={ref} className="gd-map" role="img" aria-label="Mapa interactivo del itinerario" />
+      <div
+        ref={ref}
+        className="gd-map"
+        role="img"
+        aria-label="Mapa interactivo del itinerario"
+      />
       <p className="gd-map-legend">
-        Pines numerados por día · clic para Google Maps · tiles OpenStreetMap
+        {activeDay
+          ? `Mostrando día ${activeDay} · toca un stop para centrar el pin · Google Maps en el popup`
+          : 'Pines por día · elige un día arriba para filtrar · tiles OpenStreetMap'}
       </p>
     </div>
   );
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

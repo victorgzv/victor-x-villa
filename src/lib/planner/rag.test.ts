@@ -32,6 +32,15 @@ assert.ok(
   index.chunks.some((c) => c.type === 'reel'),
   'index must include reels',
 );
+const curatedReels = index.chunks.filter((c) => c.type === 'reel' && c.curated);
+assert.ok(
+  curatedReels.length >= 50,
+  `expected curated Reel metadata on most reels, got ${curatedReels.length}`,
+);
+assert.ok(
+  curatedReels.some((c) => (c.topics?.length || 0) + (c.places?.length || 0) > 0),
+  'curated reels should expose topics/places',
+);
 
 const raw = JSON.parse(readFileSync(INDEX_PATH, 'utf-8'));
 assert.equal(raw.chunks.length, index.chunks.length);

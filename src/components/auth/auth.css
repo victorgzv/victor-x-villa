@@ -45,6 +45,15 @@
   background: color-mix(in srgb, var(--white) 92%, var(--blue-soft));
 }
 
+html[data-theme='dark'] .au-panel {
+  background: color-mix(in srgb, var(--white) 8%, transparent);
+}
+
+html[data-theme='dark'] .au-form input {
+  background: color-mix(in srgb, var(--white) 12%, transparent);
+  color: var(--ink);
+}
+
 .au-google {
   width: 100%;
   justify-content: center;

@@ -1,27 +1,18 @@
-function read(name: string): string | undefined {
-  const fromProcess =
-    typeof process !== 'undefined' ? process.env[name] : undefined;
-  const fromMeta =
-    typeof import.meta !== 'undefined'
-      ? (import.meta.env as Record<string, string | undefined>)[name]
-      : undefined;
-  const value = fromProcess ?? fromMeta;
-  return value && String(value).trim() !== '' ? String(value).trim() : undefined;
-}
+import { readEnv } from '../envRead.ts';
 
 export const authEnv = {
-  sessionSecret: () => read('SESSION_SECRET'),
-  googleClientId: () => read('GOOGLE_CLIENT_ID'),
-  googleClientSecret: () => read('GOOGLE_CLIENT_SECRET'),
-  resendApiKey: () => read('RESEND_API_KEY'),
+  sessionSecret: () => readEnv('SESSION_SECRET'),
+  googleClientId: () => readEnv('GOOGLE_CLIENT_ID'),
+  googleClientSecret: () => readEnv('GOOGLE_CLIENT_SECRET'),
+  resendApiKey: () => readEnv('RESEND_API_KEY'),
   emailFrom: () =>
-    read('EMAIL_FROM') || 'Explora Bangkok <noreply@explora-bangkok.local>',
-  advisoryBookingUrl: () => read('ADVISORY_BOOKING_URL'),
+    readEnv('EMAIL_FROM') || 'Explora Bangkok <noreply@explora-bangkok.local>',
+  advisoryBookingUrl: () => readEnv('ADVISORY_BOOKING_URL'),
   siteUrl: () =>
-    read('SITE_URL') ||
-    read('URL') ||
-    read('DEPLOY_PRIME_URL') ||
-    read('PUBLIC_SITE_URL') ||
+    readEnv('SITE_URL') ||
+    readEnv('URL') ||
+    readEnv('DEPLOY_PRIME_URL') ||
+    readEnv('PUBLIC_SITE_URL') ||
     'http://localhost:4321',
   isProductionHttps: () => {
     // Only set Secure cookies when the public site URL is actually HTTPS.

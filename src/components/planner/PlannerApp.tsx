@@ -24,8 +24,10 @@ import {
 } from '../../lib/planner/generate.ts';
 import {
   loadAnswers,
+  loadChecklist,
   loadItinerary,
   saveAnswers,
+  saveChecklist,
   saveItinerary,
 } from '../../lib/planner/storage.ts';
 import type {
@@ -166,6 +168,17 @@ export default function PlannerApp() {
   const steps = stepsFor(answers.mode);
   const durationOpts = durationOptionsFor(answers.mode);
   const interestOpts = interestOptionsFor(answers.mode);
+  const checklistKey = itinerary?.sessionId || 'planner-local';
+
+  useEffect(() => {
+    if (!itinerary) return;
+    setChecklist(loadChecklist(checklistKey));
+  }, [checklistKey, itinerary?.sessionId]);
+
+  useEffect(() => {
+    if (!itinerary) return;
+    saveChecklist(checklistKey, checklist);
+  }, [checklist, checklistKey, itinerary]);
 
   useEffect(() => {
     let cancelled = false;
