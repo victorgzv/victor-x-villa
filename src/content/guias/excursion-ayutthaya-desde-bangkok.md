@@ -5,8 +5,9 @@ pais: tailandia
 categoria: destinos
 excerpt: "Cómo ir a Ayutthaya desde Bangkok en tren, autobús o coche, qué templos ver, cuánto cuestan las entradas y una ruta para aprovechar el día."
 published: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-18
 draft: false
+cover: "/images/guides/excursion-ayutthaya-desde-bangkok.webp"
 keywords:
   - "excursión Ayutthaya desde Bangkok"
   - "cómo ir a Ayutthaya"
@@ -43,7 +44,7 @@ Hoy el **Parque Histórico de Ayutthaya** conserva las ruinas de templos, palaci
 
 ## ¿Merece la pena la excursión?
 
-Sí, sobre todo si te interesa la historia o ya has visto los templos de Bangkok. Ayutthaya enseña una cara muy distinta: ladrillo rojo, prangs en ruinas, budas decapitados y un ambiente mucho más tranquilo. Es una excusa perfecta para salir un día del ritmo de la capital.
+Sí, sobre todo si te interesa la historia o ya has visto los [templos de Bangkok](/guias/tailandia/templos-y-chao-phraya-bangkok/). Ayutthaya enseña una cara muy distinta: ladrillo rojo, prangs en ruinas, budas decapitados y un ambiente mucho más tranquilo. Es una excusa perfecta para salir un día del ritmo de la capital.
 
 ## Cómo ir de Bangkok a Ayutthaya
 
@@ -53,7 +54,7 @@ Los trenes hacia el norte paran en Ayutthaya. Los **trenes ordinarios**, de terc
 
 Si prefieres asiento garantizado, hay trenes con plazas reservadas, algo más caros y rápidos, que puedes comprar en la web de los ferrocarriles tailandeses (SRT).
 
-Importante: desde 2023, muchos trenes de largo recorrido salen de la nueva estación **Krung Thep Aphiwat**, mientras que algunos trenes ordinarios siguen saliendo de la histórica **Hua Lamphong**. Comprueba de qué estación sale el tuyo.
+Importante: desde 2023, muchos trenes de largo recorrido salen de la nueva estación **Krung Thep Aphiwat**, mientras que algunos trenes ordinarios siguen saliendo de la histórica **Hua Lamphong**. Comprueba de qué estación sale el tuyo. Cómo llegar a Krung Thep Aphiwat desde el aeropuerto o el MRT: [transporte en Bangkok](/guias/tailandia/moverse-por-bangkok-transporte/).
 
 ### En autobús o furgoneta
 
@@ -119,9 +120,10 @@ Si no quieres preocuparte por trenes y tuk-tuks, también hay [excursiones guiad
 
 ## Guías relacionadas
 
-- [Guía de Bangkok para tu primer viaje: cuántos días, presupuesto y consejos](/guias/tailandia/guia-bangkok-primer-viaje)
-- [Cómo ir de Bangkok a Chiang Mai: tren, avión, autobús o coche](/guias/tailandia/bangkok-a-chiang-mai-como-ir)
-- [Wat Pho: guía para visitar el templo del Buda Reclinado en Bangkok](/guias/tailandia/wat-pho-buda-reclinado-bangkok)
+- [Guía de Bangkok para tu primer viaje](/guias/tailandia/guia-bangkok-primer-viaje/)
+- [Templos y Chao Phraya en Bangkok](/guias/tailandia/templos-y-chao-phraya-bangkok/)
+- [Cómo moverse por Bangkok](/guias/tailandia/moverse-por-bangkok-transporte/)
+- [Cómo ir de Bangkok a Chiang Mai](/guias/tailandia/bangkok-a-chiang-mai-como-ir/)
 
 ## Preguntas frecuentes
 
