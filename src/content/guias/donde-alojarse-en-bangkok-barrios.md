@@ -5,8 +5,10 @@ pais: tailandia
 categoria: barrios-y-vivienda
 excerpt: "Sukhumvit, Silom, Khao San, Siam, el río, Chinatown o Ari: qué barrio de Bangkok te conviene según tu viaje y cuáles evitar."
 published: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-18
 draft: false
+cover: "/images/guides/donde-alojarse-en-bangkok-barrios.webp"
+coverAlt: "Skyline moderno de Bangkok al atardecer, con rascacielos en silueta"
 keywords:
   - "dónde alojarse en Bangkok"
   - "mejores barrios Bangkok"
@@ -79,7 +81,7 @@ Yaowarat y sus alrededores (incluidos Song Wat y Talat Noi) son la zona más aut
 **A favor:** la mejor comida callejera, templos chinos, barrios creativos y buena conexión.
 **En contra:** ruidoso, aceras estrechas y puede resultar intenso la primera vez.
 
-**Ideal para:** viajeros curiosos y amantes de la comida.
+**Ideal para:** viajeros curiosos y amantes de la comida. Más detalle en [comida callejera](/guias/tailandia/comida-callejera-bangkok/) y [mercados y barrios](/guias/tailandia/mercados-y-barrios-bangkok/).
 
 ## Silom y Sathorn: céntrico y equilibrado
 
@@ -116,10 +118,10 @@ Más allá de Ekkamai, estas zonas residenciales a lo largo del BTS tienen alqui
 
 ## Guías relacionadas
 
-- [Guía de Bangkok para tu primer viaje: cuántos días, presupuesto y consejos](/guias/tailandia/guia-bangkok-primer-viaje)
-- [Cómo moverse por Bangkok: BTS, MRT, barcos, Grab, tuk-tuk y autobús](/guias/tailandia/moverse-por-bangkok-transporte)
-- [Cómo ir del aeropuerto de Bangkok al centro: Suvarnabhumi y Don Mueang](/guias/tailandia/aeropuerto-bangkok-al-centro)
-- [Chinatown de Bangkok (Yaowarat): qué ver, cómo llegar y cuándo ir](/guias/tailandia/chinatown-bangkok-yaowarat)
+- [Guía de Bangkok para tu primer viaje](/guias/tailandia/guia-bangkok-primer-viaje/)
+- [Cómo moverse por Bangkok](/guias/tailandia/moverse-por-bangkok-transporte/)
+- [Mercados y barrios](/guias/tailandia/mercados-y-barrios-bangkok/)
+- [Comida callejera en Bangkok](/guias/tailandia/comida-callejera-bangkok/)
 
 ## Preguntas frecuentes
 

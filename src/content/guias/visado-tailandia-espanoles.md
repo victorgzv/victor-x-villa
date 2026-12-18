@@ -1,119 +1,184 @@
 ---
-title: "Visado para Tailandia desde España: exención de 30 días, prórroga y requisitos (2026)"
+title: "Visado para Tailandia desde España: exención de 30 días, TDAC y prórroga (2026)"
 slug: "visado-tailandia-espanoles"
 pais: tailandia
 categoria: visados
-excerpt: "Desde el 15 de septiembre de 2026 los españoles pueden entrar en Tailandia sin visado hasta 30 días. Te explico requisitos, prórroga y errores comunes."
+excerpt: "Desde el 15 de septiembre de 2026 los españoles entran en Tailandia sin visado hasta 30 días. Requisitos, TDAC gratuita, prórroga y errores comunes."
 published: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-18
 draft: false
+cover: "/images/guides/visado-tailandia-espanoles.webp"
+coverAlt: "Interior del aeropuerto Suvarnabhumi (BKK) en Bangkok, con techo tensado y avión de Thai Airways"
 keywords:
   - "visado Tailandia españoles"
   - "exención de visado Tailandia 30 días"
+  - "TDAC Tailandia"
   - "prórroga visado Tailandia"
-  - "requisitos entrar Tailandia"
-  - "Tailandia sin visado 2026"
+  - "tarjeta de llegada digital Tailandia"
 faq:
   - q: "¿Cuántos días puede estar un español en Tailandia sin visado?"
-    a: "Desde el 15 de septiembre de 2026, hasta 30 días por entrada, siempre que viajes por turismo. Puedes pedir una prórroga de otros 30 días en inmigración, sujeta a aprobación."
+    a: "Desde el 15 de septiembre de 2026, hasta 30 días por entrada por turismo. Puedes pedir una prórroga de otros 30 días en inmigración, sujeta a aprobación."
   - q: "¿Sigue existiendo la exención de 60 días?"
     a: "No. Se eliminó el 15 de septiembre de 2026. Solo la conservan quienes entraron antes de esa fecha, hasta que caduque su sello."
-  - q: "¿Puedo entrar varias veces sin visado en el mismo año?"
-    a: "Por vía aérea no hay un límite formal, pero inmigración puede negarte la entrada si sospecha que vives en el país encadenando exenciones. Por vía terrestre el máximo son dos entradas con exención por año natural."
   - q: "¿La TDAC es un visado?"
-    a: "No. La TDAC es solo un registro de llegada. Es obligatoria y gratuita, pero no sustituye a ningún visado."
-  - q: "¿Dónde compruebo la información oficial?"
-    a: "En la web de la Embajada Real de Tailandia en Madrid, en el portal Thai e-Visa y en las recomendaciones de viaje del Ministerio de Asuntos Exteriores de España para Tailandia."
+    a: "No. Es un registro de llegada obligatorio y gratuito. No sustituye a la exención ni a ningún visado."
+  - q: "¿Cuánto cuesta la TDAC?"
+    a: "Nada. Se hace en la web oficial tdac.immigration.go.th. Si una web te pide pagar, no es la oficial."
+  - q: "¿Puedo entrar varias veces sin visado en el mismo año?"
+    a: "Por vía aérea no hay un límite formal, pero inmigración puede denegar la entrada si sospecha que vives encadenando exenciones. Por tierra el máximo son dos entradas con exención por año natural."
+  - q: "¿Los niños necesitan TDAC?"
+    a: "Sí. Todos los extranjeros, incluidos bebés y niños. Los padres pueden rellenarla por ellos o incluirlos en un envío de grupo."
 ---
 
-**Respuesta rápida:** si tienes pasaporte español y viajas a Tailandia por turismo, no necesitas visado para estancias de hasta **30 días**. Este régimen está en vigor desde el **15 de septiembre de 2026** y sustituye a la antigua exención de 60 días. Una vez dentro puedes pedir una prórroga de otros 30 días en una oficina de inmigración, aunque la decisión final la toma el funcionario. Además, antes de llegar tienes que rellenar la tarjeta de llegada digital (TDAC).
+**Respuesta rápida:** con pasaporte español y viaje de turismo, no necesitas visado para estancias de hasta **30 días** (régimen en vigor desde el **15 de septiembre de 2026**; sustituye a la antigua exención de 60 días). Antes de llegar debes enviar la **TDAC** (tarjeta de llegada digital), **gratuita**, en **tdac.immigration.go.th**, dentro de los **3 días anteriores** a la llegada. Dentro del país puedes pedir una prórroga de otros 30 días en inmigración; la decisión final es del funcionario.
 
-_Precios y horarios orientativos a diciembre de 2026; confírmalos antes de ir._
-
-Las normas de entrada cambian con frecuencia, así que antes de comprar los vuelos consulta siempre la web de la [Embajada de Tailandia en Madrid](https://madrid.thaiembassy.org) y las recomendaciones de viaje del Ministerio de Asuntos Exteriores de España.
+_Precios y horarios orientativos a diciembre de 2026; confírmalos antes de ir. Las normas de entrada cambian: consulta la Embajada de Tailandia en Madrid y el Ministerio de Asuntos Exteriores de España._
 
 ## Qué cambió en septiembre de 2026
 
-Hasta el verano de 2026, los españoles podían entrar sin visado durante 60 días. El Gobierno tailandés revisó el sistema y desde el 15 de septiembre de 2026:
+Hasta el verano de 2026, los españoles podían entrar sin visado durante 60 días. Desde el **15 de septiembre de 2026**:
 
 - Desaparece la exención de 60 días.
-- Los ciudadanos de 60 países y territorios, entre ellos España, pueden entrar por turismo sin visado durante **un máximo de 30 días**.
-- Si entras por **frontera terrestre** con esta exención, solo puedes hacerlo **dos veces por año natural**.
-- Quienes ya estaban en el país con los 60 días, o entraron antes del 15 de septiembre, pueden quedarse hasta la fecha que figura en el sello de su pasaporte.
+- Ciudadanos de 60 países y territorios, entre ellos España, pueden entrar por turismo sin visado durante un máximo de **30 días**.
+- Por **frontera terrestre**, con esta exención solo puedes entrar **dos veces por año natural**.
+- Quienes ya estaban en el país con los 60 días, o entraron antes del 15 de septiembre, pueden quedarse hasta la fecha del sello.
 
-Ojo si viajas con alguien con pasaporte de Andorra: con la reforma, Andorra salió de los regímenes de exención y de visado a la llegada, así que sus ciudadanos tienen que pedir visado antes de viajar.
+Ojo con pasaportes de **Andorra**: con la reforma salieron de los regímenes de exención y de visado a la llegada; necesitan visado antes de viajar.
 
 ## Requisitos para entrar sin visado
 
-La exención no es automática al cien por cien: el agente de inmigración puede pedirte pruebas de que eres un turista normal. Ten esto preparado:
+La exención no es automática al cien por cien. Ten preparado:
 
-- **Pasaporte** con al menos 6 meses de validez desde la fecha de entrada y páginas libres para los sellos.
-- **Billete de salida** de Tailandia (vuelta a España o vuelo a otro país) dentro del plazo permitido. Las aerolíneas a veces lo piden al facturar.
-- **Dirección de tu alojamiento** para las primeras noches.
-- **Medios económicos** suficientes para tu estancia. No siempre lo piden, pero conviene poder demostrarlo.
-- **TDAC** enviada en las 72 horas previas a la llegada.
+- **Pasaporte** con al menos **6 meses** de validez desde la entrada y páginas libres.
+- **Billete de salida** de Tailandia (vuelta a España o a otro país) dentro del plazo. Las aerolíneas a veces lo piden al facturar.
+- **Dirección del alojamiento** de las primeras noches.
+- **Medios económicos** suficientes (no siempre los piden).
+- **TDAC** enviada en las 72 horas previas.
 
-## Paso 1: Comprueba la validez de tu pasaporte
+El día de llegada cuenta como el primer día de los 30.
 
-Mira la fecha de caducidad antes de nada. Si te quedan menos de 6 meses, renuévalo antes del viaje: es un motivo habitual de problemas tanto en el mostrador de la aerolínea como en inmigración.
+## TDAC: qué es y desde cuándo
 
-## Paso 2: Reserva un billete de salida
+Desde el **1 de mayo de 2025**, Tailandia sustituyó la tarjeta de papel (TM6) por la **Thailand Digital Arrival Card**. Es obligatoria para **todos los extranjeros** (también bebés), en avión, por tierra o por mar.
 
-Con la exención de 30 días, calcula bien las fechas. El día de llegada cuenta como el primer día. Si piensas recorrer el sudeste asiático, un vuelo o autobús a Laos, Camboya, Vietnam o Malasia también sirve como prueba de salida, siempre que esté dentro del plazo.
+- Es **gratis**. Si una web cobra, no es la oficial.
+- **No es un visado** ni sustituye la exención.
+- Sirve para **una sola entrada**. Cada reentrada (también desde Laos o Camboya) exige una nueva.
+- En **escala** en aeropuerto sin pasar inmigración, no hace falta. Si sales del aeropuerto, sí.
+- También es obligatoria en pasos terrestres (por ejemplo Chiang Khong hacia Laos, o con Malasia).
 
-## Paso 3: Rellena la TDAC
+## Cómo rellenar la TDAC paso a paso
 
-La Tarjeta de Llegada Digital de Tailandia es obligatoria para todos los extranjeros desde el 1 de mayo de 2025, entres en avión, por tierra o por mar. Es **gratuita**, se hace en la web oficial de la Oficina de Inmigración y se puede enviar desde 3 días antes de la llegada. Tienes todos los detalles en nuestra guía de la TDAC.
+### Datos a tener a mano
 
-## Paso 4: Pasa el control de inmigración
+Pasaporte, número de vuelo (o medio de transporte) y fecha de llegada, dirección del primer alojamiento, motivo del viaje, correo electrónico. Todo en **inglés**. La declaración sanitaria solo pide campos extra según tu itinerario reciente.
 
-Al llegar, el agente revisa tu pasaporte, puede preguntarte por el motivo del viaje y te pone un sello con la fecha límite de estancia. **Revisa esa fecha** antes de irte del mostrador: es la única que cuenta.
+### Paso 1: Web oficial
+
+Abre **tdac.immigration.go.th** y pulsa «Arrival Card». Desconfía de anuncios en buscadores.
+
+### Paso 2: Pasaporte
+
+Introduce los datos o escanea la zona de lectura mecánica. Revisa nombre, nacionalidad y fecha de nacimiento: **esos tres campos no se pueden modificar después**.
+
+### Paso 3: Viaje y alojamiento
+
+Fecha de llegada, vuelo, país de embarque y primer hotel. Si te mueves por varias ciudades, basta el primero.
+
+### Paso 4: Declaración sanitaria
+
+Si el sistema no pide datos extra, continúa.
+
+### Paso 5: Revisar y enviar
+
+Vista previa, correo, condiciones. En grupo se pueden añadir hasta **10 personas** en un envío.
+
+### Paso 6: Guardar el QR
+
+Confirmación por correo y descarga. Guárdala en el móvil (mejor captura) y, si quieres, imprímela.
+
+### Cuándo enviarla
+
+Plazo: **3 días antes de la llegada, incluyendo el día de llegada**. Si aterrizas un viernes, desde el miércoles. Se puede hacer en el móvil antes del control, pero con colas y sin datos es un mal momento.
+
+### Cómo modificarla
+
+Puedes actualizar vuelo u hotel antes de viajar en la misma web. Si te equivocaste en nombre, nacionalidad o fecha de nacimiento, envía una nueva.
+
+## Paso a paso en el aeropuerto (inmigración)
+
+1. Comprueba la validez del pasaporte.
+2. Ten el billete de salida y la TDAC a mano.
+3. En el control, el agente revisa el pasaporte, puede preguntar el motivo del viaje y sella la fecha límite.
+4. **Revisa esa fecha** antes de irte del mostrador: es la única que cuenta.
 
 ## Cómo pedir la prórroga de 30 días
 
-Si quieres quedarte más, puedes solicitar una extensión de hasta 30 días más en una oficina de inmigración. Lo habitual es:
+1. Acude a la oficina de inmigración de la provincia donde te alojas (en Bangkok, el complejo de Chaeng Watthana) **antes** de que caduque el permiso.
+2. Formulario de prórroga (TM.7).
+3. Pasaporte, foto de carné reciente, fotocopias de páginas y sello de entrada, y datos del alojamiento.
+4. Tasa en baht. Durante años ha sido de **1.900 baht** (unos 52 €); confirma el importe vigente en la web de inmigración.
 
-1. Ir a la oficina de inmigración de la provincia donde te alojas (en Bangkok, el complejo gubernamental de Chaeng Watthana) antes de que caduque tu permiso.
-2. Rellenar el formulario de solicitud de prórroga (TM.7).
-3. Llevar pasaporte, una foto de carné reciente, fotocopias de las páginas del pasaporte y del sello de entrada, y los datos del alojamiento.
-4. Pagar la tasa en baht. Durante años ha sido de 1.900 baht (unos 52 €), pero consulta el importe vigente en la web de inmigración antes de ir.
-
-La prórroga **no está garantizada**. Las autoridades pueden denegarla si creen que no eres un turista normal.
+La prórroga **no está garantizada**.
 
 ## Qué no deberías hacer
 
-- **No te pases de la fecha del sello.** Quedarse más tiempo (overstay) supone multas diarias y, si es prolongado, prohibición de volver a entrar durante años.
-- **No encadenes entradas y salidas** para vivir en Tailandia con exenciones. Las autoridades no permiten las famosas *visa runs* indefinidas y pueden denegarte la entrada.
-- **No trabajes con la exención.** Es solo para turismo; trabajar requiere el visado y el permiso de trabajo correspondientes.
+- **Pasarte de la fecha del sello** (overstay): multas diarias y, si es prolongado, prohibición de entrada.
+- **Encadenar entradas y salidas** para vivir con exenciones (*visa runs*): pueden denegarte la entrada.
+- **Trabajar** con la exención: solo turismo.
+- **Pagar por la TDAC** en webs no oficiales.
+- **Enviar la TDAC demasiado pronto** (más de 3 días) o reutilizar una de un viaje anterior.
+- **Olvidar la TDAC de los niños**.
 
 ## Si quieres quedarte más tiempo
 
-Para estancias largas existen visados específicos que se piden por internet a través del sistema oficial **Thai e-Visa**: el visado de turista, el Destination Thailand Visa (DTV) para nómadas digitales y trabajadores en remoto, visados de estudio, de jubilación y de trabajo, entre otros. Cada uno tiene requisitos propios y cambian a menudo, así que revisa las condiciones actualizadas en la web de la embajada antes de solicitarlo.
+Existen visados vía **Thai e-Visa**: turista, Destination Thailand Visa (DTV) para nómadas y remoto, estudio, jubilación, trabajo, etc. Requisitos y tasas cambian; revisa embajada y portal oficial antes de solicitarlos.
+
+## Errores habituales con la TDAC
+
+- Usar webs intermediarias que cobran.
+- Número de pasaporte distinto al del documento con el que viajas.
+- No guardar la confirmación / QR.
+- Olvidar que cada entrada necesita una TDAC nueva.
 
 ## Guías relacionadas
 
-- [TDAC: cómo rellenar la tarjeta de llegada digital de Tailandia paso a paso](/guias/tailandia/tdac-tarjeta-llegada-digital-tailandia)
-- [Cómo ir del aeropuerto de Bangkok al centro: Suvarnabhumi y Don Mueang](/guias/tailandia/aeropuerto-bangkok-al-centro)
-- [Guía de Bangkok para tu primer viaje: cuántos días, presupuesto y consejos](/guias/tailandia/guia-bangkok-primer-viaje)
+- [Consejos prácticos: seguridad, dinero, eSIM y seguro](/guias/tailandia/consejos-practicos-tailandia/)
+- [Itinerarios clásicos por Tailandia](/guias/tailandia/itinerarios-clasicos-tailandia/)
+- [Guía de Bangkok para el primer viaje](/guias/tailandia/guia-bangkok-primer-viaje/)
+- [Guía de Chiang Mai](/guias/tailandia/guia-chiang-mai/)
+- [Chiang Rai en 3 días](/guias/tailandia/guia-chiang-rai-3-dias/)
 
 ## Preguntas frecuentes
 
 ### ¿Cuántos días puede estar un español en Tailandia sin visado?
 
-Desde el 15 de septiembre de 2026, hasta 30 días por entrada, siempre que viajes por turismo. Puedes pedir una prórroga de otros 30 días en inmigración, sujeta a aprobación.
+Desde el 15 de septiembre de 2026, hasta 30 días por entrada por turismo. Puedes pedir una prórroga de otros 30 días en inmigración, sujeta a aprobación.
 
 ### ¿Sigue existiendo la exención de 60 días?
 
 No. Se eliminó el 15 de septiembre de 2026. Solo la conservan quienes entraron antes de esa fecha, hasta que caduque su sello.
 
-### ¿Puedo entrar varias veces sin visado en el mismo año?
-
-Por vía aérea no hay un límite formal, pero inmigración puede negarte la entrada si sospecha que vives en el país encadenando exenciones. Por vía terrestre el máximo son dos entradas con exención por año natural.
-
 ### ¿La TDAC es un visado?
 
-No. La TDAC es solo un registro de llegada. Es obligatoria y gratuita, pero no sustituye a ningún visado.
+No. Es un registro de llegada obligatorio y gratuito. No sustituye a la exención ni a ningún visado.
+
+### ¿Cuánto cuesta la TDAC?
+
+Nada. Se hace en la web oficial tdac.immigration.go.th. Si una web te pide pagar, no es la oficial.
+
+### ¿Puedo entrar varias veces sin visado en el mismo año?
+
+Por vía aérea no hay un límite formal, pero inmigración puede denegar la entrada si sospecha que vives encadenando exenciones. Por tierra el máximo son dos entradas con exención por año natural.
+
+### ¿Los niños necesitan TDAC?
+
+Sí. Todos los extranjeros, incluidos bebés y niños. Los padres pueden rellenarla por ellos o incluirlos en un envío de grupo.
+
+### ¿Necesito TDAC si hago escala en Bangkok?
+
+Solo si pasas inmigración y sales del aeropuerto. Si te quedas en tránsito, no.
 
 ### ¿Dónde compruebo la información oficial?
 
-En la web de la Embajada Real de Tailandia en Madrid, en el portal Thai e-Visa y en las recomendaciones de viaje del Ministerio de Asuntos Exteriores de España para Tailandia.
+Embajada Real de Tailandia en Madrid, portal Thai e-Visa, web de inmigración para la TDAC y recomendaciones de viaje del Ministerio de Asuntos Exteriores de España.

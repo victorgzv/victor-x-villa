@@ -261,9 +261,9 @@ assert.ok(visadoGuide, 'visado fixture');
 assert.equal(guideMatchesTopic(visadoGuide!, 'visados'), true);
 assert.equal(guideMatchesTopic(visadoGuide!, 'bangkok'), false);
 
-const aeropuertoUrl = '/guias/tailandia/aeropuerto-bangkok-al-centro/';
-const aeropuertoGuide = guidesByUrl.get(guideUrlKey(aeropuertoUrl));
-assert.ok(aeropuertoGuide, 'aeropuerto fixture guide');
+const transporteUrl = '/guias/tailandia/moverse-por-bangkok-transporte/';
+const transporteGuide = guidesByUrl.get(guideUrlKey(transporteUrl));
+assert.ok(transporteGuide, 'transporte (aeropuerto) fixture guide');
 
 const crowdedReelHits = Array.from({ length: 60 }, (_, i) => ({
   url: `https://www.instagram.com/reel/${i}/`,
@@ -276,16 +276,16 @@ const crowdedReelHits = Array.from({ length: 60 }, (_, i) => ({
 const crowdedMixed = [
   ...crowdedReelHits,
   {
-    url: aeropuertoUrl,
-    excerpt: aeropuertoGuide!.description,
-    content: `${aeropuertoGuide!.title} ${aeropuertoGuide!.description} aeropuerto`,
-    meta: { title: aeropuertoGuide!.title },
+    url: transporteUrl,
+    excerpt: transporteGuide!.description,
+    content: `${transporteGuide!.title} ${transporteGuide!.description} aeropuerto`,
+    meta: { title: transporteGuide!.title },
     filters: { type: ['guide'] },
   },
 ];
 
 const crowdedRanked = rankPagefindGuideHits(crowdedMixed, 'aeropuerto', guidesByUrl);
 assert.equal(crowdedRanked.length, 1);
-assert.equal(guideUrlKey(crowdedRanked[0]!.url), guideUrlKey(aeropuertoUrl));
+assert.equal(guideUrlKey(crowdedRanked[0]!.url), guideUrlKey(transporteUrl));
 
 console.log('✅ guias-search.test.ts passed');

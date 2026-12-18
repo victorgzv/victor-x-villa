@@ -11,7 +11,7 @@ const aboutPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   mainEntityOfPage: pageUrl,
-  name: pageTitle('Sobre mí'),
+  name: pageTitle('Sobre Explora Bangkok'),
   description: pageDescription,
   url: pageUrl,
   isPartOf: {
@@ -22,7 +22,7 @@ const aboutPageSchema = {
 };
 ---
 
-<BaseLayout title={pageTitle('Sobre mí')} description={pageDescription}>
+<BaseLayout title={pageTitle('Sobre Explora Bangkok')} description={pageDescription}>
   <section class="about-page">
     <div class="container">
       <div class="about-content">
@@ -37,7 +37,8 @@ const aboutPageSchema = {
 
           <p>
             Guías prácticas, itinerarios y recursos actualizados en español para moverte por el país
-            como si ya lo conocieras.
+            como si ya lo conocieras. Síguenos en Instagram {SITE.brandInstagramHandle} para reels
+            y novedades; las publicaciones completas están aquí.
           </p>
         </div>
 
@@ -49,7 +50,7 @@ const aboutPageSchema = {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Instagram
+            Instagram {SITE.brandInstagramHandle}
           </a>
         </div>
       </div>

@@ -1,32 +1,76 @@
 ---
-title: "Cómo moverse por Bangkok: BTS, MRT, barcos, Grab, tuk-tuk y autobús"
+title: "Cómo moverse por Bangkok: BTS, MRT, barcos, aeropuerto, Grab y tuk-tuk"
 slug: "moverse-por-bangkok-transporte"
 pais: tailandia
 categoria: transporte
-excerpt: "Guía práctica del transporte en Bangkok: skytrain, metro, barcos del río, apps de taxi, mototaxis, tuk-tuks y autobuses, con trucos para no perder tiempo."
+excerpt: "Guía práctica del transporte en Bangkok: skytrain, metro, barcos del río, llegada desde Suvarnabhumi y Don Mueang, apps, tuk-tuks y autobuses."
 published: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-18
 draft: false
+cover: "/images/guides/moverse-por-bangkok-transporte.webp"
+coverAlt: "BTS Skytrain de Bangkok en vía elevada sobre tráfico urbano"
 keywords:
   - "cómo moverse por Bangkok"
   - "transporte Bangkok"
   - "BTS y MRT Bangkok"
-  - "barco Chao Phraya"
-  - "Grab o Bolt Bangkok"
+  - "aeropuerto Bangkok al centro"
+  - "Airport Rail Link Bangkok"
 faq:
   - q: "¿Qué es mejor, BTS o MRT?"
     a: "Depende del destino. El BTS cubre Sukhumvit, Siam y Silom; el MRT, Chinatown, el casco antiguo y Chatuchak. Lo normal es combinar ambos."
   - q: "¿Se puede pagar el metro con tarjeta bancaria?"
     a: "En el MRT, sí: puedes pasar tu tarjeta sin contacto por los tornos. En el BTS, lo habitual es billete o tarjeta Rabbit."
+  - q: "¿Cuánto se tarda del aeropuerto de Suvarnabhumi al centro?"
+    a: "En Airport Rail Link, unos 30 minutos hasta Phaya Thai. En coche, entre 30 minutos y más de una hora según el tráfico."
+  - q: "¿Qué hago si llego después de medianoche?"
+    a: "El tren ya no funciona, así que usa la parada oficial de taxis o pide un coche por app."
   - q: "¿Grab o Bolt?"
     a: "Las dos funcionan bien. Bolt suele ser algo más barata y Grab tiene más conductores. Compara ambas antes de pedir."
-  - q: "¿Son seguros los tuk-tuks?"
-    a: "Son razonablemente seguros, pero caros y propensos a timos. Pacta el precio y no aceptes paradas en tiendas."
 ---
 
-**Respuesta rápida:** para moverte por Bangkok, combina el **BTS (skytrain)** y el **MRT (metro)** para las distancias largas, los **barcos del río Chao Phraya** para los templos del casco antiguo y **Grab o Bolt** para trayectos cortos o zonas sin metro. Evita las carreteras en hora punta y usa los tuk-tuks como experiencia, no como transporte diario.
+**Respuesta rápida:** para moverte por Bangkok, combina el **BTS (skytrain)** y el **MRT (metro)** para las distancias largas, los **barcos del río Chao Phraya** para los templos del casco antiguo y **Grab o Bolt** para trayectos cortos o zonas sin metro. Desde **Suvarnabhumi (BKK)** usa el **Airport Rail Link**; desde **Don Mueang (DMK)**, el **tren rojo** hasta Krung Thep Aphiwat. Evita las carreteras en hora punta y usa los tuk-tuks como experiencia, no como transporte diario.
 
 _Precios y horarios orientativos a diciembre de 2026; confírmalos antes de ir._
+
+## Del aeropuerto al centro
+
+Bangkok tiene dos aeropuertos internacionales. Conviene saber a cuál llegas:
+
+- **Suvarnabhumi (BKK):** el principal, al este. Aquí aterrizan la mayoría de vuelos desde Europa y las aerolíneas de red.
+- **Don Mueang (DMK):** al norte, base de las aerolíneas de bajo coste (AirAsia, Nok Air, Thai Lion Air). Sobre todo vuelos internos o regionales.
+
+Si tienes que cambiar de uno a otro, calcula como mínimo una hora de trayecto por carretera, y mucho más en hora punta.
+
+### Desde Suvarnabhumi (BKK)
+
+**Airport Rail Link:** planta inferior (B) de la terminal. Llega a **Phaya Thai** (conexión BTS) o a **Makkasan** (cerca del MRT Phetchaburi). Billete entre 15 y 45 baht; trayecto completo unos 30 minutos. Funciona aproximadamente de 5:30 a medianoche.
+
+**Taxi con taxímetro:** parada oficial en la planta 1. Coges un número en una máquina. Al taxímetro se suman recargo de aeropuerto y peajes. Exige siempre el taxímetro.
+
+**Grab o Bolt:** punto de recogida en la terminal; ves el precio antes de confirmar.
+
+**Autobús:** líneas públicas y lanzaderas hacia zonas como Khao San; baratas pero lentas.
+
+### Desde Don Mueang (DMK)
+
+Pasarela cubierta hacia el **SRT Red Line**. En unos 20 minutos llegas a **Krung Thep Aphiwat**, donde enlazas con la **línea azul del MRT** (estación Bang Sue) hacia Chatuchak, Sukhumvit, Silom, Chinatown y el casco antiguo. El billete del tren rojo es barato; consulta la tarifa vigente.
+
+Alternativas: taxi con taxímetro (más recargo y peajes), Grab, Bolt o autobuses/lanzaderas.
+
+### Qué opción te conviene
+
+- **Viajas ligero y de día:** Airport Rail Link o tren rojo.
+- **Llegas de madrugada:** taxi oficial o app.
+- **Viajáis 3 o 4 personas con maletas:** un coche por app sale a buen precio por persona.
+- **Vas a Khao San:** taxi, app o autobús, porque no hay metro cerca.
+
+### Consejos al aterrizar
+
+- No aceptes ofertas de «taxi» de personas que se te acercan en llegadas. Usa la parada oficial o la app.
+- Ten la dirección del hotel en tailandés o un punto en el mapa.
+- Consigue datos móviles para apps y mapas.
+- Evita la hora punta por carretera (7:00–9:30 y 16:30–19:30) si puedes.
+- Ten a mano la TDAC, algo de efectivo en baht y, si puedes, una eSIM o SIM activada.
 
 ## BTS Skytrain
 
@@ -105,9 +149,10 @@ Bangkok no está pensada para peatones: aceras estrechas, puestos que ocupan el 
 
 ## Guías relacionadas
 
-- [Cómo ir del aeropuerto de Bangkok al centro: Suvarnabhumi y Don Mueang](/guias/tailandia/aeropuerto-bangkok-al-centro)
-- [Dónde alojarse en Bangkok: los mejores barrios para tu primer viaje](/guias/tailandia/donde-alojarse-en-bangkok-barrios)
-- [Guía de Bangkok para tu primer viaje: cuántos días, presupuesto y consejos](/guias/tailandia/guia-bangkok-primer-viaje)
+- [Dónde alojarse en Bangkok](/guias/tailandia/donde-alojarse-en-bangkok-barrios/)
+- [Guía de Bangkok para tu primer viaje](/guias/tailandia/guia-bangkok-primer-viaje/)
+- [Templos y Chao Phraya](/guias/tailandia/templos-y-chao-phraya-bangkok/)
+- [TDAC: tarjeta de llegada digital](/guias/tailandia/tdac-tarjeta-llegada-digital-tailandia/)
 
 ## Preguntas frecuentes
 
@@ -119,10 +164,14 @@ Depende del destino. El BTS cubre Sukhumvit, Siam y Silom; el MRT, Chinatown, el
 
 En el MRT, sí: puedes pasar tu tarjeta sin contacto por los tornos. En el BTS, lo habitual es billete o tarjeta Rabbit.
 
+### ¿Cuánto se tarda del aeropuerto de Suvarnabhumi al centro?
+
+En Airport Rail Link, unos 30 minutos hasta Phaya Thai. En coche, entre 30 minutos y más de una hora según el tráfico.
+
+### ¿Qué hago si llego después de medianoche?
+
+El tren ya no funciona, así que usa la parada oficial de taxis o pide un coche por app.
+
 ### ¿Grab o Bolt?
 
 Las dos funcionan bien. Bolt suele ser algo más barata y Grab tiene más conductores. Compara ambas antes de pedir.
-
-### ¿Son seguros los tuk-tuks?
-
-Son razonablemente seguros, pero caros y propensos a timos. Pacta el precio y no aceptes paradas en tiendas.

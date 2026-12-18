@@ -47,8 +47,6 @@ const year = new Date().getFullYear();
     
     <!-- Resource Hints (no Google Fonts CDN — Inter is self-hosted via fontsource) -->
     <link rel="dns-prefetch" href="https://www.instagram.com" />
-    <link rel="dns-prefetch" href="https://www.tiktok.com" />
-    <link rel="dns-prefetch" href="https://www.youtube.com" />
     {gygScript && <link rel="dns-prefetch" href="https://widget.getyourguide.com" />}
     
     <!-- Vertical Explora Bangkok wordmark in white on brand-blue badge -->
@@ -111,7 +109,7 @@ const year = new Date().getFullYear();
       <>
         {published && <meta property="article:published_time" content={published.toISOString()} />}
         {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
-        <meta property="article:author" content={SITE.authorFullName} />
+        <meta property="article:author" content={SITE.name} />
       </>
     )}
 
@@ -120,13 +118,12 @@ const year = new Date().getFullYear();
     {homeSchema && (
       <script type="application/ld+json" set:html={JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: SITE.authorFullName,
-        alternateName: SITE.author,
+        '@type': 'Organization',
+        name: SITE.name,
         url: siteUrl,
-        image: new URL('/images/victor-photo.jpg', siteUrl).toString(),
-        jobTitle: 'Creador de Explora Bangkok',
-        sameAs: [SITE.authorInstagram, SITE.authorTikTok, SITE.authorYouTube],
+        image: new URL(SITE.defaultOgImage, siteUrl).toString(),
+        logo: new URL(SITE.logoPng, siteUrl).toString(),
+        sameAs: [SITE.brandInstagram],
       })} />
     )}
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -137,9 +134,10 @@ const year = new Date().getFullYear();
       description: SITE.defaultDescription,
       inLanguage: 'es-ES',
       publisher: {
-        '@type': 'Person',
-        name: SITE.authorFullName,
-        url: SITE.authorInstagram,
+        '@type': 'Organization',
+        name: SITE.name,
+        url: siteUrl,
+        sameAs: [SITE.brandInstagram],
       },
     })} />
     <Analytics />
@@ -163,7 +161,7 @@ const year = new Date().getFullYear();
             <div class="nav-links" id="site-nav-menu" data-nav-menu>
               <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
               <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Publicaciones</a>
-              <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre mí</a>
+              <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre Explora Bangkok</a>
             </div>
             <button
               type="button"
