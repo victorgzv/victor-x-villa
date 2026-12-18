@@ -646,12 +646,13 @@ export default function TravelChat({
           --tb-muted: #5b5b57;
           --tb-line: #dedcd3;
           --tb-accent: var(--blue, #2457D6);
+          --tb-accent-ink: var(--blue-ink, #2457D6);
           --tb-accent-soft: var(--blue-soft, #E5EBFA);
           --tb-user-bg: var(--blue, #2457D6);
           --tb-user-fg: #fff;
           --tb-bot-bg: #ffffff;
           --tb-code-bg: var(--blue-soft, #E5EBFA);
-          --tb-code-fg: var(--blue, #2457D6);
+          --tb-code-fg: var(--blue-ink, #2457D6);
           --tb-shadow: 0 12px 40px rgba(0,0,0,.18);
           position: relative;
           z-index: 10000;
@@ -665,12 +666,13 @@ export default function TravelChat({
           --tb-muted: #a7adb6;
           --tb-line: #4a515c;
           --tb-accent: var(--blue, #2457D6);
+          --tb-accent-ink: var(--blue-ink, #93b4ff);
           --tb-accent-soft: var(--blue-soft);
           --tb-user-bg: var(--blue, #2457D6);
           --tb-user-fg: #fff;
           --tb-bot-bg: #363b44;
           --tb-code-bg: var(--blue-soft);
-          --tb-code-fg: var(--blue, #2457D6);
+          --tb-code-fg: var(--blue-ink, #93b4ff);
           --tb-shadow: 0 16px 48px rgba(0,0,0,.36);
         }
 
@@ -947,7 +949,7 @@ export default function TravelChat({
         }
 
         .tb-md__a {
-          color: var(--tb-accent);
+          color: var(--tb-accent-ink);
           font-weight: 600;
           text-decoration: underline;
           text-underline-offset: 2px;
@@ -1016,7 +1018,7 @@ export default function TravelChat({
           font-weight: 750;
           letter-spacing: 0.04em;
           text-transform: uppercase;
-          color: var(--tb-accent);
+          color: var(--tb-accent-ink);
         }
 
         .tb-chat__offer-name {
@@ -1029,7 +1031,7 @@ export default function TravelChat({
         }
 
         a.tb-chat__offer-name:hover {
-          color: var(--tb-accent);
+          color: var(--tb-accent-ink);
           text-decoration: underline;
         }
 
@@ -1148,7 +1150,7 @@ export default function TravelChat({
         }
 
         .tb-chat__input:focus {
-          outline: 2px solid color-mix(in srgb, var(--tb-accent) 55%, transparent);
+          outline: 2px solid color-mix(in srgb, var(--tb-accent-ink) 70%, transparent);
           outline-offset: 1px;
         }
 

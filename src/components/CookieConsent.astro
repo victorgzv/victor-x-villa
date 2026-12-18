@@ -124,8 +124,18 @@
   }
 
   .cookie-banner__text a {
-    color: var(--blue);
+    color: var(--blue-ink);
     font-weight: 600;
+  }
+
+  .cookie-banner__text a:hover {
+    text-decoration: underline;
+  }
+
+  .cookie-banner__text a:focus-visible {
+    outline: 2px solid var(--blue-ink);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   .cookie-banner__actions {
