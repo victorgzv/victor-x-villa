@@ -23,15 +23,28 @@ const { query, links, slug } = Astro.props;
     </ul>
   )}
 
-  <div
-    data-gyg-href="https://widget.getyourguide.com/default/activities.frame"
-    data-gyg-locale-code="es-ES"
-    data-gyg-widget="activities"
-    data-gyg-number-of-items="3"
-    data-gyg-partner-id="DFRNJSB"
-    data-gyg-q={query}
-    data-gyg-cmp={slug}
-  ></div>
+  {/*
+    GetYourGuide injects a white iframe and copies the nearest ancestor `p a`
+    computed color into host_link_color (used for tour titles). Our prose links
+    use --blue-ink (#93b4ff in dark mode), which washes out on white. A visually
+    hidden probe link with brand cobalt feeds GYG the right color. color-scheme:
+    light on the shell also keeps the white card from inheriting dark UA styles.
+  */}
+  <div class="gyg-widget-shell">
+    <p class="gyg-host-link-probe" aria-hidden="true">
+      <a href="https://www.getyourguide.com/" tabindex="-1">GetYourGuide</a>
+    </p>
+    <div
+      class="gyg-widget-host"
+      data-gyg-href="https://widget.getyourguide.com/default/activities.frame"
+      data-gyg-locale-code="es-ES"
+      data-gyg-widget="activities"
+      data-gyg-number-of-items="3"
+      data-gyg-partner-id="DFRNJSB"
+      data-gyg-q={query}
+      data-gyg-cmp={slug}
+    ></div>
+  </div>
 
   <p class="gyg-disclosure muted">
     Algunos enlaces son de afiliado: si reservas a través de ellos me llevo una
@@ -60,27 +73,89 @@ const { query, links, slug } = Astro.props;
     gap: 0.625rem;
   }
 
+  /* Page-surface links (above the white iframe) — --blue-ink for dark-mode AA */
   .gyg-links a {
-    color: var(--blue);
+    color: var(--blue-ink);
     text-decoration: none;
     font-weight: 500;
     font-size: 0.9375rem;
   }
 
   .gyg-links a:hover {
-    color: var(--blue-dark);
+    color: var(--blue-ink);
     text-decoration: underline;
   }
 
   .gyg-links a:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--blue-ink);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+
+  .gyg-widget-shell {
+    position: relative;
+    /* Isolate GYG's white card from document color-scheme: dark */
+    color-scheme: light;
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Visually hidden; GYG samples this `p a` for iframe tour-title color */
+  .gyg-host-link-probe {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .gyg-host-link-probe a {
+    /* Brand cobalt — readable on GYG's white surface (not --blue-ink) */
+    color: #2457d6 !important;
+    text-decoration: none !important;
+  }
+
+  .gyg-widget-host {
+    color-scheme: light;
+    background: #fff;
+    border-radius: calc(var(--radius) - 4px);
+    overflow: hidden;
+    min-height: 1px;
+  }
+
+  .gyg-widget-host :global(iframe) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    border-radius: calc(var(--radius) - 4px);
+    background: #fff;
+    color-scheme: light;
   }
 
   .gyg-disclosure {
     margin: 1rem 0 0;
     font-size: 0.8125rem;
     line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .gyg-widget-shell {
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .gyg-widget-host,
+    .gyg-widget-host :global(iframe) {
+      border-radius: calc(var(--radius-sm) - 2px);
+    }
   }
 </style>

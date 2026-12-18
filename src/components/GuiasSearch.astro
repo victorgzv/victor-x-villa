@@ -520,7 +520,7 @@ const showReelsJson = showReels ? 'true' : 'false';
   .guias-search :global(a.guias-search-card h3) {
     margin: 0 0 0.75rem;
     font-weight: 700;
-    color: #111;
+    color: var(--ink);
     transition: color 0.2s var(--transition-ease);
   }
 
@@ -544,7 +544,7 @@ const showReelsJson = showReels ? 'true' : 'false';
   .guias-search :global(a.guias-search-card .guias-search-excerpt) {
     font-size: 0.9375rem;
     margin: 0;
-    color: #555;
+    color: var(--muted);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -556,7 +556,7 @@ const showReelsJson = showReels ? 'true' : 'false';
   .guias-search :global(a.guias-search-card .guias-search-excerpt mark),
   .guias-search :global(mark.guias-search-mark) {
     background: var(--blue-soft);
-    color: inherit;
+    color: var(--ink);
     padding: 0 0.1em;
     border-radius: 2px;
     text-decoration: none;

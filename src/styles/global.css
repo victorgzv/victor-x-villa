@@ -514,7 +514,7 @@ html[data-theme='dark'] pre {
 
 html[data-theme='dark'] p code,
 html[data-theme='dark'] li code {
-  color: #e8eefc;
+  color: var(--blue-ink);
 }
 
 @media (max-width: 640px) {
@@ -535,6 +535,7 @@ code {
 p code,
 li code {
   background: var(--blue-soft);
+  /* Darker cobalt in light mode for AA on --blue-soft; dark uses --blue-ink below */
   color: var(--blue-dark);
   padding: 0.2em 0.4em;
   border-radius: 4px;
