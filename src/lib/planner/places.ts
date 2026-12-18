@@ -56,13 +56,23 @@ function lookupCoords(query: string): { lat: number; lng: number } {
 function placesFromDay(day: ItineraryDay): MapPlace[] {
   const slots = [
     { key: 'morning' as const, block: day.morning },
+    { key: 'midday' as const, block: day.midday },
     { key: 'afternoon' as const, block: day.afternoon },
     { key: 'evening' as const, block: day.evening },
   ];
   const out: MapPlace[] = [];
   for (const { key, block } of slots) {
+    if (!block) continue;
     const query = block.mapsQuery || `${block.title} ${day.city}`;
-    const { lat, lng } = lookupCoords(query);
+    const looked = lookupCoords(query);
+    const lat =
+      typeof block.lat === 'number' && block.lat >= 5 && block.lat <= 21
+        ? block.lat
+        : looked.lat;
+    const lng =
+      typeof block.lng === 'number' && block.lng >= 97 && block.lng <= 106
+        ? block.lng
+        : looked.lng;
     out.push({
       id: `d${day.day}-${key}`,
       day: day.day,
@@ -71,7 +81,7 @@ function placesFromDay(day: ItineraryDay): MapPlace[] {
       lat,
       lng,
       mapsUrl: mapsSearchUrl(query),
-      slot: key,
+      slot: key === 'midday' ? 'afternoon' : key,
     });
   }
   return out;

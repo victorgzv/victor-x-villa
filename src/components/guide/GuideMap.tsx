@@ -28,6 +28,7 @@ export default function GuideMap({
   const ref = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const layerRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const lineRef = useRef<import('leaflet').Polyline | null>(null);
   const LRef = useRef<LeafletNS | null>(null);
   const markersRef = useRef<
     Map<string, { marker: import('leaflet').Marker; place: MapPlace }>
@@ -114,6 +115,10 @@ export default function GuideMap({
     if (!map || !layer || !L || markers.size === 0) return;
 
     layer.clearLayers();
+    if (lineRef.current) {
+      map.removeLayer(lineRef.current);
+      lineRef.current = null;
+    }
     const visible: MapPlace[] = [];
     for (const { marker, place } of markers.values()) {
       const show = day == null || place.day === day;
@@ -126,6 +131,18 @@ export default function GuideMap({
           el.classList.remove('is-dimmed');
         }
       }
+    }
+
+    // Route polyline for the selected day's stops (order = morning→…→evening).
+    if (visible.length >= 2) {
+      const color =
+        day != null
+          ? DAY_COLORS[(day - 1) % DAY_COLORS.length]
+          : DAY_COLORS[0];
+      lineRef.current = L.polyline(
+        visible.map((p) => [p.lat, p.lng] as [number, number]),
+        { color, weight: 3, opacity: 0.75, dashArray: '6 8' },
+      ).addTo(map);
     }
 
     if (focusId && markers.has(focusId)) {

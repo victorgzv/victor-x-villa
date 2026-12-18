@@ -11,6 +11,7 @@ import type {
   ThailandInterest,
   TripAnswers,
 } from './types.ts';
+import { PILLAR } from './pillars.ts';
 
 export const RETURN_BUFFER_NIGHTS = 1;
 
@@ -35,6 +36,8 @@ interface DayTemplate {
   tips?: string[];
   transport?: string;
   guideLinks?: GuideLink[];
+  midday?: DayBlock;
+  planB?: string;
   isArrival?: boolean;
   isBuffer?: boolean;
 }
@@ -64,10 +67,7 @@ const TEMPLATES: DayTemplate[] = [
       mapsQuery: 'Yaowarat Road Bangkok',
     },
     tips: ['Rellena la TDAC gratis hasta 3 días antes.'],
-    guideLinks: [
-      { title: 'Aeropuerto al centro', url: '/guias/tailandia/aeropuerto-bangkok-al-centro/' },
-      { title: 'Chinatown', url: '/guias/tailandia/chinatown-bangkok-yaowarat/' },
-    ],
+    guideLinks: [PILLAR.transporte, PILLAR.mercados, PILLAR.comidaCallejera, PILLAR.consejos],
   },
   {
     city: 'Bangkok',
@@ -88,10 +88,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Atardecer en el río',
       activities: ['Café con vistas o vuelta temprana a tu barrio.'],
     },
-    guideLinks: [
-      { title: 'Bangkok en un día', url: '/guias/tailandia/bangkok-en-un-dia-itinerario/' },
-      { title: 'Wat Pho', url: '/guias/tailandia/wat-pho-buda-reclinado-bangkok/' },
-    ],
+    guideLinks: [PILLAR.templos, PILLAR.bangkokPrimer, PILLAR.transporte],
   },
   {
     city: 'Bangkok',
@@ -111,9 +108,7 @@ const TEMPLATES: DayTemplate[] = [
       activities: ['Mahanakhon o rooftop en Silom/Sathorn.'],
       mapsQuery: 'King Power Mahanakhon Bangkok',
     },
-    guideLinks: [
-      { title: 'Mahanakhon', url: '/guias/tailandia/king-power-mahanakhon-skywalk/' },
-    ],
+    guideLinks: [PILLAR.rooftops, PILLAR.mercados, PILLAR.transporte],
   },
   {
     city: 'Bangkok',
@@ -157,10 +152,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Mercado nocturno',
       activities: ['Sunday Walking Street si coincide; si no, Night Bazaar + khao soi.'],
     },
-    guideLinks: [
-      { title: 'Cómo ir a Chiang Mai', url: '/guias/tailandia/bangkok-a-chiang-mai-como-ir/' },
-      { title: 'Chiang Mai en 3 días', url: '/guias/tailandia/chiang-mai-en-3-dias-itinerario/' },
-    ],
+    guideLinks: [PILLAR.chiangMai, PILLAR.norte, PILLAR.itinerarios],
   },
   {
     city: 'Chiang Mai',
@@ -199,9 +191,7 @@ const TEMPLATES: DayTemplate[] = [
       activities: ['Atardecer en el cañón; calzado con agarre.'],
       mapsQuery: 'Pai Canyon',
     },
-    guideLinks: [
-      { title: 'Guía de Pai', url: '/guias/tailandia/guia-pai-tailandia/' },
-    ],
+    guideLinks: [PILLAR.pai, PILLAR.norte],
   },
   {
     city: 'Chiang Rai',
@@ -220,9 +210,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Noche en Chiang Rai',
       activities: ['Night bazaar con ritmo más calmado.'],
     },
-    guideLinks: [
-      { title: 'Templo Blanco', url: '/guias/tailandia/templo-blanco-chiang-rai-wat-rong-khun/' },
-    ],
+    guideLinks: [PILLAR.chiangRai, PILLAR.norte],
   },
   {
     city: 'Phuket',
@@ -242,9 +230,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Cena con brisa',
       activities: ['Mariscos o cocina sureña fuera de la zona más saturada.'],
     },
-    guideLinks: [
-      { title: 'Phuket en 3 días', url: '/guias/tailandia/guia-phuket-3-dias/' },
-    ],
+    guideLinks: [PILLAR.phuket, PILLAR.itinerarios],
   },
   {
     city: 'Phuket',
@@ -320,9 +306,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Atardecer playero',
       activities: ['Cena en la playa.'],
     },
-    guideLinks: [
-      { title: 'Guía Koh Lanta', url: '/guias/tailandia/guia-koh-lanta/' },
-    ],
+    guideLinks: [PILLAR.kohLanta, PILLAR.itinerarios],
   },
   {
     city: 'Ayutthaya',
@@ -341,9 +325,7 @@ const TEMPLATES: DayTemplate[] = [
       title: 'Vuelta a Bangkok',
       activities: ['Tren de regreso; cena ligera.'],
     },
-    guideLinks: [
-      { title: 'Ayutthaya desde Bangkok', url: '/guias/tailandia/excursion-ayutthaya-desde-bangkok/' },
-    ],
+    guideLinks: [PILLAR.ayutthaya, PILLAR.templos],
   },
 ];
 
@@ -582,6 +564,7 @@ export function buildThailandDays(answers: TripAnswers): ItineraryDay[] {
         zones: [stop.city],
         city: stop.city,
         morning: t.morning,
+        midday: t.midday,
         afternoon: t.afternoon,
         evening: t.evening,
         tips: [
@@ -592,6 +575,7 @@ export function buildThailandDays(answers: TripAnswers): ItineraryDay[] {
             : []),
         ],
         transport: t.transport,
+        planB: t.planB,
         guideLinks: t.guideLinks,
       });
       n += 1;

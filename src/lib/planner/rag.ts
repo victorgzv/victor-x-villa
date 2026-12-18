@@ -450,6 +450,7 @@ export function retrieveForQuery(
     companion: 'pareja',
     budget: 'equilibrado',
     pace: 'equilibrado',
+    experience: 'first',
     stayArea: 'unknown',
     returnFrom: 'bangkok',
     returnCity: '',

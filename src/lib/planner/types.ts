@@ -9,6 +9,7 @@ export type DurationChip = BangkokDuration | ThailandDuration;
 export type Companion = 'solo' | 'pareja' | 'amigos' | 'familia';
 export type Budget = 'economico' | 'equilibrado' | 'confort';
 export type Pace = 'relajado' | 'equilibrado' | 'a-tope';
+export type Experience = 'first' | 'returning';
 export type StayArea =
   | 'unknown'
   | 'sukhumvit'
@@ -38,6 +39,8 @@ export type ThailandInterest =
 
 export type Interest = BangkokInterest | ThailandInterest;
 
+export type TimeSlot = 'morning' | 'midday' | 'afternoon' | 'evening';
+
 export interface TripAnswers {
   mode: PlannerMode;
   duration: DurationChip;
@@ -45,6 +48,7 @@ export interface TripAnswers {
   companion: Companion;
   budget: Budget;
   pace: Pace;
+  experience: Experience;
   /** Bangkok mode: hotel zone for BTS/MRT/boat logistics. */
   stayArea: StayArea;
   /** Thailand mode: international return departure. */
@@ -59,11 +63,29 @@ export interface GuideLink {
   url: string;
 }
 
+/** One time-block stop with actionable logistics. */
 export interface DayBlock {
   title: string;
   activities: string[];
   tip?: string;
   mapsQuery?: string;
+  /** Realistic duration in minutes. */
+  durationMins?: number;
+  /** How to reach this stop from the previous one. */
+  howToGetThere?: string;
+  /** Insider tip / what to avoid. */
+  localTip?: string;
+  avoid?: string;
+  /** Nearby food/drink suggestion. */
+  food?: string;
+  lat?: number;
+  lng?: number;
+  slot?: TimeSlot;
+}
+
+export interface BudgetRange {
+  min: number;
+  max: number;
 }
 
 export interface ItineraryDay {
@@ -73,10 +95,16 @@ export interface ItineraryDay {
   zones: string[];
   city: string;
   morning: DayBlock;
+  midday?: DayBlock;
   afternoon: DayBlock;
   evening: DayBlock;
   tips: string[];
   transport?: string;
+  /** Plan B if rain / extreme heat. */
+  planB?: string;
+  /** Orientative daily spend for this day. */
+  dailyBudgetEur?: BudgetRange;
+  dailyBudgetThb?: BudgetRange;
   guideLinks?: GuideLink[];
 }
 
@@ -90,10 +118,19 @@ export interface RouteStop {
   zones?: string[];
 }
 
+export interface StayRecommendation {
+  zones: string[];
+  blurb: string;
+  guideUrl: string;
+}
+
 export interface TripBlueprint {
   days: number;
+  tripTitle: string;
   route: RouteStop[];
-  dailyBudgetEur: { min: number; max: number };
+  dailyBudgetEur: BudgetRange;
+  dailyBudgetThb: BudgetRange;
+  stayRecommendation: StayRecommendation;
   summary: string;
   /** Mode-specific planning note (zones logistics or 24h return buffer). */
   bufferNote: string;
@@ -103,6 +140,7 @@ export interface TripBlueprint {
     title: string;
     city: string;
     zones: string[];
+    stopCount: number;
   }>;
 }
 
@@ -116,7 +154,10 @@ export interface RelatedSource {
 export interface FullItinerary {
   days: ItineraryDay[];
   route: RouteStop[];
-  dailyBudgetEur: { min: number; max: number };
+  tripTitle: string;
+  dailyBudgetEur: BudgetRange;
+  dailyBudgetThb: BudgetRange;
+  stayRecommendation: StayRecommendation;
   summary: string;
   checklist: string[];
   answers: TripAnswers;

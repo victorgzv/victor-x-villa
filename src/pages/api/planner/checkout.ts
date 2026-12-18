@@ -103,6 +103,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         returnCity: answers.returnCity.slice(0, 80),
         month: answers.month.slice(0, 40),
         interests: answers.interests.join(',').slice(0, 400),
+        experience: answers.experience,
         note: answers.note.slice(0, 200),
       },
     });

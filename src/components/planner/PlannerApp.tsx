@@ -11,6 +11,8 @@ import {
   RETURN_CITY_MAX_CHARS,
   RETURN_OPTIONS,
   STAY_OPTIONS,
+  EXPERIENCE_OPTIONS,
+  HERO_HIGHLIGHTS,
   VALUE_INCLUDES,
   defaultAnswers,
   durationOptionsFor,
@@ -18,6 +20,8 @@ import {
   mapsSearchUrl,
   stepsFor,
 } from '../../lib/planner/constants.ts';
+import { mapPlacesFromItinerary } from '../../lib/planner/places.ts';
+import GuideMap from '../guide/GuideMap.tsx';
 import {
   buildPreviewBlueprint,
   formatRouteStrip,
@@ -81,9 +85,14 @@ function Progress({ step, total }: { step: number; total: number }) {
 function DayBlocks({ day }: { day: ItineraryDay }) {
   const slots = [
     { key: 'morning', label: 'Mañana', block: day.morning },
+    { key: 'midday', label: 'Mediodía', block: day.midday },
     { key: 'afternoon', label: 'Tarde', block: day.afternoon },
     { key: 'evening', label: 'Noche', block: day.evening },
-  ] as const;
+  ].filter((s) => Boolean(s.block)) as Array<{
+    key: string;
+    label: string;
+    block: NonNullable<ItineraryDay['morning']>;
+  }>;
   return (
     <div className="pl-slots">
       {slots.map(({ key, label, block }) => (
@@ -91,13 +100,33 @@ function DayBlocks({ day }: { day: ItineraryDay }) {
           <header className="pl-slot__head">
             <span className="pl-slot__label">{label}</span>
             <h4 className="pl-slot__title">{block.title}</h4>
+            {block.durationMins ? (
+              <span className="pl-slot__dur">~{block.durationMins} min</span>
+            ) : null}
           </header>
           <ul className="pl-slot__list">
             {block.activities.map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ul>
-          {block.tip ? <p className="pl-slot__tip">{block.tip}</p> : null}
+          {block.howToGetThere ? (
+            <p className="pl-slot__meta">
+              <strong>Cómo llegar:</strong> {block.howToGetThere}
+            </p>
+          ) : null}
+          {block.localTip || block.tip ? (
+            <p className="pl-slot__tip">{block.localTip || block.tip}</p>
+          ) : null}
+          {block.avoid ? (
+            <p className="pl-slot__avoid">
+              <strong>Evita:</strong> {block.avoid}
+            </p>
+          ) : null}
+          {block.food ? (
+            <p className="pl-slot__meta">
+              <strong>Comer:</strong> {block.food}
+            </p>
+          ) : null}
           {block.mapsQuery ? (
             <a
               className="pl-maps"
@@ -110,6 +139,11 @@ function DayBlocks({ day }: { day: ItineraryDay }) {
           ) : null}
         </article>
       ))}
+      {day.planB ? (
+        <p className="pl-planb">
+          <strong>Plan B (lluvia/calor):</strong> {day.planB}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -410,19 +444,24 @@ export default function PlannerApp() {
   return (
     <div className="pl-app" data-pagefind-ignore>
       <header className="pl-hero">
-        <p className="pl-eyebrow">Explora Bangkok</p>
+        <p className="pl-eyebrow">Explora Bangkok · 5 € pago único</p>
         <h1 className="pl-title">
-          {answers.mode === 'bangkok'
-            ? 'Planificador de Bangkok con IA'
-            : 'Planificador de Tailandia con IA'}
+          Tu itinerario interactivo por Bangkok o Tailandia en 60 segundos
         </h1>
         <p className="pl-lead">
           {phase === 'itinerary'
-            ? 'Tu plan día a día, tips locales, teléfonos útiles y checklist.'
+            ? 'Tu plan día a día, mapa, tips locales, teléfonos útiles y checklist.'
             : phase === 'preview'
-              ? 'Ruta completa a la vista y Día 1 abierto. El detalle se desbloquea por 5 €.'
-              : 'Elige modo, responde en 1 minuto y mira el Día 1 gratis.'}
+              ? 'Blueprint a medida, Día 1 completo y mapa de tu viaje. El resto se desbloquea por 5 €.'
+              : 'Responde con chips, mira el Día 1 gratis y desbloquea la guía interactiva por 5 € (sin suscripción).'}
         </p>
+        {phase === 'quiz' ? (
+          <ul className="pl-hero-highlights" aria-label="Qué incluye">
+            {HERO_HIGHLIGHTS.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        ) : null}
         {status?.previewMode ? (
           <span className="pl-badge pl-badge--preview">
             Modo vista previa (sin cobro real)
@@ -523,6 +562,18 @@ export default function PlannerApp() {
                     key={o.id}
                     selected={answers.pace === o.id}
                     onClick={() => updateAnswers({ pace: o.id })}
+                  >
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
+              <p className="pl-sublabel">Experiencia</p>
+              <div className="pl-chips">
+                {EXPERIENCE_OPTIONS.map((o) => (
+                  <Chip
+                    key={o.id}
+                    selected={answers.experience === o.id}
+                    onClick={() => updateAnswers({ experience: o.id })}
                   >
                     {o.label}
                   </Chip>
@@ -646,7 +697,7 @@ export default function PlannerApp() {
           <button type="button" className="pl-text-btn" onClick={goBack}>
             ← Editar respuestas
           </button>
-          <h2 className="pl-step-title">Tu preview personalizado</h2>
+          <h2 className="pl-step-title">{blueprint.tripTitle}</h2>
           <p className="pl-step-hint">{blueprint.summary}</p>
 
           <section className="pl-route-board" aria-label="Ruta completa">
@@ -684,17 +735,50 @@ export default function PlannerApp() {
             <p className="pl-buffer-note">{blueprint.bufferNote}</p>
           </section>
 
-          <p className="pl-budget">
-            Presupuesto diario estimado:{' '}
-            <strong>
-              {blueprint.dailyBudgetEur.min}–{blueprint.dailyBudgetEur.max} €
-            </strong>{' '}
-            / persona (orientativo)
-          </p>
+          <section className="pl-stay-budget">
+            <h3>Dónde alojarte y presupuesto</h3>
+            <p>
+              <strong>{blueprint.stayRecommendation.zones.join(' · ')}</strong> —{' '}
+              {blueprint.stayRecommendation.blurb}{' '}
+              <a href={blueprint.stayRecommendation.guideUrl}>Ver guía de barrios →</a>
+            </p>
+            <p className="pl-budget">
+              Presupuesto diario orientativo / persona:{' '}
+              <strong>
+                {blueprint.dailyBudgetEur.min}–{blueprint.dailyBudgetEur.max} €
+              </strong>{' '}
+              ·{' '}
+              <strong>
+                {blueprint.dailyBudgetThb.min.toLocaleString('es-ES')}–
+                {blueprint.dailyBudgetThb.max.toLocaleString('es-ES')} THB
+              </strong>{' '}
+              (comida, transporte local, entradas; alojamiento aparte según barrio).
+            </p>
+          </section>
+
+          <section className="pl-map-preview" aria-label="Mapa preview">
+            <h3>Huella geográfica de tu viaje</h3>
+            <GuideMap
+              places={mapPlacesFromItinerary({
+                days: [blueprint.day1],
+                route: blueprint.route,
+                tripTitle: blueprint.tripTitle,
+                dailyBudgetEur: blueprint.dailyBudgetEur,
+                dailyBudgetThb: blueprint.dailyBudgetThb,
+                stayRecommendation: blueprint.stayRecommendation,
+                summary: blueprint.summary,
+                checklist: [],
+                answers,
+                generatedAt: new Date().toISOString(),
+                source: 'preview',
+              })}
+              activeDay={blueprint.day1.day}
+            />
+          </section>
 
           <article className="pl-day pl-day--free">
             <header className="pl-day__head">
-              <span className="pl-badge">Día 1 · gratis</span>
+              <span className="pl-badge">Día 1 · 100% abierto</span>
               <h3>
                 Día {blueprint.day1.day}: {blueprint.day1.title}
               </h3>
@@ -718,7 +802,7 @@ export default function PlannerApp() {
 
           <div className="pl-locked">
             <h3 className="pl-locked__title">
-              Días 2–{blueprint.days} · destinos visibles, detalle bloqueado
+              Días 2–{blueprint.days} · títulos visibles · detalle con 5 €
             </h3>
             <ul className="pl-locked__list">
               {blueprint.lockedDays.map((d) => (
@@ -735,7 +819,9 @@ export default function PlannerApp() {
                     <strong className="pl-locked__name">{d.title}</strong>
                   </div>
                   <div className="pl-locked__tease" aria-hidden="true">
-                    <span>Mañana · tarde · noche · tips · mapas</span>
+                    <span>
+                      {d.stopCount} bloques · transporte · tips · mapas
+                    </span>
                   </div>
                 </li>
               ))}
@@ -746,12 +832,11 @@ export default function PlannerApp() {
 
           <aside className="pl-paywall">
             <h3>
-              Desbloquea tu itinerario completo de {blueprint.days} días · 5 € pago único ·
-              Acceso inmediato con Stripe
+              Desbloquea tu guía interactiva de {blueprint.days} días · 5 € pago único
             </h3>
             <p>
-              Guía interactiva con rutas, mapas, tips y teléfonos útiles. Un solo pago, sin
-              suscripción.
+              Acceso inmediato + permanente en Mis guías, email con enlace mágico, mapa
+              interactivo y PDF. Creado en Bangkok por Explora Bangkok. Sin suscripción.
             </p>
             {error ? <p className="pl-error">{error}</p> : null}
             {!status?.authenticated ? (

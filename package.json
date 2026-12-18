@@ -16,7 +16,8 @@
     "enrich:reels:force": "node scripts/enrich-reels.mjs --force",
     "test:planner-rag": "node scripts/build-planner-rag.mjs && node --experimental-strip-types src/lib/planner/rag.test.ts",
     "test:planner-fulfill": "node --experimental-strip-types src/lib/planner/fulfill.test.ts",
-    "test:planner": "npm run test:planner-rag && npm run test:planner-fulfill"
+    "test:planner-generate": "node --experimental-strip-types src/lib/planner/generate.test.ts",
+    "test:planner": "npm run test:planner-rag && npm run test:planner-fulfill && npm run test:planner-generate"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",

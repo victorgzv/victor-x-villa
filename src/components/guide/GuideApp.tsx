@@ -24,9 +24,14 @@ function DayBlocks({
 }) {
   const slots = [
     { key: 'morning' as const, label: 'Mañana', block: day.morning },
+    { key: 'midday' as const, label: 'Mediodía', block: day.midday },
     { key: 'afternoon' as const, label: 'Tarde', block: day.afternoon },
     { key: 'evening' as const, label: 'Noche', block: day.evening },
-  ];
+  ].filter((s) => Boolean(s.block)) as Array<{
+    key: 'morning' | 'midday' | 'afternoon' | 'evening';
+    label: string;
+    block: NonNullable<ItineraryDay['morning']>;
+  }>;
   return (
     <div className="gd-slots">
       {slots.map(({ key, label, block }, idx) => {
@@ -36,13 +41,33 @@ function DayBlocks({
             <header>
               <span>{label}</span>
               <h4>{block.title}</h4>
+              {block.durationMins ? (
+                <em className="gd-dur">~{block.durationMins} min</em>
+              ) : null}
             </header>
             <ul>
               {block.activities.map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
-            {block.tip ? <p className="gd-tip">{block.tip}</p> : null}
+            {block.howToGetThere ? (
+              <p className="gd-tip">
+                <strong>Cómo llegar:</strong> {block.howToGetThere}
+              </p>
+            ) : null}
+            {block.localTip || block.tip ? (
+              <p className="gd-tip">{block.localTip || block.tip}</p>
+            ) : null}
+            {block.avoid ? (
+              <p className="gd-tip">
+                <strong>Evita:</strong> {block.avoid}
+              </p>
+            ) : null}
+            {block.food ? (
+              <p className="gd-tip">
+                <strong>Comer:</strong> {block.food}
+              </p>
+            ) : null}
             <div className="gd-slot-actions">
               {block.mapsQuery ? (
                 <a
@@ -62,15 +87,20 @@ function DayBlocks({
                 Ver en el mapa
               </button>
             </div>
-            {idx < slots.length - 1 && day.transport ? (
+            {idx < slots.length - 1 && (block.howToGetThere || day.transport) ? (
               <details className="gd-between print-hide">
-                <summary>Cómo llegar al siguiente bloque</summary>
-                <p>{day.transport}</p>
+                <summary>Transporte hacia el siguiente bloque</summary>
+                <p>{slots[idx + 1]?.block.howToGetThere || day.transport}</p>
               </details>
             ) : null}
           </article>
         );
       })}
+      {day.planB ? (
+        <p className="gd-planb">
+          <strong>Plan B (lluvia/calor):</strong> {day.planB}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -94,7 +124,26 @@ export default function GuideApp({
     typeof window !== 'undefined' ? loadChecklist(checklistKey) : {},
   );
   const [focusPlaceId, setFocusPlaceId] = useState<string | null>(null);
+  const [visitedDays, setVisitedDays] = useState<Record<number, boolean>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem(
+        `explora-bangkok-planner:visited:${guideId || itinerary.sessionId || 'local'}`,
+      );
+      return raw ? (JSON.parse(raw) as Record<number, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
   const places = useMemo(() => mapPlacesFromItinerary(itinerary), [itinerary]);
+  const visitedKey = `explora-bangkok-planner:visited:${guideId || itinerary.sessionId || 'local'}`;
+  useEffect(() => {
+    try {
+      localStorage.setItem(visitedKey, JSON.stringify(visitedDays));
+    } catch {
+      /* ignore */
+    }
+  }, [visitedDays, visitedKey]);
   const affiliates = useMemo(
     () => plannerAffiliates(itinerary.answers),
     [itinerary.answers],
@@ -203,11 +252,39 @@ export default function GuideApp({
         </article>
       </section>
 
+      {itinerary.stayRecommendation ? (
+        <section className="gd-section" id="alojamiento">
+          <h2>Dónde alojarte y presupuesto</h2>
+          <p>
+            <strong>{itinerary.stayRecommendation.zones.join(' · ')}</strong> —{' '}
+            {itinerary.stayRecommendation.blurb}
+          </p>
+          <p className="gd-muted">
+            Orientativo / persona / día:{' '}
+            <strong>
+              {itinerary.dailyBudgetEur.min}–{itinerary.dailyBudgetEur.max} €
+            </strong>
+            {itinerary.dailyBudgetThb ? (
+              <>
+                {' '}
+                ·{' '}
+                <strong>
+                  {itinerary.dailyBudgetThb.min.toLocaleString('es-ES')}–
+                  {itinerary.dailyBudgetThb.max.toLocaleString('es-ES')} THB
+                </strong>
+              </>
+            ) : null}{' '}
+            (comida, transporte local, entradas; alojamiento aparte).
+          </p>
+          <a href={itinerary.stayRecommendation.guideUrl}>Ver guía de barrios →</a>
+        </section>
+      ) : null}
+
       <section className="gd-section" id="personalizada">
         <h2>Sección personalizada · a tu medida</h2>
         <p className="gd-muted">
-          Rutas día a día, planes de mañana/tarde/noche, lugares con Maps y notas
-          locales ancladas en el contenido de Explora Bangkok.
+          Rutas día a día, planes de mañana/mediodía/tarde/noche, transporte entre
+          stops y notas locales ancladas en Explora Bangkok.
         </p>
 
         <div className="gd-tabs print-hide" role="tablist" aria-label="Días del itinerario">
@@ -235,7 +312,7 @@ export default function GuideApp({
                 setFocusPlaceId(null);
               }}
             >
-              Día {d.day}
+              {visitedDays[d.day] ? '✓ ' : ''}Día {d.day}
             </button>
           ))}
         </div>
@@ -243,6 +320,18 @@ export default function GuideApp({
         {itinerary.days.map((d, i) => (
           <article key={d.day} className="gd-day" hidden={activeDay !== i}>
             <header>
+              <div className="gd-day-progress print-hide">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(visitedDays[d.day])}
+                    onChange={() =>
+                      setVisitedDays((v) => ({ ...v, [d.day]: !v[d.day] }))
+                    }
+                  />{' '}
+                  Día completado
+                </label>
+              </div>
               <h3>
                 Día {d.day}: {d.title}
               </h3>

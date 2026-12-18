@@ -55,7 +55,8 @@ Copia de referencia: `.env.example`.
 ## 5. RAG (guías + Reels)
 
 - En cada `npm run build` / deploy, `scripts/build-planner-rag.mjs` regenera `src/data/planner-rag-index.generated.json`.
-- Usa metadatos curados de Reels (`title`, `topics`, `places`, `keywords`, `summary`) cuando existen.
+- Indexa las **18 guías pilar** de Explora Bangkok + ~200 Reels curados (`title`, `topics`, `places`, `keywords`, `summary`).
+- Los itinerarios y «Basado en…» solo enlazan pilares vivos (los slugs retirados redirigen 301 en `public/_redirects`).
 - Los commits diarios de Sync Instagram Reels actualizan el conocimiento del planificador sin pasos manuales.
 
 ## 6. Prueba rápida en Deploy Preview (sin Stripe/Resend)

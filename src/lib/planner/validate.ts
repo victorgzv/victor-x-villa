@@ -30,6 +30,7 @@ export const tripAnswersSchema = z
     companion: z.enum(['solo', 'pareja', 'amigos', 'familia']),
     budget: z.enum(['economico', 'equilibrado', 'confort']),
     pace: z.enum(['relajado', 'equilibrado', 'a-tope']),
+    experience: z.enum(['first', 'returning']).default('first'),
     stayArea: z
       .enum(['unknown', 'sukhumvit', 'silom', 'riverside', 'siam', 'old-town'])
       .default('unknown'),
@@ -88,6 +89,7 @@ export function parseTripAnswers(input: unknown): TripAnswers {
     companion: parsed.companion,
     budget: parsed.budget,
     pace: parsed.pace,
+    experience: parsed.experience,
     stayArea: parsed.stayArea,
     returnFrom: parsed.returnFrom,
     returnCity: parsed.returnFrom === 'bangkok' ? '' : parsed.returnCity.trim(),

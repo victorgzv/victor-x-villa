@@ -26,6 +26,7 @@ export function loadAnswers(): TripAnswers | null {
       returnFrom: parsed.returnFrom === 'other' ? 'other' : 'bangkok',
       returnCity: parsed.returnCity ?? '',
       stayArea: parsed.stayArea ?? 'unknown',
+      experience: parsed.experience === 'returning' ? 'returning' : 'first',
       note: parsed.note ?? '',
     };
   } catch {

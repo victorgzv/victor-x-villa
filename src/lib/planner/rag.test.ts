@@ -22,8 +22,18 @@ assert.ok(existsSync(INDEX_PATH), 'expected build-planner-rag to write generated
 
 resetPlannerRagCache();
 const index = getPlannerRagIndex();
-assert.ok(index.counts.guides >= 40, `expected many guides, got ${index.counts.guides}`);
+assert.equal(
+  index.counts.guides,
+  18,
+  `expected 18 pillar guides after PR #19, got ${index.counts.guides}`,
+);
 assert.ok(index.counts.reels >= 50, `expected many reels, got ${index.counts.reels}`);
+for (const chunk of index.chunks.filter((c) => c.type === 'guide')) {
+  assert.ok(
+    chunk.url.startsWith('/guias/tailandia/'),
+    `guide url should be pillar path: ${chunk.url}`,
+  );
+}
 assert.ok(
   index.chunks.some((c) => c.type === 'guide'),
   'index must include guides',

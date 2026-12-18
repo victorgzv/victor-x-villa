@@ -12,13 +12,17 @@ import {
   buildFullItinerary,
   buildRoute,
   dailyBudgetRange,
+  dailyBudgetThbRange,
   routeSummaryText,
+  stayRecommendationFor,
+  tripTitleFor,
 } from './generate.ts';
 import {
   chunksToRelatedSources,
   formatChunksForPrompt,
   retrieveForAnswers,
 } from './rag.ts';
+import { isLivePillarUrl } from './pillars.ts';
 import { resolveReturnCity } from './thailandPlan.ts';
 import type { FullItinerary, TripAnswers } from './types.ts';
 
@@ -27,6 +31,14 @@ const dayBlockSchema = z.object({
   activities: z.array(z.string()).min(1).max(4),
   tip: z.string().optional(),
   mapsQuery: z.string().optional(),
+  durationMins: z.number().optional(),
+  howToGetThere: z.string().optional(),
+  localTip: z.string().optional(),
+  avoid: z.string().optional(),
+  food: z.string().optional(),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
+  slot: z.enum(['morning', 'midday', 'afternoon', 'evening']).optional(),
 });
 
 const daySchema = z.object({
@@ -35,10 +47,12 @@ const daySchema = z.object({
   zones: z.array(z.string()).min(1).max(4),
   city: z.string(),
   morning: dayBlockSchema,
+  midday: dayBlockSchema.optional(),
   afternoon: dayBlockSchema,
   evening: dayBlockSchema,
   tips: z.array(z.string()).max(4),
   transport: z.string().optional(),
+  planB: z.string().optional(),
   guideLinks: z
     .array(z.object({ title: z.string(), url: z.string() }))
     .optional(),
@@ -60,8 +74,12 @@ export async function generateWithAi(
   const days = daysFromDuration(answers.mode, answers.duration);
   const route = buildRoute(answers);
   const budget = dailyBudgetRange(answers);
+  const budgetThb = dailyBudgetThbRange(answers);
   const retrieved = await retrieveForAnswers(answers, { limit: 16 });
-  const relatedSources = chunksToRelatedSources(retrieved);
+  const relatedSources = chunksToRelatedSources(retrieved).filter((s) => {
+    if (s.type === 'reel') return Boolean(s.url);
+    return isLivePillarUrl(s.url);
+  });
   const ragBlock = formatChunksForPrompt(retrieved);
 
   const openai = createOpenAI({
@@ -77,13 +95,16 @@ export async function generateWithAi(
       ? `MODO SOLO BANGKOK:
 - NO planifiques Chiang Mai, Phuket, Krabi ni islas.
 - Única excepción fuera: 1 día Ayutthaya/Maeklong SOLO si el viajero marcó excursión.
-- Agrupa cada día por zonas cercanas (BTS/MRT/barco).
+- Agrupa cada día por zonas cercanas (Rattanakosin+río, Chinatown/Song Wat, Silom/Lumpini, Sukhumvit/Thonglor, Chatuchak/Ari).
+- Calor: templos outdoor por la mañana; A/C (mall/café/masaje) a mediodía; río/rooftops/night markets al atardecer.
 - Alojamiento de referencia: ${labelForStay(answers.stayArea)}.
+- Experiencia: ${answers.experience === 'first' ? 'primera vez' : 'ya conoce Tailandia'}.
 - Estructura: ${route.map((r) => `Día ${r.day}: ${r.title} [${(r.zones || []).join(', ')}]`).join(' | ')}`
       : `MODO RUTA TAILANDIA:
 - Respeta EXACTAMENTE la ruta: ${route.map((r) => `${r.city} ${r.nights}n${r.isReturnBuffer ? ' [buffer vuelta]' : ''}`).join(' → ')}.
 - Vuelo de vuelta desde: ${resolveReturnCity(answers)} (returnFrom=${answers.returnFrom}).
 - REGLA: ≥ ~24 h en la ciudad de salida antes del vuelo internacional.
+- Incluye tramos realistas (vuelo/tren nocturno/ferry) en howToGetThere del primer bloque del día de traslado.
 - ${bufferNoteFor(answers, route)}`;
 
   try {
@@ -95,11 +116,13 @@ export async function generateWithAi(
 
 Reglas:
 - Tono directo. Nunca uses «hablamos de» ni «se trata de».
-- No inventes precios exactos ni horarios de apertura.
-- Cada día: zones[], morning/afternoon/evening con mapsQuery útil.
-- Prioriza lugares, tips y enlaces del CONTEXTO EXPLORA BANGKOK (guías escritas y Reels). Es la fuente de verdad.
-- En guideLinks usa solo URLs del contexto (guías /guias/... o permalinks de Reels).
-- Compañeros: ${answers.companion}. Presupuesto: ${answers.budget}. Ritmo: ${answers.pace}.
+- No inventes precios exactos, visados, leyes ni horarios de apertura como hechos cerrados. Presupuestos solo orientativos.
+- Cada día: zones[], morning (+ midday opcional) / afternoon / evening.
+- Cada bloque: mapsQuery, durationMins, howToGetThere (desde la parada anterior: línea BTS/MRT/estación, muelle, Grab o intercity), localTip, avoid, food si encaja, lat/lng reales en Tailandia cuando los sepas.
+- Cada día: planB (lluvia o calor extremo).
+- Prioriza lugares, tips y enlaces del CONTEXTO EXPLORA BANGKOK (18 guías pilar + Reels). Es la fuente de verdad.
+- En guideLinks usa SOLO URLs del contexto que sean guías pilar /guias/tailandia/... o permalinks de Reels. Nunca inventes slugs viejos.
+- Compañeros: ${answers.companion}. Presupuesto: ${answers.budget} (~${budget.min}–${budget.max} € / ~${budgetThb.min}–${budgetThb.max} THB orientativo). Ritmo: ${answers.pace}.
 - Mes: ${answers.month}. Prioridades: ${interestLabels}. Nota: ${answers.note || '(ninguna)'}.
 - Exactamente ${days} días.
 
@@ -116,9 +139,13 @@ ${ragBlock || '(sin chunks; usa conocimiento general prudente de Bangkok/Tailand
         day: i + 1,
         city: d.city || d.zones.join(' · '),
         zones: d.zones?.length ? d.zones : [d.city || 'Bangkok'],
+        guideLinks: (d.guideLinks || []).filter((g) => isLivePillarUrl(g.url) || g.url.includes('instagram.com')),
       })),
       route,
+      tripTitle: tripTitleFor(answers, route),
       dailyBudgetEur: budget,
+      dailyBudgetThb: budgetThb,
+      stayRecommendation: stayRecommendationFor(answers),
       summary: object.summary || routeSummaryText(answers, route),
       checklist: object.checklist,
       answers,

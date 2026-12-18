@@ -157,8 +157,8 @@ export const BANGKOK_STEPS = [
   },
   {
     id: 'style',
-    title: 'Presupuesto y ritmo',
-    hint: 'Presupuesto diario y ritmo del día a día.',
+    title: 'Presupuesto, ritmo y experiencia',
+    hint: 'Presupuesto diario, ritmo y si es tu primera vez.',
   },
   {
     id: 'stay',
@@ -173,7 +173,7 @@ export const BANGKOK_STEPS = [
   {
     id: 'note',
     title: '¿Algo más?',
-    hint: 'Opcional: llegada, vegetariano, primera vez…',
+    hint: 'Opcional: llegada, vegetariano, restricciones…',
   },
 ] as const;
 
@@ -190,8 +190,8 @@ export const THAILAND_STEPS = [
   },
   {
     id: 'style',
-    title: 'Estilo y presupuesto',
-    hint: 'Presupuesto diario y ritmo del viaje.',
+    title: 'Presupuesto, ritmo y experiencia',
+    hint: 'Presupuesto diario, ritmo y si es tu primera vez.',
   },
   {
     id: 'interests',
@@ -211,14 +211,32 @@ export const THAILAND_STEPS = [
 ] as const;
 
 export const VALUE_INCLUDES = [
-  'Rutas optimizadas por zonas y transporte (BTS, MRT, barco y cómo moverte)',
-  'Planes detallados de mañana, tarde y noche para cada día',
-  'Mapa interactivo (OpenStreetMap) con pines por día y «Abrir en Google Maps» en cada stop',
-  'Lugares concretos con enlaces directos a Google Maps (restaurantes, cafés, mercados, rooftops, templos)',
-  'Teléfonos útiles y de emergencia (1155, 191, 1669, 199, BKK, DMK)',
-  'Checklist interactiva, tips locales y versión lista para imprimir / PDF',
-  'Actividades GetYourGuide alineadas a tus intereses + recursos de partners',
+  'Ruta sin dar vueltas: días agrupados por zona (BTS, MRT, ferry, Grab)',
+  'Mapa interactivo con pines, ruta del día y «Abrir en Google Maps» en cada stop',
+  'Cómo llegar entre paradas + trucos locales y errores de novato a evitar',
+  'Presupuesto orientativo diario en THB y € (alojamiento, comida, transporte, entradas)',
+  'Plan B si llueve o hace demasiado calor',
+  'Checklist guardada en el móvil + PDF listo para imprimir',
+  'Teléfonos útiles (1155, 191, 1669, 199, BKK, DMK) y chuleta de aeropuertos',
+  'Acceso permanente en Mis guías + email con enlace mágico',
 ] as const;
+
+export const HERO_HIGHLIGHTS = [
+  'Ruta sin dar vueltas',
+  'Mapa + Google Maps',
+  'Transporte real',
+  'Presupuesto THB/€',
+  'Plan B lluvia/calor',
+  'Checklist + PDF',
+] as const;
+
+export const EXPERIENCE_OPTIONS: Array<{
+  id: import('./types.ts').Experience;
+  label: string;
+}> = [
+  { id: 'first', label: 'Primera vez en Tailandia' },
+  { id: 'returning', label: 'Ya he estado / vuelvo' },
+];
 
 export const BANGKOK_EMERGENCY_PHONES: UsefulPhone[] = [
   {
@@ -272,6 +290,7 @@ export function defaultAnswers(mode: PlannerMode = 'bangkok'): import('./types.t
     companion: 'pareja',
     budget: 'equilibrado',
     pace: 'equilibrado',
+    experience: 'first',
     stayArea: 'unknown',
     returnFrom: 'bangkok',
     returnCity: '',
