@@ -531,6 +531,9 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;
   let activeTopic: TopicId | null = null;
   let reelsExpanded = false;
+  /** Prefetch nearby reel thumbs in the horizontal scroller (native lazy is viewport-Y biased). */
+  let reelsThumbObserver: IntersectionObserver | null = null;
+  const REELS_EAGER_THUMB_COUNT = 8;
 
   const indexByUrl = new Map(options.guidesIndex.map((g) => [g.url.replace(/\/$/, ''), g]));
 
@@ -754,9 +757,107 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     updateReelsCollapseUi();
   }
 
+  function disconnectReelThumbObserver(): void {
+    reelsThumbObserver?.disconnect();
+    reelsThumbObserver = null;
+  }
+
+  function markReelThumbState(
+    thumb: HTMLElement,
+    img: HTMLImageElement,
+    state: 'loading' | 'loaded' | 'error',
+  ): void {
+    thumb.classList.toggle('is-loading', state === 'loading');
+    thumb.classList.toggle('is-loaded', state === 'loaded');
+    thumb.classList.toggle('is-error', state === 'error');
+    img.classList.toggle('is-loaded', state === 'loaded');
+  }
+
+  function loadReelThumbnail(img: HTMLImageElement): void {
+    if (img.dataset.reelThumbState === 'loaded' || img.dataset.reelThumbState === 'loading') {
+      return;
+    }
+    const thumb = img.closest<HTMLElement>('.reel-thumbnail');
+    if (!thumb) return;
+
+    const src = img.dataset.src?.trim();
+    if (!src) {
+      img.dataset.reelThumbState = 'error';
+      markReelThumbState(thumb, img, 'error');
+      return;
+    }
+
+    img.dataset.reelThumbState = 'loading';
+    markReelThumbState(thumb, img, 'loading');
+
+    const finishLoaded = () => {
+      img.dataset.reelThumbState = 'loaded';
+      markReelThumbState(thumb, img, 'loaded');
+    };
+    const finishError = () => {
+      img.dataset.reelThumbState = 'error';
+      markReelThumbState(thumb, img, 'error');
+    };
+
+    img.addEventListener('load', finishLoaded, { once: true });
+    img.addEventListener('error', finishError, { once: true });
+    img.src = src;
+    // Cached / already-decoded images often skip a second "load" event.
+    if (img.complete) {
+      if (img.naturalWidth > 0) finishLoaded();
+      else finishError();
+    }
+  }
+
+  function wireReelThumbnails(): void {
+    if (!reelsGrid) return;
+    disconnectReelThumbObserver();
+
+    const thumbs = [...reelsGrid.querySelectorAll<HTMLElement>('.reel-thumbnail')];
+    thumbs.forEach((thumb, index) => {
+      const img = thumb.querySelector<HTMLImageElement>('img[data-reel-thumb]');
+      if (!img) return;
+      if (index < REELS_EAGER_THUMB_COUNT) {
+        loadReelThumbnail(img);
+      }
+    });
+
+    if (typeof IntersectionObserver === 'undefined') {
+      thumbs.forEach((thumb) => {
+        const img = thumb.querySelector<HTMLImageElement>('img[data-reel-thumb]');
+        if (img) loadReelThumbnail(img);
+      });
+      return;
+    }
+
+    // Prefetch ~1–2 card widths ahead/behind inside the horizontal track.
+    reelsThumbObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const img = entry.target.querySelector<HTMLImageElement>('img[data-reel-thumb]');
+          if (img) {
+            loadReelThumbnail(img);
+            reelsThumbObserver?.unobserve(entry.target);
+          }
+        }
+      },
+      {
+        root: reelsGrid,
+        rootMargin: '0px 140% 0px 140%',
+        threshold: 0.01,
+      },
+    );
+
+    thumbs.slice(REELS_EAGER_THUMB_COUNT).forEach((thumb) => {
+      reelsThumbObserver?.observe(thumb);
+    });
+  }
+
   function renderReels(reels: ReelEntry[], queryLabel: string, expandByDefault = false): void {
     if (!reelsSection || !reelsGrid) return;
     if (!options.showReels || reels.length === 0) {
+      disconnectReelThumbObserver();
       reelsSection.hidden = true;
       reelsGrid.innerHTML = '';
       if (reelsResultsCount) reelsResultsCount.textContent = '';
@@ -774,7 +875,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
     }
     updateReelsCollapseUi();
     reelsGrid.innerHTML = reels
-      .map((reel) => {
+      .map((reel, index) => {
         const caption = reel.caption || 'Reel de Instagram de Explora Bangkok';
         const altCaption = `Miniatura del reel: ${truncateByCodePoints(caption, 80)}`;
         const dateLabel = reel.timestamp ? formatReelPublicationDate(reel.timestamp) : '';
@@ -783,6 +884,8 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
           dateLabel && dateIso
             ? `<time class="reel-date" datetime="${escapeHtml(dateIso)}">${escapeHtml(dateLabel)}</time>`
             : '';
+        const eager = index < REELS_EAGER_THUMB_COUNT;
+        const fetchPriority = index < 2 ? 'high' : 'auto';
         return `
           <a
             href="${escapeHtml(reel.permalink)}"
@@ -791,8 +894,19 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
             class="reel-card"
             role="listitem"
           >
-            <div class="reel-thumbnail">
-              <img src="${escapeHtml(reel.thumbnailPath)}" alt="${escapeHtml(altCaption)}" loading="lazy" width="156" height="278" />
+            <div class="reel-thumbnail is-loading">
+              <div class="reel-thumb-skeleton" aria-hidden="true"></div>
+              <div class="reel-thumb-spinner" aria-hidden="true"></div>
+              <img
+                data-reel-thumb
+                data-src="${escapeHtml(reel.thumbnailPath)}"
+                alt="${escapeHtml(altCaption)}"
+                width="156"
+                height="278"
+                decoding="async"
+                ${eager ? `fetchpriority="${fetchPriority}"` : ''}
+                class="reel-thumb-img"
+              />
               <div class="reel-play-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
               </div>
@@ -803,6 +917,7 @@ export function mountGuiasSearch(root: HTMLElement, options: GuiasSearchOptions)
         `;
       })
       .join('');
+    wireReelThumbnails();
     scheduleReelsScrollButtonUpdate();
   }
 
