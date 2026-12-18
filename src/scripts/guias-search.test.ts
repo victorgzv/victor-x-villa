@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isExcludedReelRecord } from '../../scripts/reel-exclusions.mjs';
-import { guideMatchesTopic } from './topic-filters.ts';
+import {
+  guideMatchesTopic,
+  reelMatchesTopic,
+  TOPIC_PILLS,
+  type TopicId,
+} from './topic-filters.ts';
 import {
   formatReelPublicationDate,
   guideUrlKey,
@@ -165,6 +170,86 @@ const legacyFallback: ReelEntry = {
 };
 assert.equal(reelHasCuratedMetadata(legacyFallback), false);
 assert.equal(reelMatchesQuery(legacyFallback, 'vino'), true);
+
+// Category pills must use primary topics/places — not passing caption mentions.
+const restaurantNearBts: ReelEntry = {
+  caption: 'Cenamos cerca del BTS y luego volvimos en Grab al hotel.',
+  transcript: 'El restaurante está al lado del metro.',
+  permalink: 'https://www.instagram.com/reel/restaurant-bts/',
+  thumbnailPath: '/reels/restaurant-bts.webp',
+  title: 'Cena en Bangkok',
+  topics: ['comida', 'restaurante'],
+  places: ['Bangkok'],
+  keywords: ['restaurante', 'cena', 'bts', 'grab', 'metro'],
+  summary: 'Cena en un restaurante de Bangkok cerca del BTS.',
+};
+assert.equal(reelMatchesTopic(restaurantNearBts, 'transporte'), false);
+assert.equal(reelMatchesTopic(restaurantNearBts, 'bangkok'), true);
+
+const visaPassingMention: ReelEntry = {
+  caption: 'La entrada no incluye casco. Luego hablamos del pasaporte.',
+  transcript: '',
+  permalink: 'https://www.instagram.com/reel/entrada-casco/',
+  thumbnailPath: '/reels/entrada.webp',
+  title: 'Cena en barco por Bangkok',
+  topics: ['comida'],
+  places: ['Bangkok'],
+  keywords: ['cena', 'barco', 'bangkok'],
+  summary: 'Cenar en barco por Bangkok: la entrada no incluye casco.',
+};
+assert.equal(reelMatchesTopic(visaPassingMention, 'visados'), false);
+
+function isFoodPrimaryReel(reel: ReelEntry): boolean {
+  const hay = `${reel.title || ''} ${(reel.topics || []).join(' ')} ${reel.summary || ''}`;
+  return /comida|restaurante|gastronom|street food|hot\s*pot|cena|desayun|vino|yadom|supermercado/i.test(
+    hay,
+  );
+}
+
+for (const pill of TOPIC_PILLS) {
+  const hits = reels.filter((r) => reelMatchesTopic(r, pill.id as TopicId));
+  assert.ok(hits.length >= 1, `expected curated reel(s) for pill "${pill.label}"`);
+}
+
+const transporteHits = reels.filter((r) => reelMatchesTopic(r, 'transporte'));
+assert.ok(transporteHits.length >= 1, 'expected transporte reel(s)');
+assert.equal(
+  transporteHits.filter(isFoodPrimaryReel).length,
+  0,
+  'Transporte pill must not include restaurant / food-primary Reels',
+);
+
+const visadosHits = reels.filter((r) => reelMatchesTopic(r, 'visados'));
+assert.ok(visadosHits.length >= 1, 'expected visados reel(s)');
+assert.equal(
+  visadosHits.filter((r) =>
+    /comida|street food|hot\s*pot|restaurante/i.test(`${(r.topics || []).join(' ')}`),
+  ).length,
+  0,
+  'Visados pill must not include food-topic Reels',
+);
+
+const bangkokHits = reels.filter((r) => reelMatchesTopic(r, 'bangkok'));
+assert.ok(bangkokHits.length >= 1, 'expected bangkok reel(s)');
+assert.ok(
+  bangkokHits.every((r) =>
+    (r.places || []).some((p) => /bangkok/i.test(p)) ||
+    (r.topics || []).some((t) => /bangkok/i.test(t)),
+  ),
+  'Bangkok pill should only match Reels with Bangkok in places/topics',
+);
+
+const destinosHits = reels.filter((r) => reelMatchesTopic(r, 'destinos'));
+assert.ok(destinosHits.length >= 1, 'expected destinos reel(s)');
+
+const itinerariosHits = reels.filter((r) => reelMatchesTopic(r, 'itinerarios'));
+assert.ok(itinerariosHits.length >= 1, 'expected itinerarios reel(s)');
+assert.ok(
+  itinerariosHits.every((r) =>
+    (r.topics || []).some((t) => /itinerario|ruta/i.test(t)),
+  ),
+  'Itinerarios pill should require an itinerario/ruta topic',
+);
 
 const guides = JSON.parse(
   readFileSync(join(ROOT, 'public/guides-search-index.json'), 'utf-8'),

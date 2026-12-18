@@ -85,7 +85,10 @@ const PLACE_RULES = [
   { label: 'Khao Yai', patterns: [/\bkhao\s*yai\b/, /\bkaohyai\b/, /\bkhaoyai\b/] },
   { label: 'Khao Sok', patterns: [/\bkhao\s*sok\b/] },
   { label: 'Kanchanaburi', patterns: [/\bkanchanaburi\b/] },
-  { label: 'Erawan', patterns: [/\berawan\b/] },
+  {
+    label: 'Erawan',
+    patterns: [/\berawan\b.{0,20}\b(cascada|waterfall|kanchanaburi|parque)\b/, /\b(cascada|waterfall|kanchanaburi).{0,20}\berawan\b/],
+  },
   { label: 'Hua Hin', patterns: [/\bhua\s*hin\b/] },
   { label: 'Pattaya', patterns: [/\bpattaya\b/] },
   { label: 'Sukhothai', patterns: [/\bsukhothai\b/] },
@@ -188,31 +191,56 @@ const TOPIC_RULES = [
   },
   {
     topic: 'visado',
-    keywords: ['visado', 'visa', 'entrada', 'migración'],
-    any: [/\bvisado\b/, /\bvisa\b/, /\btdac\b/, /\binmigraci[oó]n\b/, /\bdtv\b/],
+    keywords: ['visado', 'visa', 'migración', 'tdac', 'dtv'],
+    // Strong visa cues only — never fire on ambiguous "entrada".
+    any: [
+      /\bvisados?\b/,
+      /\bvisa\b/,
+      /\btdac\b/,
+      /\bdtv\b/,
+      /\binmigraci[oó]n\b/,
+      /\bpr[oó]rroga\b/,
+      /\bsin visado\b/,
+      /\bexenci[oó]n de visado\b/,
+    ],
   },
   {
     topic: 'transporte',
-    keywords: ['transporte', 'moverse'],
+    keywords: ['transporte', 'moverse', 'cómo ir'],
+    // Primary transport subject only — NOT bare BTS/Grab/metro location mentions.
     any: [
       /\btransporte\b/,
-      /\btren\b/,
-      /\bbus\b/,
-      /\bautob[uú]s\b/,
+      /\bc[oó]mo (?:ir|llegar|mover(?:te|se)?)\b/,
+      /\bmover(?:te|se) (?:por|en|con)\b/,
+      /\btuk-?tuks?\b/,
+      /\bsongthaew\b/,
+      /\btren (?:nocturno|japon|japon[eé]s|a )\b/,
       /\bferry\b/,
-      /\bgrab\b/,
-      /\bbts\b/,
-      /\bmrt\b/,
-      /\bmetro\b/,
-      /\btaxi\b/,
-      /\bavion\b/,
-      /\bavión\b/,
+      /\balquilar (?:moto|coche|coche|bicicleta)\b/,
+      /\bpasaje (?:de |en )?(?:avion|avión|bus|tren)\b/,
     ],
   },
   {
     topic: 'aeropuerto',
     keywords: ['aeropuerto'],
-    any: [/\baeropuerto\b/, /\bsuvarnabhumi\b/, /\bdon\s*mueang\b/],
+    // Airport as the subject (transfers, tips), not just eating there.
+    any: [
+      /\baeropuerto\b.{0,40}\b(?:llegar|salir|transfer|traslado|como ir|c[oó]mo ir|suvarnabhumi|don mueang)\b/,
+      /\b(?:llegar|salir|transfer|traslado|como ir|c[oó]mo ir).{0,40}\baeropuerto\b/,
+      /\bsuvarnabhumi\b/,
+      /\bdon\s*mueang\b/,
+    ],
+  },
+  {
+    topic: 'itinerario',
+    keywords: ['itinerario', 'ruta', 'días'],
+    any: [
+      /\bitinerario\b/,
+      /\bruta de\b/,
+      /\b\d+\s*d[ií]as\b/,
+      /\b\d+\s*semanas?\b/,
+      /\bplan(?:es)? de viaje\b/,
+    ],
   },
   {
     topic: 'templo',
@@ -326,6 +354,118 @@ function detectTopicsAndKeywords(corpus) {
   return { topics: uniq(topics), keywords: uniq(keywords) };
 }
 
+const FOOD_TOPICS = new Set(['comida', 'street food', 'hot pot', 'mercado', 'vino']);
+const PILL_CATEGORY_TOPICS = new Set(['transporte', 'aeropuerto', 'visado', 'itinerario']);
+
+/**
+ * Drop category tags that only appear because of passing mentions when another
+ * subject (especially food) is clearly primary.
+ */
+function refinePrimaryTopics(topics, corpus, caption = '') {
+  let next = [...topics];
+  const hasFood = next.some((t) => FOOD_TOPICS.has(t));
+  const opening = normalize(stripFollowNoise(caption)).slice(0, 160);
+
+  const opensWithVisa = /^(?:.*\b)?(visados?|visas?\b|tdac|dtv)\b/.test(opening);
+  const opensWithTransport =
+    /^(?:.*\b)?(transporte|tuk-?tuk|tren|ferry|songthaew|c[oó]mo ir|alquilar moto)/.test(
+      opening,
+    );
+  const opensWithFood = /\b(comida|cenar|restaurante|comer|almorzar|desayun|food|street food)\b/.test(
+    opening,
+  );
+
+  // Food/restaurant Reels must not land in Transporte / aeropuerto pills just
+  // because they mention BTS, Grab, "cómo llegar", or package "transporte".
+  if (hasFood) {
+    next = next.filter((t) => t !== 'transporte' && t !== 'aeropuerto');
+    if (next.includes('visado')) {
+      if (opensWithFood || !opensWithVisa) {
+        // Food hook (e.g. snacks at immigration) or visa only in passing.
+        next = next.filter((t) => t !== 'visado');
+      } else {
+        // Visa-primary Reel that also matched food noise — keep visado, drop food.
+        next = next.filter((t) => !FOOD_TOPICS.has(t));
+      }
+    }
+    if (next.includes('itinerario')) {
+      // Food Reels that casually say "X días" / "ruta" are not itineraries.
+      if (opensWithFood || !/\bitinerario\b|\b\d+\s*d[ií]as\b|\bruta de\b/.test(opening)) {
+        next = next.filter((t) => t !== 'itinerario');
+      }
+    }
+  }
+
+  // Tip-list / lifestyle Reels: keep transporte only when it opens the piece.
+  const lifestyle = next.some((t) =>
+    ['Songkran', 'año nuevo chino', 'trabajo', 'idioma', 'familia', 'spa'].includes(t),
+  );
+  if (lifestyle && next.includes('transporte') && !opensWithTransport && !hasFood) {
+    next = next.filter((t) => t !== 'transporte');
+  }
+
+  // Prefer a short primary set: non-pill topics first, then at most one pill category.
+  const primary = next.filter((t) => !PILL_CATEGORY_TOPICS.has(t));
+  const categories = next.filter((t) => PILL_CATEGORY_TOPICS.has(t));
+  if (primary.length >= 1 && categories.length > 1) {
+    const preferred =
+      categories.find((t) => t === 'visado' && opensWithVisa) ||
+      categories.find((t) => t === 'transporte' && opensWithTransport) ||
+      categories[0];
+    next = uniq([...primary, preferred]);
+  }
+
+  // Cap topic noise.
+  if (next.length > 4) {
+    const preferredOrder = [
+      'vino',
+      'comida',
+      'street food',
+      'hot pot',
+      'yadom',
+      'taller',
+      'visado',
+      'transporte',
+      'itinerario',
+      'templo',
+      'spa',
+      'mercado',
+      'playa',
+      'familia',
+      'aeropuerto',
+      'idioma',
+      'trabajo',
+      'rooftop',
+      'año nuevo chino',
+      'Songkran',
+    ];
+    next = preferredOrder.filter((t) => next.includes(t)).slice(0, 4);
+  }
+
+  return next;
+}
+
+const TITLE_TOPIC_PRIORITY = [
+  'vino',
+  'yadom',
+  'hot pot',
+  'comida',
+  'street food',
+  'taller',
+  'visado',
+  'transporte',
+  'itinerario',
+  'templo',
+  'spa',
+  'mercado',
+  'playa',
+  'familia',
+  'rooftop',
+  'aeropuerto',
+  'idioma',
+  'trabajo',
+];
+
 function buildTitle(reel, topics, places) {
   const preferredPlace =
     places.find((p) =>
@@ -336,7 +476,7 @@ function buildTitle(reel, topics, places) {
     places.find((p) => !['Tailandia', 'GranMonte', 'VinCotto'].includes(p)) ||
     places[0] ||
     '';
-  const topic = topics[0] || '';
+  const topic = TITLE_TOPIC_PRIORITY.find((t) => topics.includes(t)) || topics[0] || '';
   if (topic && preferredPlace) {
     return `${topic[0].toUpperCase()}${topic.slice(1)} en ${preferredPlace}`;
   }
@@ -350,7 +490,24 @@ function enrichDeterministic(reel) {
   const transcript = String(reel.transcript || '');
   const corpus = normalize(`${caption}\n${transcript}`);
   const places = detectPlaces(corpus);
-  const { topics, keywords: topicKeywords } = detectTopicsAndKeywords(corpus);
+  const detected = detectTopicsAndKeywords(corpus);
+  const topics = refinePrimaryTopics(detected.topics, corpus, caption);
+  const topicKeywords = detected.keywords.filter((keyword) => {
+    // If we dropped a category topic, also drop its dedicated keywords.
+    if (!topics.includes('transporte') && /^(transporte|moverse|cómo ir)$/i.test(keyword)) {
+      return false;
+    }
+    if (!topics.includes('visado') && /^(visado|visa|migración|tdac|dtv)$/i.test(keyword)) {
+      return false;
+    }
+    if (!topics.includes('aeropuerto') && /^aeropuerto$/i.test(keyword)) {
+      return false;
+    }
+    if (!topics.includes('itinerario') && /^(itinerario|ruta|días)$/i.test(keyword)) {
+      return false;
+    }
+    return true;
+  });
   const hashtags = extractHashtags(caption);
 
   // Wine safety: never let a bare "vino" verb leak into keywords without wine context.
@@ -382,13 +539,16 @@ Devuelve SOLO JSON válido con esta forma exacta:
 {"title":"...","topics":["..."],"places":["..."],"keywords":["..."],"summary":"..."}
 
 Reglas:
-- Español limpio y específico a lo que el Reel trata de verdad.
-- topics: 2–6 temas reales (comida, vino, taller, templo, transporte, visado, spa…).
-- places: destinos/locales reales mencionados de forma relevante.
+- Español limpio y específico a lo que el Reel trata de verdad (tema PRINCIPAL).
+- topics: 1–4 temas PRIMARIOS únicamente. No etiquetes menciones de paso.
+- places: destinos/locales donde ocurre el Reel de forma relevante.
 - keywords: términos de búsqueda útiles; NO copies verbos incidentales ni stopwords del caption.
+- IMPORTANTE categoría Transporte: solo si el Reel ENSEÑA o trata transporte (cómo ir, tuk-tuk, tren, ferry, alquilar moto…). Un restaurante que diga "cerca del BTS/MRT/Grab" NO es transporte.
+- IMPORTANTE categoría Visados: solo si el Reel trata visados/visa/TDAC/DTV/inmigración. "La entrada no incluye…" o una mención de paso NO cuenta.
 - IMPORTANTE: "vino" en español puede ser verbo (venir) o bebida. Solo incluye vino/viñedo/bodega si el Reel es realmente sobre vino, viñedos o bodegas (p.ej. GranMonte). Si dice "mi hermana vino a…" NO uses "vino".
+- Si el Reel es de comida/restaurante, topics debe centrarse en comida/gastronomía — no añadas transporte/visado por menciones laterales.
 - summary: una frase temática (máx ~160 caracteres), no un copy de marketing de Instagram.
-- title: título corto temático (no el caption completo).`;
+- title: título corto temático según el tema principal (no el caption completo).`;
 
 async function enrichWithOpenAI(reel) {
   const userContent = [
