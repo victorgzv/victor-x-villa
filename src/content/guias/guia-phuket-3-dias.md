@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-phuket-3-dias.webp"
+coverAlt: "Playa Kata en Phuket, bahía de arena y agua turquesa con sombrillas azules"
 keywords:
   - "qué ver en Phuket"
   - "Phuket en 3 días"

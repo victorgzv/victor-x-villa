@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/norte-de-tailandia-2-semanas-itinerario.webp"
+coverAlt: "Cordilleras boscosas vistas desde Doi Inthanon, norte de Tailandia"
 keywords:
   - "norte de Tailandia en 2 semanas"
   - "itinerario norte de Tailandia"

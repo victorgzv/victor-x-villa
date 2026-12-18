@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/visado-tailandia-espanoles.webp"
+coverAlt: "Interior del aeropuerto Suvarnabhumi (BKK) en Bangkok, con techo tensado y avión de Thai Airways"
 keywords:
   - "visado Tailandia españoles"
   - "exención de visado Tailandia 30 días"

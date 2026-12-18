@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/rooftops-miradores-bangkok.webp"
+coverAlt: "Skyline de Bangkok al anochecer desde un mirador, con rascacielos iluminados"
 keywords:
   - "miradores Bangkok"
   - "Mahanakhon Skywalk"

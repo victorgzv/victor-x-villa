@@ -1,29 +1,34 @@
 # Guide hero image sources
 
-All hero images for consolidated guides are downloaded and optimized locally under
-`public/images/guides/` (WebP + JPEG fallback). No external hotlinks.
+All hero images for the 18 consolidated guides are downloaded and optimized locally under
+`public/images/guides/` (WebP + JPEG fallback at 1600×900). No external hotlinks.
 
-License: [Unsplash License](https://unsplash.com/license) (free to use) unless noted.
+Every file below was visually inspected against the guide topic: Thailand location + exact
+subject match. Sources are Wikimedia Commons (CC0 / Public Domain / CC BY / CC BY-SA).
 
-| Guide slug | Source | Notes / alt theme |
-|---|---|---|
-| `guia-bangkok-primer-viaje` | Unsplash `photo-1508009603885-50cf7c579365` | Skyline / Bangkok |
-| `donde-alojarse-en-bangkok-barrios` | Unsplash `photo-1563492065599-3520f775eeed` | City lodging context |
-| `moverse-por-bangkok-transporte` | Unsplash `photo-1528183429752-a97d0bf99b5a` | Travel / mobility |
-| `templos-y-chao-phraya-bangkok` | Unsplash `photo-1528181304800-259b08848526` | Temple / Thailand |
-| `comida-callejera-bangkok` | Unsplash `photo-1562565652-a0d8f0c59eb4` | Street food |
-| `rooftops-miradores-bangkok` | Unsplash `photo-1580619305218-8423a7ef79b4` | City viewpoint |
-| `mercados-y-barrios-bangkok` | Unsplash `photo-1513415756790-2ac1db1297d0` | Market / street scene |
-| `excursion-ayutthaya-desde-bangkok` | Unsplash `photo-1508009603885-50cf7c579365` | Historic Thailand |
-| `visado-tailandia-espanoles` | Unsplash `photo-1436491865332-7a61a109cc05` | Airplane / travel |
-| `consejos-practicos-tailandia` | Unsplash `photo-1488646953014-85cb44e25828` | Travel essentials |
-| `itinerarios-clasicos-tailandia` | Unsplash `photo-1493976040374-85c8e12f0c0e` | Japan/Asia travel mood (generic itinerary) |
-| `guia-chiang-mai` | Unsplash `photo-1596402184320-417e7178b2cd` | Northern Thailand |
-| `guia-chiang-rai-3-dias` | Unsplash `photo-1528181304800-259b08848526` | Temple north |
-| `guia-pai-tailandia` | Unsplash `photo-1506665531195-3566af2b4dfa` | Mountains / Pai vibe |
-| `norte-de-tailandia-2-semanas-itinerario` | Unsplash `photo-1464822759023-fed622ff2c3b` | Mountains |
-| `guia-phuket-3-dias` | Unsplash `photo-1589394815804-964ed0be2eb5` | Beach / islands |
-| `guia-koh-lanta` | Unsplash `photo-1507525428034-b723cf961d3e` | Beach |
-| `guia-khao-sok` | Unsplash `photo-1469474968028-56623f02e42e` | Nature / jungle lake mood |
+Optimization: `sharp` resize cover 1600×900, WebP quality ≈78, JPEG mozjpeg ≈85.
+Spanish `coverAlt` in each guide’s frontmatter describes the actual photo.
 
-Optimization: resized to 1600×900, WebP q≈78 via `sharp`. Alt text in Spanish is set on the guide page as `Portada: {title}`.
+| Guide slug | Commons file | Photographer | License | What the photo shows |
+|---|---|---|---|---|
+| `guia-bangkok-primer-viaje` | [Wat Arun Ratchawararam.jpg](https://commons.wikimedia.org/wiki/File:Wat_Arun_Ratchawararam.jpg) | Peerakit Komson | CC BY-SA 4.0 | Wat Arun prangs, Bangkok |
+| `donde-alojarse-en-bangkok-barrios` | [Bangkok - City skyline at sunset.JPG](https://commons.wikimedia.org/wiki/File:Bangkok_-_City_skyline_at_sunset.JPG) | Azreey | CC BY-SA 3.0 | Bangkok skyline at sunset |
+| `moverse-por-bangkok-transporte` | [BTS Skytrain Sukhumvit Line at Phaya Thai Station.jpg](https://commons.wikimedia.org/wiki/File:BTS_Skytrain_Sukhumvit_Line_at_Phaya_Thai_Station.jpg) | Warikowit | CC BY 4.0 | BTS Skytrain at Phaya Thai |
+| `templos-y-chao-phraya-bangkok` | [Grand Palace Bangkok.jpg](https://commons.wikimedia.org/wiki/File:Grand_Palace_Bangkok.jpg) | D.Alyoshin | CC BY-SA 3.0 | Grand Palace / Wat Phra Kaew |
+| `comida-callejera-bangkok` | [Bangkok Street Food.jpg](https://commons.wikimedia.org/wiki/File:Bangkok_Street_Food.jpg) | Radek Kucharski | CC BY 2.0 | Bangkok street-food wok at night |
+| `rooftops-miradores-bangkok` | [Twilight… Ratchadamri… sergei.gussev.jpg](https://commons.wikimedia.org/wiki/File:Twilight_over_the_modern_city_skyline_in_Ratchadamri_district,_Bangkok,_Thailand,_July_2019_-_Flickr_-_sergei.gussev.jpg) | Sergei Gussev | CC BY 4.0 | Bangkok twilight skyline (Ratchadamri) |
+| `mercados-y-barrios-bangkok` | [2016… Ulica Yaowarat (05).jpg](https://commons.wikimedia.org/wiki/File:2016_Bangkok,_Dystrykt_Samphanthawong,_Ulica_Yaowarat_(05).jpg) | Marcin Konsek | CC BY-SA 4.0 | Yaowarat Road, Bangkok Chinatown |
+| `excursion-ayutthaya-desde-bangkok` | [Wat Chaiwatthanaram.jpg](https://commons.wikimedia.org/wiki/File:Wat_Chaiwatthanaram.jpg) | Christophe95 | CC BY-SA 4.0 | Wat Chaiwatthanaram, Ayutthaya |
+| `visado-tailandia-espanoles` | [Suvarnabhumi Airport.jpg](https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport.jpg) | Jim Newberry | CC BY-SA 4.0 | Suvarnabhumi Airport (BKK) interior |
+| `consejos-practicos-tailandia` | [(THA-Bangkok) Taxi and tuk-tuks… (1).jpg](https://commons.wikimedia.org/wiki/File:(THA-Bangkok)_Taxi_and_tuk-tuks_on_Ratchadamri_Road_2024-02-10_(1).jpg) | S5A-0043 | CC BY 2.0 | Bangkok taxis and tuk-tuks |
+| `itinerarios-clasicos-tailandia` | [Ko Phi Phi Don.jpg](https://commons.wikimedia.org/wiki/File:Ko_Phi_Phi_Don.jpg) | Vincent | Public domain | Ko Phi Phi Don bay / limestone cliffs |
+| `guia-chiang-mai` | [20171105 Tha Phae Gate… DxO.jpg](https://commons.wikimedia.org/wiki/File:20171105_Tha_Phae_Gate_Chiang_Mai_9784_DxO.jpg) | Jakub Hałun | CC BY-SA 4.0 | Tha Phae Gate, Chiang Mai |
+| `guia-chiang-rai-3-dias` | [Wat Rong Khun 01.jpg](https://commons.wikimedia.org/wiki/File:Wat_Rong_Khun_01.jpg) | Douglas Perkins | CC BY 4.0 | Wat Rong Khun (White Temple), Chiang Rai |
+| `guia-pai-tailandia` | [Pai Canyon.jpg](https://commons.wikimedia.org/wiki/File:Pai_Canyon.jpg) | Christophe95 | CC BY-SA 4.0 | Pai Canyon cliffs and valley |
+| `norte-de-tailandia-2-semanas-itinerario` | [Doi Inthanon, View of the mountains, Thailand.jpg](https://commons.wikimedia.org/wiki/File:Doi_Inthanon,_View_of_the_mountains,_Thailand.jpg) | Vyacheslav Argenberg | CC BY 4.0 | Doi Inthanon mountain ranges |
+| `guia-phuket-3-dias` | [Kata Beach.jpg](https://commons.wikimedia.org/wiki/File:Kata_Beach.jpg) | HutheMeow | CC BY-SA 4.0 | Kata Beach, Phuket |
+| `guia-koh-lanta` | [Ko Lanta - Klong Khong Beach - 0043.jpg](https://commons.wikimedia.org/wiki/File:Ko_Lanta_-_Klong_Khong_Beach_-_0043.jpg) | Stefan Fussan | CC BY-SA 3.0 | Longtail boat at sunset, Koh Lanta |
+| `guia-khao-sok` | [Cheow Lan Lake.jpg](https://commons.wikimedia.org/wiki/File:Cheow_Lan_Lake.jpg) | Christophe95 | CC BY-SA 4.0 | Cheow Lan Lake, Khao Sok |
+
+Attribution note: reuse of CC BY / CC BY-SA works requires credit to the photographer and license
+as listed above (and a share-alike obligation for SA licenses on derivative works of the image itself).

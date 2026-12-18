@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/templos-y-chao-phraya-bangkok.webp"
+coverAlt: "Gran Palacio y Wat Phra Kaew en Bangkok, con el chedi dorado y tejados tradicionales"
 keywords:
   - "templos Bangkok"
   - "Wat Pho Buda Reclinado"

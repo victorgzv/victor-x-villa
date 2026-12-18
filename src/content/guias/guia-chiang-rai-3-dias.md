@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-chiang-rai-3-dias.webp"
+coverAlt: "Wat Rong Khun (Templo Blanco) en Chiang Rai, arquitectura blanca ornamentada"
 keywords:
   - "qué ver en Chiang Rai"
   - "Chiang Rai en 3 días"

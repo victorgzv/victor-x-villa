@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-khao-sok.webp"
+coverAlt: "Lago Cheow Lan en el parque nacional Khao Sok, agua esmeralda y barca longtail"
 keywords:
   - "Khao Sok"
   - "lago Cheow Lan"

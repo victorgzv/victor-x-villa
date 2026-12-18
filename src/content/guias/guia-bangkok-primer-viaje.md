@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-bangkok-primer-viaje.webp"
+coverAlt: "Prangs de Wat Arun (Templo del Alba) en Bangkok, con cielo azul y barandilla dorada"
 keywords:
   - "guía Bangkok"
   - "cuántos días en Bangkok"

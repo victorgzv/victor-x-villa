@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/mercados-y-barrios-bangkok.webp"
+coverAlt: "Calle Yaowarat en el barrio chino de Bangkok, con carteles en tailandés y chino"
 keywords:
   - "Chatuchak Bangkok"
   - "Chinatown Bangkok"

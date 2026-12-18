@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-chiang-mai.webp"
+coverAlt: "Puerta Tha Phae de la ciudad antigua de Chiang Mai, muro de ladrillo naranja"
 keywords:
   - "guía Chiang Mai"
   - "qué hacer en Chiang Mai"

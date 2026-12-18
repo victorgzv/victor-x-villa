@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/moverse-por-bangkok-transporte.webp"
+coverAlt: "BTS Skytrain de Bangkok en vía elevada sobre tráfico urbano"
 keywords:
   - "cómo moverse por Bangkok"
   - "transporte Bangkok"

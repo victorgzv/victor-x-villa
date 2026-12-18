@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/excursion-ayutthaya-desde-bangkok.webp"
+coverAlt: "Ruinas de ladrillo de Wat Chaiwatthanaram en el parque histórico de Ayutthaya"
 keywords:
   - "excursión Ayutthaya desde Bangkok"
   - "cómo ir a Ayutthaya"

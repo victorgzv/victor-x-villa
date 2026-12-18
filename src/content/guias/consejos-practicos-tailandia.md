@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/consejos-practicos-tailandia.webp"
+coverAlt: "Taxis verdes y amarillos y tuk-tuks aparcados en una calle de Bangkok"
 keywords:
   - "consejos prácticos Tailandia"
   - "seguridad Tailandia"

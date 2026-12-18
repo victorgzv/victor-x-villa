@@ -157,7 +157,7 @@ const faqItems = schemaFaq.length > 0 ? schemaFaq : headingFaqItems;
               <figure class="guide-cover">
                 <img
                   src={guia.data.cover}
-                  alt={`Portada: ${guia.data.title}`}
+                  alt={guia.data.coverAlt ?? `Portada: ${guia.data.title}`}
                   width="1600"
                   height="900"
                   loading="eager"

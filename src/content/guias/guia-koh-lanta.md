@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-koh-lanta.webp"
+coverAlt: "Barca longtail tailandesa al atardecer en la costa de Koh Lanta"
 keywords:
   - "Koh Lanta"
   - "qué ver en Koh Lanta"

@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/itinerarios-clasicos-tailandia.webp"
+coverAlt: "Bahía de aguas turquesas y acantilados de caliza en Ko Phi Phi Don, Tailandia"
 keywords:
   - "itinerario Tailandia"
   - "Tailandia en 10 días"

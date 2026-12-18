@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/donde-alojarse-en-bangkok-barrios.webp"
+coverAlt: "Skyline moderno de Bangkok al atardecer, con rascacielos en silueta"
 keywords:
   - "dónde alojarse en Bangkok"
   - "mejores barrios Bangkok"

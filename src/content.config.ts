@@ -28,6 +28,8 @@ const guiasCollection = defineCollection({
     categoria: reference('categorias'),
     excerpt: z.string(),
     cover: z.string().optional(),
+    /** Spanish alt text describing the actual cover photo. */
+    coverAlt: z.string().optional(),
     draft: z.boolean().default(false),
     published: z.date(),
     updated: z.date().optional(),

@@ -8,6 +8,7 @@ published: 2026-12-05
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/guia-pai-tailandia.webp"
+coverAlt: "Cañón de Pai en el norte de Tailandia, farallones de arenisca sobre valle verde"
 keywords:
   - "Pai Tailandia"
   - "qué ver en Pai"

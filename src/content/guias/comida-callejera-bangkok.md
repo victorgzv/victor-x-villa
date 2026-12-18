@@ -8,6 +8,7 @@ published: 2026-12-18
 updated: 2026-12-18
 draft: false
 cover: "/images/guides/comida-callejera-bangkok.webp"
+coverAlt: "Cocinero de comida callejera en Bangkok salteando en un wok con llamas de noche"
 keywords:
   - "comida callejera Bangkok"
   - "Yaowarat qué comer"
