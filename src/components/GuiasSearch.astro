@@ -42,6 +42,11 @@ let reelsData: Array<{
   permalink: string;
   thumbnailPath: string;
   timestamp: string;
+  title?: string;
+  topics?: string[];
+  places?: string[];
+  keywords?: string[];
+  summary?: string;
 }> = [];
 
 if (showReels) {
@@ -49,7 +54,32 @@ if (showReels) {
   reelsData = reels
     .filter((r) => !isExcludedReelRecord(r.data))
     .sort((a, b) => new Date(b.data.timestamp).getTime() - new Date(a.data.timestamp).getTime())
-    .map((r) => r.data);
+    .map((r) => {
+      const {
+        caption,
+        transcript,
+        permalink,
+        thumbnailPath,
+        timestamp,
+        title,
+        topics,
+        places,
+        keywords,
+        summary,
+      } = r.data;
+      return {
+        caption,
+        transcript,
+        permalink,
+        thumbnailPath,
+        timestamp,
+        ...(title ? { title } : {}),
+        ...(topics?.length ? { topics } : {}),
+        ...(places?.length ? { places } : {}),
+        ...(keywords?.length ? { keywords } : {}),
+        ...(summary ? { summary } : {}),
+      };
+    });
 }
 
 const topicPills = enableTopicFilters

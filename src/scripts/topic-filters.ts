@@ -85,6 +85,11 @@ const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
 export interface TopicCatalogEntry {
   caption?: string;
   transcript?: string;
+  title?: string;
+  topics?: string[];
+  places?: string[];
+  keywords?: string[];
+  summary?: string;
 }
 
 /**
@@ -129,10 +134,20 @@ export function guideMatchesTopic(guide: GuideIndexEntry, topic: TopicId): boole
   return textMatchesTopic(guideHaystack(guide), topic);
 }
 
-export function reelMatchesTopic(
-  reel: { caption?: string; transcript?: string },
-  topic: TopicId,
-): boolean {
+export function reelMatchesTopic(reel: TopicCatalogEntry, topic: TopicId): boolean {
+  // Prefer curated thematic fields when present (same rule as typed search).
+  const curated = [
+    reel.title || '',
+    reel.summary || '',
+    ...(reel.topics || []),
+    ...(reel.places || []),
+    ...(reel.keywords || []),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  if (curated.trim()) {
+    return textMatchesTopic(curated, topic);
+  }
   const corpus = `${reel.caption || ''} ${reel.transcript || ''}`;
   return textMatchesTopic(corpus, topic);
 }

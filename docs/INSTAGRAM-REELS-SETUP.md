@@ -94,7 +94,23 @@ La respuesta incluirá un `access_token` de larga duración (válido 60 días). 
 - **Name**: `INSTAGRAM_ACCESS_TOKEN`
 - **Secret**: Pega el token de larga duración del Paso 4
 
-### Secreto 2: `INSTAGRAM_TOKEN_REFRESH_PAT` (opcional pero recomendado)
+### Secreto 2: `OPENAI_API_KEY` (opcional pero recomendado para búsqueda temática)
+
+Tras sincronizar cada Reel, el workflow enriquece metadatos temáticos (`title`, `topics`, `places`, `keywords`, `summary`) usados por la búsqueda de `/guias/`.
+
+- **Name**: `OPENAI_API_KEY`
+- **Secret**: tu clave de OpenAI (o la del Netlify AI Gateway / proveedor compatible)
+- Opcional: `OPENAI_BASE_URL` si usas un endpoint compatible con OpenAI
+- Opcional (variable de Actions): `OPENAI_REEL_ENRICH_MODEL` (por defecto `gpt-4o-mini`)
+
+Si **no** configuras `OPENAI_API_KEY`, el job **no falla**: aplica un enriquecimiento determinista en español y sigue. Para re-enriquecer en local:
+
+```bash
+npm run enrich:reels          # solo reels sin metadatos
+npm run enrich:reels:force    # reescribe todos
+```
+
+### Secreto 3: `INSTAGRAM_TOKEN_REFRESH_PAT` (opcional pero recomendado)
 
 Este secreto permite que el workflow renueve automáticamente el token cada día.
 

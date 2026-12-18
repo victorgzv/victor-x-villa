@@ -106,18 +106,60 @@ def normalize_str(value, default: str = "") -> str:
     return str(value).strip()
 
 
+def _as_string_list(value) -> list:
+    if not isinstance(value, list):
+        return []
+    cleaned = []
+    seen = set()
+    for item in value:
+        text = normalize_str(item)
+        if not text:
+            continue
+        key = text.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(text)
+    return cleaned
+
+
+def merge_curated_metadata(payload: Dict, existing: Optional[Dict]) -> Dict:
+    """Preserve thematic enrichment fields across sync rewrites."""
+    if not existing:
+        return payload
+
+    title = normalize_str(existing.get("title"))
+    summary = normalize_str(existing.get("summary"))
+    topics = _as_string_list(existing.get("topics"))
+    places = _as_string_list(existing.get("places"))
+    keywords = _as_string_list(existing.get("keywords"))
+
+    if title:
+        payload["title"] = title
+    if topics:
+        payload["topics"] = topics
+    if places:
+        payload["places"] = places
+    if keywords:
+        payload["keywords"] = keywords
+    if summary:
+        payload["summary"] = summary
+    return payload
+
+
 def build_reel_payload(
     reel: Dict,
     *,
     thumbnail_path: str,
     transcript: str,
-) -> Dict[str, str]:
+    existing: Optional[Dict] = None,
+) -> Dict:
     """Shape reel JSON to match src/content.config.ts."""
     reel_id = normalize_str(reel.get("id"))
     if not reel_id:
         raise ValueError("reel missing id")
 
-    return {
+    payload = {
         "id": reel_id,
         "permalink": normalize_str(reel.get("permalink")),
         "caption": normalize_str(reel.get("caption")),
@@ -125,6 +167,7 @@ def build_reel_payload(
         "timestamp": normalize_str(reel.get("timestamp")),
         "thumbnailPath": normalize_str(thumbnail_path),
     }
+    return merge_curated_metadata(payload, existing)
 
 
 def get_access_token() -> Optional[str]:
@@ -302,10 +345,11 @@ def transcribe_video(video_path: Path) -> str:
         return ""
 
 
-def write_reel_json(reel_data: Dict[str, str]) -> None:
+def write_reel_json(reel_data: Dict) -> None:
     output_file = REELS_DIR / f"{reel_data['id']}.json"
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(reel_data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 def resolve_thumbnail(reel: Dict, reel_id: str, existing: Optional[Dict]) -> str:
@@ -333,7 +377,7 @@ def save_reel_metadata_only(
 
     print(f"💾 Saving reel {reel_id} without transcript ({reason})")
     reel_data = build_reel_payload(
-        reel, thumbnail_path=thumbnail_path, transcript=""
+        reel, thumbnail_path=thumbnail_path, transcript="", existing=existing
     )
     write_reel_json(reel_data)
     return True
@@ -409,7 +453,10 @@ def process_reel(
             print(f"⚠️  Could not re-download video for {reel_id} ({reason})")
 
     reel_data = build_reel_payload(
-        reel, thumbnail_path=thumbnail_path, transcript=transcript
+        reel,
+        thumbnail_path=thumbnail_path,
+        transcript=transcript,
+        existing=existing,
     )
     write_reel_json(reel_data)
     print(f"✅ Saved {reel_id}" + ("" if transcript else " (empty transcript)"))

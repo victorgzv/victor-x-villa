@@ -8,7 +8,9 @@ import {
   guideUrlKey,
   rankPagefindGuideHits,
   parseReelTimestamp,
+  reelHasCuratedMetadata,
   reelMatchesQuery,
+  reelSearchHaystack,
   significantSearchTerms,
   termMatchesWord,
   textMatchesQuery,
@@ -100,7 +102,69 @@ assert.ok(
     ),
   'GranMonte reels should match both spaced and compacted queries',
 );
-assert.ok(matchingReelIds('vino', reels).length >= 1, 'expected vino reel(s)');
+const vinoIds = matchingReelIds('vino', reels);
+assert.ok(vinoIds.length >= 1, 'expected vino reel(s)');
+assert.ok(
+  vinoIds.some((id) => /granmonte|gran.?monte|Dg92-YMR_m-|vinos?|khao/i.test(id)) ||
+    reels.some(
+      (r) =>
+        vinoIds.includes(r.permalink) &&
+        /gran\s*monte|vi[nñ]edo|vino/i.test(
+          `${r.title || ''} ${(r.topics || []).join(' ')} ${(r.keywords || []).join(' ')} ${r.summary || ''}`,
+        ),
+    ),
+  'vino should match wine / GranMonte thematic reels',
+);
+
+const sisterVisitPermalink = 'https://www.instagram.com/reel/DgKaqitxW7O/';
+const sisterVisit = reels.find((r) => r.permalink === sisterVisitPermalink);
+assert.ok(sisterVisit, 'expected Yadom / Wat Pho reel fixture');
+assert.equal(
+  reelMatchesQuery(sisterVisit!, 'vino'),
+  false,
+  '"vino" must not match the "mi hermana vino a Tailandia" verb use',
+);
+assert.ok(
+  !vinoIds.includes(sisterVisitPermalink),
+  'vino results must exclude the sister-visit Yadom reel',
+);
+assert.ok(
+  matchingReelIds('hermana', reels).includes(sisterVisitPermalink) ||
+    matchingReelIds('yadom', reels).includes(sisterVisitPermalink),
+  'sister-visit reel should match hermana or its real topic (yadom)',
+);
+assert.ok(matchingReelIds('yadom', reels).includes(sisterVisitPermalink), 'expected yadom hit');
+assert.ok(matchingReelIds('bangkok', reels).length >= 1, 'expected bangkok reel(s)');
+assert.ok(matchingReelIds('chiang mai', reels).length >= 1, 'expected chiang mai reel(s)');
+assert.ok(matchingReelIds('khao yai', reels).length >= 1, 'expected khao yai reel(s)');
+assert.ok(matchingReelIds('comida', reels).length >= 1, 'expected comida reel(s)');
+
+// Curated metadata is preferred over raw caption prose when present.
+const curatedOnly: ReelEntry = {
+  caption: 'Mi hermana vino a verme a Bangkok y fuimos a un taller.',
+  transcript: '',
+  permalink: 'https://www.instagram.com/reel/curated-only/',
+  thumbnailPath: '/reels/curated-only.webp',
+  title: 'Taller de yadom en Bangkok',
+  topics: ['yadom', 'taller'],
+  places: ['Bangkok', 'Wat Pho'],
+  keywords: ['yadom', 'inhalador', 'hierbas'],
+  summary: 'Taller para crear tu propio yadom junto a Wat Pho.',
+};
+assert.equal(reelHasCuratedMetadata(curatedOnly), true);
+assert.equal(reelMatchesQuery(curatedOnly, 'vino'), false);
+assert.equal(reelMatchesQuery(curatedOnly, 'yadom'), true);
+assert.equal(reelMatchesQuery(curatedOnly, 'hermana'), false);
+assert.equal(/vino/.test(reelSearchHaystack(curatedOnly)), false);
+
+const legacyFallback: ReelEntry = {
+  caption: 'Probando vinos en GranMonte Khao Yai',
+  transcript: '',
+  permalink: 'https://www.instagram.com/reel/legacy/',
+  thumbnailPath: '/reels/legacy.webp',
+};
+assert.equal(reelHasCuratedMetadata(legacyFallback), false);
+assert.equal(reelMatchesQuery(legacyFallback, 'vino'), true);
 
 const guides = JSON.parse(
   readFileSync(join(ROOT, 'public/guides-search-index.json'), 'utf-8'),

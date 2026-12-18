@@ -60,6 +60,17 @@ const reelText = z
   .union([z.string(), z.null(), z.undefined()])
   .transform((value) => (value ?? '').trim());
 
+/** Optional curated thematic tags — empty/missing stays compatible with legacy reel JSON. */
+const reelStringList = z
+  .union([z.array(z.union([z.string(), z.null(), z.undefined()])), z.null(), z.undefined()])
+  .transform((value) => {
+    if (!value) return undefined;
+    const cleaned = value
+      .map((item) => (item ?? '').trim())
+      .filter(Boolean);
+    return cleaned.length > 0 ? cleaned : undefined;
+  });
+
 const reelsCollection = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/reels' }),
   schema: z.object({
@@ -69,6 +80,16 @@ const reelsCollection = defineCollection({
     transcript: reelText,
     timestamp: reelText,
     thumbnailPath: reelText,
+    /** Short thematic title for search (not the raw Instagram caption). */
+    title: reelText.optional(),
+    /** What the Reel is genuinely about (themes, activities, categories). */
+    topics: reelStringList,
+    /** Destinations, venues, neighborhoods, regions. */
+    places: reelStringList,
+    /** Extra search terms; avoid incidental caption verbs/stop-words. */
+    keywords: reelStringList,
+    /** One-sentence thematic summary in Spanish. */
+    summary: reelText.optional(),
   }),
 });
 

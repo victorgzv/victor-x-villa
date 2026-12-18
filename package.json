@@ -10,7 +10,9 @@
     "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts"
+    "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts",
+    "enrich:reels": "node scripts/enrich-reels.mjs",
+    "enrich:reels:force": "node scripts/enrich-reels.mjs --force"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",

@@ -21,6 +21,12 @@ export interface ReelEntry {
   permalink: string;
   thumbnailPath: string;
   timestamp?: string;
+  /** Optional curated thematic metadata (preferred search corpus). */
+  title?: string;
+  topics?: string[];
+  places?: string[];
+  keywords?: string[];
+  summary?: string;
 }
 
 const REEL_DATE_TIME_ZONE = 'Asia/Bangkok';
@@ -280,8 +286,58 @@ export function guideMatchesQueryMetadata(guide: GuideIndexEntry, query: string)
   return textMatchesQuery(guideSearchText(guide), query);
 }
 
+/** True when a reel has at least one curated thematic field to search. */
+export function reelHasCuratedMetadata(reel: ReelEntry): boolean {
+  const hasList = (values?: string[]) =>
+    Array.isArray(values) && values.some((value) => Boolean(value?.trim()));
+  return Boolean(
+    reel.title?.trim() ||
+      reel.summary?.trim() ||
+      hasList(reel.topics) ||
+      hasList(reel.places) ||
+      hasList(reel.keywords),
+  );
+}
+
+/** Clean hashtags from a caption (letters/numbers only, length ≥ 3). */
+export function extractCleanHashtags(caption: string): string[] {
+  if (!caption) return [];
+  const tags = caption.match(/#([\p{L}\p{N}_]+)/gu) ?? [];
+  const cleaned: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of tags) {
+    const tag = raw.replace(/^#/, '').replace(/_/g, ' ').trim();
+    const key = normalize(tag);
+    if (key.length < 3 || seen.has(key)) continue;
+    seen.add(key);
+    cleaned.push(tag);
+  }
+  return cleaned;
+}
+
+/**
+ * Search corpus for a reel.
+ * Prefer curated thematic fields (and clean hashtags) so incidental caption
+ * verbs/homographs like "vino" (=venir) do not match. Fall back to raw
+ * caption+transcript only when curated metadata is missing.
+ */
+export function reelSearchHaystack(reel: ReelEntry): string {
+  if (reelHasCuratedMetadata(reel)) {
+    const parts = [
+      reel.title || '',
+      reel.summary || '',
+      ...(reel.topics || []),
+      ...(reel.places || []),
+      ...(reel.keywords || []),
+      ...extractCleanHashtags(reel.caption || ''),
+    ];
+    return parts.filter(Boolean).join(' ');
+  }
+  return `${reel.caption || ''} ${reel.transcript || ''}`;
+}
+
 export function reelMatchesQuery(reel: ReelEntry, query: string): boolean {
-  return textMatchesQuery(`${reel.caption || ''} ${reel.transcript || ''}`, query);
+  return textMatchesQuery(reelSearchHaystack(reel), query);
 }
 
 function escapeHtml(text: string): string {
