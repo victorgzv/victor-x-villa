@@ -1,0 +1,76 @@
+# 301 redirects from consolidated / retired guides → surviving pillars
+# (Netlify _redirects; Astro copies public/ into dist/)
+
+# Bangkok — primer viaje
+/guias/tailandia/bangkok-en-un-dia-itinerario/  /guias/tailandia/guia-bangkok-primer-viaje/  301
+
+# Bangkok — transporte + aeropuerto
+/guias/tailandia/aeropuerto-bangkok-al-centro/  /guias/tailandia/moverse-por-bangkok-transporte/  301
+/guias/tailandia/ejemplo-moverse-bangkok/        /guias/tailandia/moverse-por-bangkok-transporte/  301
+
+# Bangkok — templos
+/guias/tailandia/wat-arun-templo-amanecer-bangkok/      /guias/tailandia/templos-y-chao-phraya-bangkok/  301
+/guias/tailandia/wat-pho-buda-reclinado-bangkok/        /guias/tailandia/templos-y-chao-phraya-bangkok/  301
+/guias/tailandia/wat-suthat-columpio-gigante-bangkok/   /guias/tailandia/templos-y-chao-phraya-bangkok/  301
+
+# Bangkok — mercados / barrios (comida de Chinatown también en comida-callejera)
+/guias/tailandia/chinatown-bangkok-yaowarat/   /guias/tailandia/mercados-y-barrios-bangkok/  301
+/guias/tailandia/song-wat-road-bangkok/        /guias/tailandia/mercados-y-barrios-bangkok/  301
+/guias/tailandia/talat-noi-bangkok/            /guias/tailandia/mercados-y-barrios-bangkok/  301
+/guias/tailandia/mercado-chatuchak-bangkok/    /guias/tailandia/mercados-y-barrios-bangkok/  301
+
+# Bangkok — rooftops / miradores / parques
+/guias/tailandia/king-power-mahanakhon-skywalk/           /guias/tailandia/rooftops-miradores-bangkok/  301
+/guias/tailandia/lugares-fotogenicos-bangkok/             /guias/tailandia/rooftops-miradores-bangkok/  301
+/guias/tailandia/parques-bangkok-lumphini-benchakitti/    /guias/tailandia/rooftops-miradores-bangkok/  301
+
+# Visado + TDAC
+/guias/tailandia/tdac-tarjeta-llegada-digital-tailandia/  /guias/tailandia/visado-tailandia-espanoles/  301
+/guias/tailandia/ejemplo-visado-turista/                  /guias/tailandia/visado-tailandia-espanoles/  301
+
+# Consejos prácticos
+/guias/tailandia/es-seguro-chiang-mai-agua-del-grifo/  /guias/tailandia/consejos-practicos-tailandia/  301
+/guias/tailandia/ejemplo-abrir-cuenta-bancaria/        /guias/tailandia/consejos-practicos-tailandia/  301
+
+# Itinerarios clásicos
+/guias/tailandia/tailandia-10-dias-bangkok-phuket-krabi/      /guias/tailandia/itinerarios-clasicos-tailandia/  301
+/guias/tailandia/tailandia-3-semanas-itinerario/              /guias/tailandia/itinerarios-clasicos-tailandia/  301
+/guias/tailandia/tailandia-en-enero/                          /guias/tailandia/itinerarios-clasicos-tailandia/  301
+/guias/tailandia/banana-pancake-trail-ruta-sudeste-asiatico/ /guias/tailandia/itinerarios-clasicos-tailandia/  301
+/guias/tailandia/tailandia-o-indonesia/                       /guias/tailandia/itinerarios-clasicos-tailandia/  301
+/guias/tailandia/lugares-fotogenicos-tailandia/               /guias/tailandia/itinerarios-clasicos-tailandia/  301
+
+# Chiang Mai
+/guias/tailandia/chiang-mai-en-3-dias-itinerario/        /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/moverse-por-chiang-mai-transporte/       /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/alquilar-moto-en-chiang-mai/             /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/mejor-epoca-para-viajar-a-chiang-mai/   /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/mercado-nocturno-domingo-chiang-mai/    /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/khao-soi-chiang-mai-donde-comer/        /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/doi-inthanon-desde-chiang-mai/          /guias/tailandia/guia-chiang-mai/  301
+/guias/tailandia/chiang-mai-o-bangkok/                   /guias/tailandia/guia-chiang-mai/  301
+
+# Chiang Rai
+/guias/tailandia/templo-blanco-chiang-rai-wat-rong-khun/           /guias/tailandia/guia-chiang-rai-3-dias/  301
+/guias/tailandia/templo-azul-y-wat-huay-pla-kang-chiang-rai/      /guias/tailandia/guia-chiang-rai-3-dias/  301
+/guias/tailandia/chiang-mai-a-chiang-rai-como-ir/                 /guias/tailandia/guia-chiang-rai-3-dias/  301
+/guias/tailandia/chiang-mai-o-chiang-rai/                         /guias/tailandia/guia-chiang-rai-3-dias/  301
+/guias/tailandia/chiang-rai-frontera-laos-huay-xai/               /guias/tailandia/guia-chiang-rai-3-dias/  301
+
+# Pai
+/guias/tailandia/aguas-termales-sai-ngam-pai/  /guias/tailandia/guia-pai-tailandia/  301
+/guias/tailandia/pai-canyon-atardecer/         /guias/tailandia/guia-pai-tailandia/  301
+
+# Norte / transporte Bangkok–Chiang Mai
+/guias/tailandia/bangkok-a-chiang-mai-como-ir/     /guias/tailandia/norte-de-tailandia-2-semanas-itinerario/  301
+/guias/tailandia/tren-nocturno-bangkok-chiang-mai/ /guias/tailandia/norte-de-tailandia-2-semanas-itinerario/  301
+
+# Phuket
+/guias/tailandia/freedom-beach-phuket/  /guias/tailandia/guia-phuket-3-dias/  301
+
+# Koh Lanta
+/guias/tailandia/excursiones-desde-koh-lanta-islas/  /guias/tailandia/guia-koh-lanta/  301
+/guias/tailandia/phuket-a-koh-lanta-como-ir/         /guias/tailandia/guia-koh-lanta/  301
+
+# Khao Sok
+/guias/tailandia/bungalos-flotantes-lago-cheow-lan-khao-sok/  /guias/tailandia/guia-khao-sok/  301

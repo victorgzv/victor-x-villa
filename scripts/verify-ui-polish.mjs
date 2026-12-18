@@ -17,16 +17,14 @@ const shotPages = [
   '/sobre-mi/',
   '/guias/',
   '/guias/pagina/2/',
-  '/guias/pagina/7/',
-  '/guias/pagina/14/',
+  '/guias/pagina/5/',
 ];
 const longPages = ['/guias/', '/privacidad/', '/terminos/'];
 const paginationCases = [
-  { path: '/guias/', current: 1, expect: ['1', '2', '3', '…', '14'], cards: 4, prevDisabled: true, nextDisabled: false },
-  { path: '/guias/pagina/2/', current: 2, expect: ['1', '2', '3', '…', '14'], cards: 4, prevDisabled: false, nextDisabled: false },
-  { path: '/guias/pagina/7/', current: 7, expect: ['1', '…', '6', '7', '8', '…', '14'], cards: 4, prevDisabled: false, nextDisabled: false },
-  // 53 guides @ 4/page → last page has the remainder (1)
-  { path: '/guias/pagina/14/', current: 14, expect: ['1', '…', '12', '13', '14'], cards: 1, prevDisabled: false, nextDisabled: true },
+  // 18 guides @ 4/page → 5 pages (last page has 2 cards). total<=7 → no ellipsis.
+  { path: '/guias/', current: 1, expect: ['1', '2', '3', '4', '5'], cards: 4, prevDisabled: true, nextDisabled: false },
+  { path: '/guias/pagina/2/', current: 2, expect: ['1', '2', '3', '4', '5'], cards: 4, prevDisabled: false, nextDisabled: false },
+  { path: '/guias/pagina/5/', current: 5, expect: ['1', '2', '3', '4', '5'], cards: 2, prevDisabled: false, nextDisabled: true },
 ];
 
 function rgbOf(color) {
