@@ -25,6 +25,11 @@ function truncateText(text, maxLength) {
   return chars.slice(0, maxLength).join('');
 }
 
+function asStringList(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => asString(item)).filter(Boolean);
+}
+
 function normalizeReel(raw) {
   return {
     id: asString(raw.id),
@@ -32,7 +37,45 @@ function normalizeReel(raw) {
     caption: asString(raw.caption),
     transcript: asString(raw.transcript),
     thumbnailPath: asString(raw.thumbnailPath),
+    title: asString(raw.title),
+    topics: asStringList(raw.topics),
+    places: asStringList(raw.places),
+    keywords: asStringList(raw.keywords),
+    summary: asString(raw.summary),
   };
+}
+
+function extractCleanHashtags(caption) {
+  const tags = caption.match(/#([\p{L}\p{N}_]+)/gu) ?? [];
+  const cleaned = [];
+  const seen = new Set();
+  for (const raw of tags) {
+    const tag = raw.replace(/^#/, '').replace(/_/g, ' ').trim();
+    const key = tag
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '');
+    if (key.length < 3 || seen.has(key)) continue;
+    seen.add(key);
+    cleaned.push(tag);
+  }
+  return cleaned;
+}
+
+function reelSearchableContent(reel) {
+  const curated = [
+    reel.title,
+    reel.summary,
+    ...reel.topics,
+    ...reel.places,
+    ...reel.keywords,
+    ...extractCleanHashtags(reel.caption),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  if (curated) return curated;
+  return [reel.caption, reel.transcript].join(' ').trim();
 }
 
 async function indexReels(index) {
@@ -50,15 +93,21 @@ async function indexReels(index) {
 
     if (!reel.id) continue;
 
-    const searchableContent = [reel.caption, reel.transcript].join(' ').trim();
+    const searchableContent = reelSearchableContent(reel);
     if (!searchableContent) continue;
 
-    const title = reel.caption ? truncateText(reel.caption, 100) : 'Reel de Instagram';
+    const title = reel.title
+      ? truncateText(reel.title, 100)
+      : reel.summary
+        ? truncateText(reel.summary, 100)
+        : reel.caption
+          ? truncateText(reel.caption, 100)
+          : 'Reel de Instagram';
 
     await index.addCustomRecord({
       url: reel.permalink || `https://www.instagram.com/reel/${reel.id}/`,
       content: searchableContent,
-        language: 'es-es',
+      language: 'es-es',
       meta: {
         title,
         kind: 'reel',

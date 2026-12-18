@@ -42,6 +42,11 @@ let reelsData: Array<{
   permalink: string;
   thumbnailPath: string;
   timestamp: string;
+  title?: string;
+  topics?: string[];
+  places?: string[];
+  keywords?: string[];
+  summary?: string;
 }> = [];
 
 if (showReels) {
@@ -49,7 +54,32 @@ if (showReels) {
   reelsData = reels
     .filter((r) => !isExcludedReelRecord(r.data))
     .sort((a, b) => new Date(b.data.timestamp).getTime() - new Date(a.data.timestamp).getTime())
-    .map((r) => r.data);
+    .map((r) => {
+      const {
+        caption,
+        transcript,
+        permalink,
+        thumbnailPath,
+        timestamp,
+        title,
+        topics,
+        places,
+        keywords,
+        summary,
+      } = r.data;
+      return {
+        caption,
+        transcript,
+        permalink,
+        thumbnailPath,
+        timestamp,
+        ...(title ? { title } : {}),
+        ...(topics?.length ? { topics } : {}),
+        ...(places?.length ? { places } : {}),
+        ...(keywords?.length ? { keywords } : {}),
+        ...(summary ? { summary } : {}),
+      };
+    });
 }
 
 const topicPills = enableTopicFilters
@@ -753,21 +783,120 @@ const showReelsJson = showReels ? 'true' : 'false';
     aspect-ratio: 9 / 16;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    background: linear-gradient(145deg, #1a1919 0%, #3d3a3a 100%);
+    background: color-mix(in srgb, var(--hairline) 55%, var(--white));
     box-shadow: 0 2px 8px rgba(26, 25, 25, 0.12);
   }
 
-  .guias-search :global(.reel-thumbnail img) {
+  html[data-theme='dark'] .guias-search :global(.reel-thumbnail) {
+    background: color-mix(in srgb, var(--hairline) 70%, var(--white));
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .guias-search :global(.reel-thumb-skeleton) {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--hairline) 35%, var(--white)) 0%,
+      color-mix(in srgb, var(--hairline) 35%, var(--white)) 35%,
+      color-mix(in srgb, var(--muted) 18%, var(--white)) 50%,
+      color-mix(in srgb, var(--hairline) 35%, var(--white)) 65%,
+      color-mix(in srgb, var(--hairline) 35%, var(--white)) 100%
+    );
+    background-size: 200% 100%;
+    animation: reel-thumb-shimmer 1.25s var(--transition-ease) infinite;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--transition-ease);
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loading .reel-thumb-skeleton) {
+    opacity: 1;
+  }
+
+  .guias-search :global(.reel-thumb-spinner) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
+    border-top-color: var(--blue-ink);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--transition-ease);
+    animation: reel-thumb-spin 0.7s linear infinite;
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loading .reel-thumb-spinner) {
+    opacity: 1;
+  }
+
+  .guias-search :global(.reel-thumb-img) {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    opacity: 0;
+    transition: opacity 0.28s var(--transition-ease);
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loaded .reel-thumb-img),
+  .guias-search :global(.reel-thumb-img.is-loaded) {
+    opacity: 1;
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loaded .reel-thumb-skeleton),
+  .guias-search :global(.reel-thumbnail.is-loaded .reel-thumb-spinner),
+  .guias-search :global(.reel-thumbnail.is-error .reel-thumb-spinner) {
+    opacity: 0;
+    animation: none;
+  }
+
+  .guias-search :global(.reel-thumbnail.is-error .reel-thumb-skeleton) {
+    opacity: 1;
+    animation: none;
+    background: color-mix(in srgb, var(--hairline) 50%, var(--white));
+  }
+
+  @keyframes reel-thumb-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  @keyframes reel-thumb-spin {
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guias-search :global(.reel-thumb-skeleton),
+    .guias-search :global(.reel-thumb-spinner) {
+      animation: none;
+    }
+
+    .guias-search :global(.reel-thumb-img) {
+      transition: none;
+    }
   }
 
   .guias-search :global(.reel-play-icon) {
     position: absolute;
     top: 50%;
     left: 50%;
+    z-index: 3;
     transform: translate(-50%, -50%);
     width: 44px;
     height: 44px;
@@ -780,13 +909,29 @@ const showReelsJson = showReels ? 'true' : 'false';
     backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s var(--transition-ease);
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loaded .reel-play-icon) {
+    opacity: 1;
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loading .reel-play-icon) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guias-search :global(.reel-play-icon) {
+      transition: none;
+    }
   }
 
   .guias-search :global(.reel-date) {
     position: absolute;
     left: 0.45rem;
     bottom: 0.45rem;
-    z-index: 1;
+    z-index: 3;
     font-size: 0.6875rem;
     font-weight: 500;
     line-height: 1.2;
@@ -797,6 +942,18 @@ const showReelsJson = showReels ? 'true' : 'false';
     background: rgba(0, 0, 0, 0.52);
     backdrop-filter: blur(4px);
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s var(--transition-ease);
+  }
+
+  .guias-search :global(.reel-thumbnail.is-loaded .reel-date) {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guias-search :global(.reel-date) {
+      transition: none;
+    }
   }
 
   .guias-search :global(.reel-caption) {

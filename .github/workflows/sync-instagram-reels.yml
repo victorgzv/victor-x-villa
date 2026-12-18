@@ -63,6 +63,17 @@ jobs:
         run: |
           mkdir -p "$HF_HOME/hub"
           python scripts/sync-reels.py
+
+      - name: Enrich reel thematic metadata
+        if: steps.check_token.outputs.skip == 'false'
+        env:
+          # Optional: enables LLM enrichment for new/missing fields.
+          # Without it, a deterministic Spanish lexicon fallback still runs (never fails the job).
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_REEL_ENRICH_MODEL: ${{ vars.OPENAI_REEL_ENRICH_MODEL }}
+        run: |
+          node scripts/enrich-reels.mjs
       
       - name: Refresh Instagram token
         if: steps.check_token.outputs.skip == 'false'

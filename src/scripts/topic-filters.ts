@@ -28,6 +28,7 @@ const CATEGORIA_BY_TOPIC: Partial<Record<TopicId, string[]>> = {
   destinos: ['destinos', 'islas y playas'],
 };
 
+/** Loose terms used for *guide* text matching (and unenriched reel fallback). */
 const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
   bangkok: [
     'bangkok',
@@ -64,7 +65,7 @@ const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
     'metro',
     'taxi',
   ],
-  visados: ['visado', 'visa', 'tdac', 'inmigracion', 'entrada', 'pasaporte', 'dtv', 'prorroga'],
+  visados: ['visado', 'visa', 'tdac', 'inmigracion', 'pasaporte', 'dtv', 'prorroga'],
   itinerarios: ['itinerario', 'dias', 'semana', 'semanas', 'ruta', '10 dias', '3 semanas', '2 semanas'],
   destinos: [
     'chiang mai',
@@ -82,9 +83,48 @@ const TERMS_BY_TOPIC: Record<TopicId, string[]> = {
   ],
 };
 
+/**
+ * Strict aliases for curated Reel `topics[]` → category pills.
+ * Pill filters must use these (not keywords/summary), so a restaurant that
+ * mentions "BTS" in passing does not appear under Transporte.
+ */
+export const REEL_PILL_TOPIC_ALIASES: Record<
+  Exclude<TopicId, 'bangkok' | 'destinos'>,
+  string[]
+> = {
+  transporte: ['transporte', 'tren', 'bus', 'ferry', 'avion', 'tuk tuk', 'tuktuk', 'songthaew'],
+  visados: ['visado', 'visados', 'visa', 'tdac', 'dtv', 'inmigracion', 'migración'],
+  itinerarios: ['itinerario', 'itinerarios', 'ruta'],
+};
+
+/** Places that count as "Destinos" (outside the Bangkok pill). */
+export const DESTINO_PLACE_ALIASES = [
+  'chiang mai',
+  'chiang rai',
+  'phuket',
+  'krabi',
+  'koh lanta',
+  'koh phi phi',
+  'pai',
+  'ayutthaya',
+  'khao sok',
+  'khao yai',
+  'kanchanaburi',
+  'erawan',
+  'hua hin',
+  'pattaya',
+  'sukhothai',
+  'vietnam',
+];
+
 export interface TopicCatalogEntry {
   caption?: string;
   transcript?: string;
+  title?: string;
+  topics?: string[];
+  places?: string[];
+  keywords?: string[];
+  summary?: string;
 }
 
 /**
@@ -129,10 +169,45 @@ export function guideMatchesTopic(guide: GuideIndexEntry, topic: TopicId): boole
   return textMatchesTopic(guideHaystack(guide), topic);
 }
 
-export function reelMatchesTopic(
-  reel: { caption?: string; transcript?: string },
-  topic: TopicId,
-): boolean {
+function listHasAlias(values: string[] | undefined, aliases: string[]): boolean {
+  if (!values?.length) return false;
+  const normalized = values.map((value) => normalize(value)).filter(Boolean);
+  return aliases.some((alias) => {
+    const needle = normalize(alias);
+    return normalized.some(
+      (value) => value === needle || value.includes(needle) || needle.includes(value),
+    );
+  });
+}
+
+function reelHasCuratedFields(reel: TopicCatalogEntry): boolean {
+  return Boolean(
+    reel.title?.trim() ||
+      reel.summary?.trim() ||
+      reel.topics?.some((t) => t?.trim()) ||
+      reel.places?.some((p) => p?.trim()) ||
+      reel.keywords?.some((k) => k?.trim()),
+  );
+}
+
+/**
+ * Category-pill match for Reels.
+ * With curated metadata: only primary `topics` / geographic `places` — never
+ * keywords/summary, so passing mentions ("fui en BTS", "la entrada no incluye")
+ * cannot activate Transporte / Visados.
+ */
+export function reelMatchesTopic(reel: TopicCatalogEntry, topic: TopicId): boolean {
+  if (reelHasCuratedFields(reel)) {
+    if (topic === 'bangkok') {
+      return listHasAlias(reel.places, ['bangkok']) || listHasAlias(reel.topics, ['bangkok']);
+    }
+    if (topic === 'destinos') {
+      return listHasAlias(reel.places, DESTINO_PLACE_ALIASES) || listHasAlias(reel.topics, DESTINO_PLACE_ALIASES);
+    }
+    const aliases = REEL_PILL_TOPIC_ALIASES[topic];
+    return listHasAlias(reel.topics, aliases);
+  }
+
   const corpus = `${reel.caption || ''} ${reel.transcript || ''}`;
   return textMatchesTopic(corpus, topic);
 }
