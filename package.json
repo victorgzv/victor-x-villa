@@ -7,12 +7,17 @@
     "dev:astro": "astro dev",
     "dev:cms-proxy": "netlify-cms-proxy-server",
     "start": "astro dev",
-    "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
+    "prebuild": "node scripts/build-planner-rag.mjs",
+    "build": "node scripts/write-ads-txt.mjs && node scripts/build-guides-search-index.mjs && node scripts/build-planner-rag.mjs && astro check && astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:guias-search": "node --experimental-strip-types src/scripts/guias-search.test.ts",
     "enrich:reels": "node scripts/enrich-reels.mjs",
-    "enrich:reels:force": "node scripts/enrich-reels.mjs --force"
+    "enrich:reels:force": "node scripts/enrich-reels.mjs --force",
+    "test:planner-rag": "node scripts/build-planner-rag.mjs && node --experimental-strip-types src/lib/planner/rag.test.ts",
+    "test:planner-fulfill": "node --experimental-strip-types src/lib/planner/fulfill.test.ts",
+    "test:planner-generate": "node --experimental-strip-types src/lib/planner/generate.test.ts",
+    "test:planner": "npm run test:planner-rag && npm run test:planner-fulfill && npm run test:planner-generate"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.130",
@@ -29,14 +34,17 @@
     "ai": "^7.1.1",
     "astro": "^7.4.14",
     "fuse.js": "^7.5.0",
+    "leaflet": "^1.9.4",
     "pagefind": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "stripe": "^23.3.0",
     "typescript": "^5.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "concurrently": "^10.1.0",

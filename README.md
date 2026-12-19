@@ -49,9 +49,17 @@ npm run build        # Build de producción
 npm run preview      # Preview del build
 ```
 
-### Planificador IA (chat)
+### Planificador con IA (5 €) — producto principal
 
-El chat de la home (`#planificador`) llama a `POST /api/chat` (ruta Astro con `prerender = false`, modelo `gpt-4o-mini`, streaming).
+Ruta: `/planificador/` (dual: Solo Bangkok / Ruta por Tailandia). Preview gratis → Stripe 5 € → guía privada `/guia/[id]` con mapa, checklist, emails y cuentas en `/cuenta/`.
+
+- Checklist de producción (Stripe, Google, Resend, webhook): [`docs/PLANNER-PRODUCTION-SETUP.md`](docs/PLANNER-PRODUCTION-SETUP.md)
+- Variables: `.env.example`
+- Tests: `npm run test:planner` · `npm run test:guias-search`
+
+### Planificador IA (chat de la home, opcional)
+
+El chat de la home (`#planificador`) llama a `POST /api/chat` (ruta Astro con `prerender = false`, modelo `gpt-4o-mini`, streaming). Desactivado por defecto (`PUBLIC_ENABLE_AI_PLANNER`).
 
 1. Copia las variables de entorno:
 

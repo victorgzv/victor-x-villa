@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideApp from '../../components/guide/GuideApp.tsx';
+import { getGuide } from '../../lib/auth/guides.ts';
+import { authEnv } from '../../lib/auth/env.ts';
+import { readSessionUserId, setSessionCookie } from '../../lib/auth/session.ts';
+import { consumeOneTimeGuideToken } from '../../lib/auth/tokens.ts';
+import type { FullItinerary } from '../../lib/planner/types.ts';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+if (!id) {
+  return Astro.redirect('/cuenta/entrar/');
+}
+
+const token = Astro.url.searchParams.get('token');
+const loginNext = `/cuenta/entrar/?next=${encodeURIComponent(`/guia/${id}/`)}`;
+
+if (token) {
+  const result = await consumeOneTimeGuideToken(token, id);
+  if (!result.ok) {
+    const reason =
+      result.reason === 'expired'
+        ? 'expired'
+        : result.reason === 'used'
+          ? 'used'
+          : 'invalid';
+    return Astro.redirect(
+      `${loginNext}&msg=${reason}&guide=${encodeURIComponent(id)}`,
+    );
+  }
+  setSessionCookie(Astro.cookies, result.record.userId);
+  return Astro.redirect(`/guia/${id}/`);
+}
+
+const sessionUserId = readSessionUserId(Astro.cookies);
+const guide = await getGuide(id);
+
+if (!guide) {
+  return Astro.redirect(`${loginNext}&msg=missing`);
+}
+
+if (!sessionUserId || sessionUserId !== guide.userId) {
+  return Astro.redirect(`${loginNext}&msg=owner&guide=${encodeURIComponent(id)}`);
+}
+
+const itinerary = guide.itinerary as FullItinerary;
+const advisoryUrl = authEnv.advisoryBookingUrl() || null;
+---
+
+<BaseLayout
+  title={`${guide.title} · Explora Bangkok`}
+  description="Tu guía interactiva privada: rutas, mapa, teléfonos útiles y recursos."
+>
+  <GuideApp
+    client:load
+    itinerary={itinerary}
+    title={guide.title}
+    previewMode={guide.previewMode}
+    advisoryUrl={advisoryUrl}
+    guideId={guide.id}
+  />
+</BaseLayout>
