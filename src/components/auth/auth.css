@@ -1,0 +1,169 @@
+.au-app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--ink);
+}
+
+.au-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue-ink);
+  font-weight: 650;
+}
+
+.au-hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.au-lead {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.au-badge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.au-panel {
+  margin-top: 1.25rem;
+  padding: 1.1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--white) 92%, var(--blue-soft));
+}
+
+html[data-theme='dark'] .au-panel {
+  background: color-mix(in srgb, var(--white) 8%, transparent);
+}
+
+html[data-theme='dark'] .au-form input {
+  background: color-mix(in srgb, var(--white) 12%, transparent);
+  color: var(--ink);
+}
+
+.au-google {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.au-or {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0.9rem 0;
+}
+
+.au-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.au-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.au-form input {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.au-links {
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+}
+
+.au-info {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.au-error {
+  margin: 1rem 0 0;
+  color: #b42318;
+  font-size: 0.95rem;
+}
+
+.au-sub {
+  margin: 1.5rem 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.au-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.au-guides,
+.au-emails {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.au-guides a,
+.au-emails a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.au-guides span,
+.au-emails span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.au-muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.au-email-frame {
+  width: 100%;
+  min-height: 360px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: #fff;
+  margin: 0.75rem 0 1rem;
+}
+
+.au-advisory {
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--hairline);
+}

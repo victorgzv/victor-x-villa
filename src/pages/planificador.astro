@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlannerApp from '../components/planner/PlannerApp.tsx';
+import { pageTitle } from '../config/site.ts';
+
+const title = pageTitle('Planificador de Bangkok con IA');
+const description =
+  'Planificador con IA de Explora Bangkok: elige Solo Bangkok o Ruta por Tailandia, mira el Día 1 gratis y desbloquea la guía interactiva por 5 €.';
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="planner-page" data-pagefind-ignore>
+    <div class="container">
+      <PlannerApp client:load />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .planner-page {
+    padding: 0 0 1rem;
+    background: transparent;
+  }
+</style>

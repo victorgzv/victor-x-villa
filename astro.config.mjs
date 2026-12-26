@@ -11,7 +11,9 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.includes('/admin') &&
-        !page.includes('/api/'),
+        !page.includes('/api/') &&
+        !page.includes('/cuenta') &&
+        !page.includes('/guia/'),
     }),
     react(),
   ],
