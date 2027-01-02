@@ -161,7 +161,9 @@ const year = new Date().getFullYear();
             <div class="nav-links" id="site-nav-menu" data-nav-menu>
               <a href="/" class:list={['nav-link', { active: Astro.url.pathname === '/' }]}>Inicio</a>
               <a href="/guias" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/guias') }]}>Publicaciones</a>
-              <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' }]}>Sobre Explora Bangkok</a>
+              <a href="/planificador/" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/planificador') }]}>Planificador IA</a>
+              <a href="/cuenta/" class:list={['nav-link', { active: Astro.url.pathname.startsWith('/cuenta') }]}>Cuenta</a>
+              <a href="/sobre-mi" class:list={['nav-link', { active: Astro.url.pathname === '/sobre-mi' || Astro.url.pathname.startsWith('/sobre-mi/') }]}>Sobre Explora Bangkok</a>
             </div>
             <button
               type="button"
